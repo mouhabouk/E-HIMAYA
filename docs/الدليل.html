@@ -4289,7 +4289,9 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td>الترويسة <code>X-Lang: fr</code> أو <code>X-Lang: en</code></td>
 <td>أسماء النماذج والحقول والاختيارات والأزرار والقوائم بهذه اللغة في
 <code>fields</code> و<code>/api/apps</code> ولوحة <code>kanban</code>
-والتحليل (1.11.0)؛ دونها بالعربية</td>
+والتحليل (1.11.0)، ورسائل الرفض (<code>error</code>
+و<code>detail</code>) وأسطر التاريخ ونتائج الأزرار والإعدادات والمهام
+الدورية (1.13.0)؛ دونها بالعربية</td>
 </tr>
 <tr class="even">
 <td><code>GET /api/geo/locate?lat=&amp;lon=</code></td>
@@ -4368,7 +4370,18 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <code>X-Lang</code>: <code>fr</code> أو <code>en</code>)؛ النص الذي لا
 ترجمة له يبقى بالعربية. <code>tests/test_i18n.py</code> يرفض أي نص جديد
 دون فرنسيته وإنجليزيته (منذ 1.11.0). البيانات نفسها (أسماء الولايات
-والوحدات، نصوص البلاغات) تبقى كما كُتبت.</p></li>
+والوحدات، نصوص البلاغات) تبقى كما كُتبت. <strong>رسائل الرفض</strong>
+(<code>UserError</code> وما شابهها، وما تعيده دوال الفحص
+<code>*_error</code> و<code>check_*</code>) و<strong>أسطر
+التاريخ</strong> التي يكتبها النظام (<code>env.post</code>)
+و<strong>الإعدادات والمهام الدورية</strong> في البيان تُترجم في الملف
+نفسه، وتُكتب القيم المتغيرة بأرقامها:
+<code>&quot;لا يمكن الانتقال من «{0}» إلى «{1}»&quot;: {&quot;fr&quot;: &quot;Impossible de passer de «{0}» à «{1}»&quot;, ...}</code>.
+تجد المنصة القالب الذي صُنعت منه الرسالة، وتترجم القيم التي فيها إن كانت
+من كلمات الجدول (حالة، حقل)، وتبقي غيرها (اسم، رقم). رسائل النواة في
+<code>ehimaya/i18n.json</code>. <code>tests/test_messages.py</code> يسمي
+كل رسالة جديدة دون ترجمتها (منذ 1.13.0). ملاحظات الأشخاص لا
+تُترجم.</p></li>
 <li><p><strong>الفحص والاختبار:</strong>
 <code>./eh check &amp;&amp; .venv/bin/python -m pytest -q</code>.</p></li>
 <li><p><strong>النشر:</strong>
@@ -4395,7 +4408,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <h1 id="الاختبارات">14. الاختبارات</h1>
 <div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-06: <strong>319 اختبارا و3733 حالة فرعية، ناجحة
+<p>النتيجة في 2026-12-06: <strong>320 اختبارا و5191 حالة فرعية، ناجحة
 على SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -4604,6 +4617,12 @@ SQLite وPostgreSQL</td>
 أحداثه لا أحداث غيره؛ التنظيف؛ على SQLite وPostgreSQL</td>
 </tr>
 <tr class="even">
+<td><code>tests/test_messages.py</code></td>
+<td>كل رسالة رفض وكل سطر تاريخ يكتبه نظام أو النواة (قرابة 700) له
+فرنسيته وإنجليزيته بالقيم نفسها؛ القوالب تُستخرج من الشيفرة؛ القيم تتبع
+اللغة حين تكون من الجدول؛ الشاشات تتلقى الرفض بلغتها</td>
+</tr>
+<tr class="odd">
 <td><code>tests/test_audit.py</code></td>
 <td>الإنشاء والتعديل والحذف بالقيم قبل وبعد والحساب والعنوان؛ الحقول
 المشفّرة لا تصل السجل؛ التغيير الملغى لا يُسجَّل؛ الكتابة باسم النواة داخل
@@ -4611,21 +4630,21 @@ SQLite وPostgreSQL</td>
 والسياسة عبر الواجهة البرمجية، وCSV، والمدير وحده؛ على SQLite
 وPostgreSQL</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>tests/test_sync.py</code></td>
 <td>التغذية بالترتيب ولكل غرفة ما في نطاقها فقط، والمؤشر يتقدّم ولا يتكرر
 شيء، ولا أسطر حسابات؛ نسخة المنصة المندمجة ينشئها ويحيّنها الجسر باسمه
 وتُرفض من الشاشات والواجهة (409) حتى للمدير، والملاحظة مسموحة؛ لا يقرأ أي
 نظام الروابط؛ على SQLite وPostgreSQL</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>tests/test_grants.py</code></td>
 <td>الدخول الاستثنائي: يُرفض دون سبب، أو فوق 72 ساعة، أو لنظام أو غرفة
 غير معروفين، أو للمدير؛ يُفتح فورا في الجلسة والغرفة تتغير وأنظمة الحساب
 الأصلية لا تتغير؛ السحب يُغلق فورا ولا يتكرر؛ ينتهي وحده؛ كل خطوة في سجل
 التدقيق؛ للمدير وحده ولا يقرؤه أي نظام؛ على SQLite وPostgreSQL</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>tests/test_store_security.py</code></td>
 <td>الحزم التي تخرج عن مجلدها أو تحوي رابطا أو تنفجر عند الفك تُرفض؛
 المتجر عبر HTTP مرفوض، والملف الكبير مرفوض؛ الحزمة المرفوضة تترك النظام
@@ -4633,7 +4652,7 @@ SQLite وPostgreSQL</td>
 ويُستبدل، ولا مفتاح ثالث، وفهرس اللص مرفوض مهما كان رقمه، والمنصة المطفأة
 تلحق، والمنصة المثبتة بعد التدوير تقرأ الفهرس نفسه</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>tests/test_webauthn.py</code></td>
 <td>مفاتيح الأمان بمفتاح محاكى [SIM] (ES256 وEd25519): التسجيل بدل
 التطبيق، والدخول، ومفتاح ثان دون رموز جديدة، والرمز الاحتياطي بدل مفتاح
@@ -4641,25 +4660,25 @@ SQLite وPostgreSQL</td>
 (يُكتب في سجل الدخول)، ومفتاح ليس للحساب، وجواب مُعاد؛ الحذف من صاحبه أو
 بإعادة تهيئة المدير؛ على SQLite وPostgreSQL</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>tests/test_i18n.py</code></td>
 <td>كل نص يظهر من كل نظام من الأنظمة الـ26 (2362 نصا) له فرنسيته
 وإنجليزيته في <code>i18n.json</code> النظام؛ الوصف بالعربية لا يتغير،
 والنص بلا ترجمة يبقى بالعربية؛ الشاشات تتلقى نصوص لغتها</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>tests/test_workers.py</code></td>
 <td>عدة عمليات خادم على قاعدة واحدة: النظام الذي تثبّته واحدة يصل الأخرى،
 وكذلك حذفه؛ على SQLite وPostgreSQL</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>tests/test_coastal.py</code></td>
 <td>القواعد المعلنة وعواملها ورياح البحر دون رياح البر؛ الخطر المحسوب
 وتنبيه اليوم مرة واحدة وإعادة فتحه بالأحمر؛ الراية وسببها؛ موسم الحراسة
 وإعادة الحساب؛ الإنقاذ والغرق في الحالات السابقة؛ القواعد للمركزية
 وفحصها وإعادة الحساب؛ حدود الولاية؛ التحديث من 1.0.0</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>tests/test_geo.py</code></td>
 <td>24 ولاية و279 معتمدية و2083 عمادة؛ أماكن معروفة في ولاياتها؛ النقطة
 المرجعية لكل معتمدية داخلها؛ البحر خارج كل عمادة؛ الملء الآلي للبلاغ؛
@@ -4932,6 +4951,14 @@ PostgreSQL.</p>
 <td>أعد «استعمل مفتاح الأمان» والمس المفتاح حين يومض</td>
 </tr>
 <tr class="even">
+<td>رسالة خطأ أو سطر في تاريخ السجل يبقى بالعربية والواجهة بالفرنسية أو
+الإنجليزية</td>
+<td>النظام إصدار قبل 1.13.0، أو رسالة جديدة لم تُترجم، أو سطر كتبه شخص
+(الملاحظات لا تُترجم)</td>
+<td>حدّث النظام من المتجر؛ وفي التطوير:
+<code>tests/test_messages.py</code> يسمي الرسالة الناقصة</td>
+</tr>
+<tr class="odd">
 <td>أُغلق حادث كبير ولم تظهر مسودة «دروس الحادث»</td>
 <td>تسليم الأحداث متوقف (<code>EH_CRON=0</code> في الإعدادات، أو الخادم
 لم يُعد تشغيله)، أو التسليم متعثر</td>
@@ -4940,13 +4967,13 @@ PostgreSQL.</p>
 «متعثرا» فاقرأ الخطأ، أصلح سببه (أو حدّث النظام المشترك) ثم «إعادة
 الإرسال»</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>تسليمات كثيرة «متعثرة» لنظام واحد بعد تحديثه</td>
 <td>دالة المشترك في الإصدار الجديد تخطئ</td>
 <td>ارجع بالنظام إلى إصداره السابق (القسم 9.1 ب) ثم أعد إرسال المتعثر؛
 التغييرات الأصلية لم تتأثر</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>أسماء الحقول تبقى بالعربية والواجهة بالفرنسية أو الإنجليزية</td>
 <td>النظام المثبت إصدار قديم بلا <code>i18n.json</code>، أو نص جديد لم
 يُترجم</td>
@@ -5335,23 +5362,29 @@ PostgreSQL.</p>
 ومسودات «دروس الحادث» التي فتحها نظام المعرفة في الذاكرة الوطنية</td>
 </tr>
 <tr class="even">
+<td><code>160-refusal-fr.png</code>،
+<code>161-timeline-en.png</code></td>
+<td>رسالة رفض من نظام الأسطول بالفرنسية، وأسطر تاريخ حادث بالإنجليزية
+(القيم من الجدول تتبع اللغة، والملاحظة كما كُتبت) [SIM]</td>
+</tr>
+<tr class="odd">
 <td><code>21-report-form-located.png</code></td>
 <td>بلاغ بولايته ومعتمديته وعمادته المحددة آليا</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>26-store-versions.png</code>،
 <code>27-versions-dialog.png</code>،
 <code>28-purge-dialog.png</code></td>
 <td>زر «الإصدارات» لكل نظام، نافذة الرجوع إلى إصدار بعينه، حذف النسخ
 القديمة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>29-update-data-choice.png</code>،
 <code>30-update-delete-data.png</code></td>
 <td>نافذة التحديث: الإبقاء على البيانات أو حذفها، مع عدد السجلات
 والتأكيد</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>22</code> إلى <code>25</code></td>
 <td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
 التحديث، الوسيلة بحقلها الجديد وبياناتها كما هي</td>

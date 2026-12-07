@@ -43,6 +43,18 @@
   "en": "ISI",
   "fr": "ISI"
  },
+ "{0} · تقدير للمساعدة على القرار وليس أمرا": {
+  "en": "{0} · a decision-support estimate, not an order",
+  "fr": "{0} · une estimation d'aide à la décision, pas un ordre"
+ },
+ "{0} بين {1} و{2}": {
+  "en": "{0} between {1} and {2}",
+  "fr": "{0} entre {1} et {2}"
+ },
+ "{0}: للغرفة المركزية": {
+  "en": "{0}: for the central room",
+  "fr": "{0} : pour la salle centrale"
+ },
  "آخر FWI": {
   "en": "Last FWI",
   "fr": "Dernier FWI"
@@ -127,9 +139,17 @@
   "en": "Upslope direction (degrees)",
   "fr": "Direction de la montée (degrés)"
  },
+ "اختر مستوى آخر": {
+  "en": "Choose another level",
+  "fr": "Choisissez un autre niveau"
+ },
  "الآفاق (دقائق)": {
   "en": "Horizons (minutes)",
   "fr": "Horizons (minutes)"
+ },
+ "الآفاق أعداد دقائق مفصولة بفواصل": {
+  "en": "Horizons are minutes separated by commas",
+  "fr": "Les horizons sont des minutes séparées par des virgules"
  },
  "الأساس": {
   "en": "Basis",
@@ -163,9 +183,21 @@
   "en": "Estimate",
   "fr": "L'estimation"
  },
+ "التقدير لا يُعدَّل: اطلب تقديرا جديدا": {
+  "en": "The estimate cannot be changed: ask for a new estimate",
+  "fr": "L'estimation n'est pas modifiable : demandez une nouvelle estimation"
+ },
+ "التنبيه المقترح تصنعه القواعد من القراءات": {
+  "en": "The proposed alert is made by the rules from the readings",
+  "fr": "L'alerte proposée est produite par les règles à partir des lectures"
+ },
  "الحادث": {
   "en": "Incident",
   "fr": "L'incident"
+ },
+ "الحادث غير موجود": {
+  "en": "Incident not found",
+  "fr": "Incident introuvable"
  },
  "الحالة": {
   "en": "State",
@@ -211,6 +243,10 @@
   "en": "Month",
   "fr": "Mois"
  },
+ "الشهر من 1 إلى 12": {
+  "en": "Month from 1 to 12",
+  "fr": "Mois de 1 à 12"
+ },
  "الطول/العرض": {
   "en": "Length/width",
   "fr": "Longueur/largeur"
@@ -251,9 +287,17 @@
   "en": "97th percentile",
   "fr": "Centile 97"
  },
+ "المئينات تصاعدية": {
+  "en": "Percentiles are increasing",
+  "fr": "Les centiles sont croissants"
+ },
  "المحطة": {
   "en": "Station",
   "fr": "La station"
+ },
+ "المحطة غير موجودة": {
+  "en": "Station not found",
+  "fr": "Station introuvable"
  },
  "المستوى": {
   "en": "Level",
@@ -283,6 +327,10 @@
   "en": "Publish",
   "fr": "Publier"
  },
+ "النشرة المنشورة لا تُعدَّل: أصدر نشرة جديدة": {
+  "en": "A published bulletin cannot be changed: issue a new bulletin",
+  "fr": "Un bulletin publié n'est pas modifiable : émettez un nouveau bulletin"
+ },
  "النص": {
   "en": "Text",
   "fr": "Texte"
@@ -311,6 +359,10 @@
   "en": "Fire spread",
   "fr": "Propagation d'un feu"
  },
+ "انتهاء صلاحية التنبيهات المقترحة": {
+  "en": "Expiring the proposed alerts",
+  "fr": "Expiration des alertes proposées"
+ },
  "انتهى أجله": {
   "en": "Expired",
   "fr": "Expirée"
@@ -335,13 +387,29 @@
   "en": "Proposed alert",
   "fr": "Alerte proposée"
  },
+ "تنبيه مقترح: {0}": {
+  "en": "Proposed alert: {0}",
+  "fr": "Alerte proposée : {0}"
+ },
+ "تنبيه مقرَّر": {
+  "en": "Alert decided",
+  "fr": "Alerte décidée"
+ },
  "تُحسب المئينات من قراءات كل شهر فيه ثلاثون يوما على الأقل؟": {
   "en": "Compute the percentiles from the readings of each month with at least thirty days?",
   "fr": "Calculer les centiles depuis les relevés de chaque mois comptant au moins trente jours ?"
  },
+ "تُقرَّر الدرجة بأزرارها": {
+  "en": "The level is decided with its buttons",
+  "fr": "Le degré se décide avec ses boutons"
+ },
  "تُنشر النشرة ولا تُعدَّل بعدها؟": {
   "en": "Publish the bulletin? It cannot be changed afterwards",
   "fr": "Publier le bulletin ? Il ne sera plus modifiable"
+ },
+ "حادث دون موقع: اذكر نقطة البداية": {
+  "en": "Incident without a location: give the starting point",
+  "fr": "Incident sans position : indiquez le point de départ"
  },
  "حرائق": {
   "en": "Fires",
@@ -378,6 +446,10 @@
  "درجة التأهب اليومية": {
   "en": "Daily readiness level",
   "fr": "Niveau de vigilance quotidien"
+ },
+ "درجة التأهب تُقترح من القراءات": {
+  "en": "The alert level is proposed from the readings",
+  "fr": "Le degré d'alerte est proposé à partir des lectures"
  },
  "دون قراءة الأمس تبدأ الرموز من قيمها المعيارية (85، 6، 15)": {
   "en": "Without yesterday's reading, the codes start from their standard values (85, 6, 15)",
@@ -434,6 +506,10 @@
  "عالية": {
   "en": "High",
   "fr": "Élevée"
+ },
+ "عتبة خطر الحرائق رتبة من 0 إلى 4": {
+  "en": "The fire risk threshold is a rank from 0 to 4",
+  "fr": "Le seuil de risque d'incendie est un rang de 0 à 4"
  },
  "عدّلها": {
   "en": "Changed by",
@@ -515,6 +591,38 @@
   "en": "No",
   "fr": "Non"
  },
+ "لا تتغير المحطة ولا اليوم": {
+  "en": "The station and the day do not change",
+  "fr": "La station et le jour ne changent pas"
+ },
+ "لا قراءات في هذا اليوم": {
+  "en": "No readings on this day",
+  "fr": "Aucune lecture ce jour"
+ },
+ "لا قراءة اليوم في أي محطة قريبة": {
+  "en": "No reading today at any nearby station",
+  "fr": "Aucune lecture aujourd'hui dans une station proche"
+ },
+ "لا قراءة اليوم في أي محطة: اذكر الرياح": {
+  "en": "No reading today at any station: give the wind",
+  "fr": "Aucune lecture aujourd'hui dans aucune station : indiquez le vent"
+ },
+ "لا يتغير نطاق القاعدة ولا مؤشرها": {
+  "en": "The rule's scope and indicator do not change",
+  "fr": "Le périmètre et l'indicateur de la règle ne changent pas"
+ },
+ "لهذا الشهر مرجع": {
+  "en": "This month already has a reference",
+  "fr": "Ce mois a déjà une référence"
+ },
+ "لهذا المؤشر قاعدة في هذا النطاق: عدّلها": {
+  "en": "This indicator already has a rule in this scope: edit it",
+  "fr": "Cet indicateur a déjà une règle dans ce périmètre : modifiez-la"
+ },
+ "لهذه المحطة قراءة في هذا اليوم: عدّلها": {
+  "en": "This station already has a reading for this day: edit it",
+  "fr": "Cette station a déjà une lecture ce jour : modifiez-la"
+ },
  "متوسط": {
   "en": "Medium",
   "fr": "Moyen"
@@ -563,6 +671,14 @@
   "en": "Draft",
   "fr": "Brouillon"
  },
+ "مطلوب: {0}": {
+  "en": "Required: {0}",
+  "fr": "Requis : {0}"
+ },
+ "مطلوب: الدرجة والنص": {
+  "en": "Required: the level and the text",
+  "fr": "Requis : le degré et le texte"
+ },
  "معتدل": {
   "en": "Moderate",
   "fr": "Modéré"
@@ -582,6 +698,10 @@
  "من": {
   "en": "From",
   "fr": "De"
+ },
+ "من أفق إلى ستة، كل أفق بين 5 و720 دقيقة": {
+  "en": "From one to six horizons, each between 5 and 720 minutes",
+  "fr": "D'un à six horizons, chacun entre 5 et 720 minutes"
  },
  "من اليوم السابق": {
   "en": "From the day before",
@@ -611,6 +731,10 @@
   "en": "Bulletin",
   "fr": "Bulletin"
  },
+ "نشرة الولاية تبقى لولايتها": {
+  "en": "The governorate's bulletin stays with its governorate",
+  "fr": "Le bulletin du gouvernorat reste à son gouvernorat"
+ },
  "نشرها": {
   "en": "Published by",
   "fr": "Publié par"
@@ -634,5 +758,9 @@
  "ينتظر القرار": {
   "en": "Awaiting decision",
   "fr": "En attente de décision"
+ },
+ "يُعدَّل العنوان والنص فقط": {
+  "en": "Only the title and the text can be changed",
+  "fr": "Seuls le titre et le texte se modifient"
  }
 }

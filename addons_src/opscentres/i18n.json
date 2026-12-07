@@ -31,6 +31,10 @@
   "en": "Added by",
   "fr": "Ajouté par"
  },
+ "أقرت غرفتك بها من قبل": {
+  "en": "Your room already acknowledged it",
+  "fr": "Votre salle en a déjà accusé réception"
+ },
  "أقرّ بها": {
   "en": "Acknowledged by",
   "fr": "Accusée par"
@@ -39,9 +43,17 @@
   "en": "Acknowledged by",
   "fr": "Ont accusé réception"
  },
+ "ألغ الطلب وقدم طلبا جديدا": {
+  "en": "Cancel the request and make a new one",
+  "fr": "Annulez la demande et faites-en une nouvelle"
+ },
  "أمر التكليف": {
   "en": "Assignment order",
   "fr": "Ordre d'engagement"
+ },
+ "أُجيب عن الطلب: لا يُعدَّل": {
+  "en": "The request has been answered: cannot be changed",
+  "fr": "La demande a reçu une réponse : non modifiable"
  },
  "أُحيل": {
   "en": "Referred",
@@ -50,6 +62,10 @@
  "أُدمج في": {
   "en": "Merged into",
   "fr": "Fusionné dans"
+ },
+ "أُدمج فيه الحادث {0}": {
+  "en": "Incident {0} was merged into it",
+  "fr": "L'incident {0} y a été fusionné"
  },
  "أُلغي": {
   "en": "Cancelled",
@@ -67,6 +83,10 @@
   "en": "Add a participating governorate",
   "fr": "Ajouter un gouvernorat participant"
  },
+ "إعلان الكارثة ورفعها للغرفة المركزية": {
+  "en": "Declaring and lifting the disaster: for the central room",
+  "fr": "Déclarer la catastrophe et la lever : pour la salle centrale"
+ },
  "إقرار بتعليمة": {
   "en": "Instruction acknowledgement",
   "fr": "Accusé de réception d'une consigne"
@@ -79,9 +99,37 @@
   "en": "False alarm",
   "fr": "Fausse alerte"
  },
+ "اختر نتيجة الحادث قبل إغلاقه": {
+  "en": "Choose the incident's outcome before closing it",
+  "fr": "Choisissez l'issue de l'incident avant de le clore"
+ },
+ "اذكر سبب إعادة الفتح": {
+  "en": "State the reason for reopening",
+  "fr": "Indiquez le motif de la réouverture"
+ },
+ "اذكر سبب الإلغاء": {
+  "en": "State the reason for cancelling",
+  "fr": "Indiquez le motif de l'annulation"
+ },
+ "اذكر سبب الرفض": {
+  "en": "State the reason for refusing",
+  "fr": "Indiquez le motif du refus"
+ },
+ "اذكر سبب تغيير المستوى": {
+  "en": "State the reason for the level change",
+  "fr": "Indiquez le motif du changement de niveau"
+ },
+ "اكتب محضر التسليم": {
+  "en": "Write the handover report",
+  "fr": "Rédigez le procès-verbal de passation"
+ },
  "الإقرار بالاستلام": {
   "en": "Acknowledge",
   "fr": "Accuser réception"
+ },
+ "الإقرار من زر التعليمة": {
+  "en": "Acknowledgement is done with the instruction's button",
+  "fr": "L'accusé de réception se fait avec le bouton de l'instruction"
  },
  "الإلغاء": {
   "en": "Cancellation",
@@ -115,9 +163,17 @@
   "en": "Classification",
   "fr": "Classification"
  },
+ "التصنيف لا يوافق صنف الحادث": {
+  "en": "The classification does not match the incident's category",
+  "fr": "La classification ne correspond pas à la catégorie de l'incident"
+ },
  "التعليمة": {
   "en": "Instruction",
   "fr": "La consigne"
+ },
+ "التكليف منتهٍ: لا يُعدَّل": {
+  "en": "Assignment ended: cannot be changed",
+  "fr": "Engagement terminé : non modifiable"
  },
  "الحادث": {
   "en": "Incident",
@@ -126,6 +182,18 @@
  "الحادث الذي يُدمج فيه": {
   "en": "Incident to merge into",
   "fr": "Incident d'accueil de la fusion"
+ },
+ "الحادث غير موجود": {
+  "en": "Incident not found",
+  "fr": "Incident introuvable"
+ },
+ "الحادث ليس مفتوحا": {
+  "en": "The incident is not open",
+  "fr": "L'incident n'est pas ouvert"
+ },
+ "الحادث ليس مفتوحا: لا يُعدَّل": {
+  "en": "The incident is not open: cannot be changed",
+  "fr": "L'incident n'est pas ouvert : non modifiable"
  },
  "الحالة": {
   "en": "State",
@@ -138,6 +206,14 @@
  "الخطورة": {
   "en": "Severity",
   "fr": "Gravité"
+ },
+ "الخطورة التي تصير عندها قيادة الحادث مركزية (1 إلى 5)": {
+  "en": "Severity at which incident command becomes central (1 to 5)",
+  "fr": "Gravité à partir de laquelle le commandement de l'incident devient central (1 à 5)"
+ },
+ "الخطورة من 1 إلى 5": {
+  "en": "Severity from 1 to 5",
+  "fr": "Gravité de 1 à 5"
  },
  "الدور": {
   "en": "Role",
@@ -154,6 +230,10 @@
  "العدد": {
   "en": "Count",
   "fr": "Nombre"
+ },
+ "العدد 1 فأكثر": {
+  "en": "Number of 1 or more",
+  "fr": "Nombre de 1 ou plus"
  },
  "العمادة": {
   "en": "Sector (imada)",
@@ -179,6 +259,10 @@
   "en": "Centre",
   "fr": "Le centre"
  },
+ "المركز غير موجود": {
+  "en": "Centre not found",
+  "fr": "Centre introuvable"
+ },
  "المستوى": {
   "en": "Level",
   "fr": "Niveau"
@@ -190,6 +274,10 @@
  "المستوى العملياتي للولاية": {
   "en": "Operational level of the governorate",
   "fr": "Niveau opérationnel du gouvernorat"
+ },
+ "المستوى العملياتي للولاية: {0}": {
+  "en": "Governorate operational level: {0}",
+  "fr": "Niveau opérationnel du gouvernorat : {0}"
  },
  "المعتمدية": {
   "en": "Delegation",
@@ -211,9 +299,17 @@
   "en": "Host unit",
   "fr": "Unité d'accueil"
  },
+ "الوحدة ليست من الولاية المطلوبة": {
+  "en": "The unit is not from the requested governorate",
+  "fr": "L'unité n'est pas du gouvernorat sollicité"
+ },
  "الوسيلة": {
   "en": "Means",
   "fr": "Moyen"
+ },
+ "الوسيلة {0} مكلفة من قبل": {
+  "en": "Vehicle {0} is already assigned",
+  "fr": "Le moyen {0} est déjà engagé"
  },
  "الوصول": {
   "en": "Arrival",
@@ -235,6 +331,10 @@
   "en": "Governorate asked",
   "fr": "Gouvernorat sollicité"
  },
+ "الولاية مشاركة من قبل": {
+  "en": "This governorate is already taking part",
+  "fr": "Ce gouvernorat participe déjà"
+ },
  "انزلاق": {
   "en": "Slide",
   "fr": "Glissement"
@@ -250,6 +350,14 @@
  "بئر": {
   "en": "Well",
   "fr": "Puits"
+ },
+ "تجيب عن الطلب الولايةُ المطلوبة أو الغرفة المركزية": {
+  "en": "The request is answered by the requested governorate or the central room",
+  "fr": "La demande reçoit sa réponse du gouvernorat sollicité ou de la salle centrale"
+ },
+ "تحدد الغرفة المركزية مستوى القيادة": {
+  "en": "The central room sets the command level",
+  "fr": "La salle centrale fixe le niveau de commandement"
  },
  "تحديد مستوى القيادة": {
   "en": "Set the command level",
@@ -279,9 +387,33 @@
   "en": "Instruction",
   "fr": "Consigne"
  },
+ "تعليمة صادرة: لا تُعدَّل": {
+  "en": "Issued instruction: cannot be changed",
+  "fr": "Instruction émise : non modifiable"
+ },
+ "تقرّ بالتعليمة الغرفُ الجهوية المعنية بها": {
+  "en": "The regional rooms concerned acknowledge the instruction",
+  "fr": "Les salles régionales concernées accusent réception de l'instruction"
+ },
  "تكليف": {
   "en": "Assignment",
   "fr": "Engagement"
+ },
+ "تلغي الطلبَ الغرفةُ التي قدمته": {
+  "en": "The request is cancelled by the room that made it",
+  "fr": "La demande est annulée par la salle qui l'a faite"
+ },
+ "تُصدر التعليماتِ الغرفةُ المركزية": {
+  "en": "Instructions are issued by the central room",
+  "fr": "Les instructions sont émises par la salle centrale"
+ },
+ "تُصدر التعليماتِ الغرفةُ المركزية وتغلقها": {
+  "en": "The central room issues the instructions and closes them",
+  "fr": "La salle centrale émet les instructions et les clôt"
+ },
+ "تُنشأ مستويات الولايات من الغرفة المركزية": {
+  "en": "Governorate levels are created by the central room",
+  "fr": "Les niveaux des gouvernorats sont créés par la salle centrale"
  },
  "جارية": {
   "en": "Ongoing",
@@ -322,6 +454,10 @@
  "حالة قلبية": {
   "en": "Cardiac emergency",
   "fr": "Urgence cardiaque"
+ },
+ "حددته الغرفة المركزية": {
+  "en": "Set by the central room",
+  "fr": "Fixé par la salle centrale"
  },
  "حدده": {
   "en": "Set by",
@@ -439,9 +575,17 @@
   "en": "Support request",
   "fr": "La demande d'appui"
  },
+ "طلب الدعم من {0}: {1}{2}": {
+  "en": "The support request to {0}: {1}{2}",
+  "fr": "La demande de renfort à {0} : {1}{2}"
+ },
  "طلب دعم بين الولايات": {
   "en": "Support request between governorates",
   "fr": "Demande d'appui entre gouvernorats"
+ },
+ "طلب دعم من {0}: {1} × {2}": {
+  "en": "Support request to {0}: {1} × {2}",
+  "fr": "Demande de renfort à {0} : {1} × {2}"
  },
  "طلبه": {
   "en": "Requested by",
@@ -451,6 +595,10 @@
   "en": "Urgent",
   "fr": "Urgente"
  },
+ "عاد مستوى القيادة إلى القاعدة الآلية": {
+  "en": "The command level went back to the automatic rule",
+  "fr": "Le niveau de commandement est revenu à la règle automatique"
+ },
  "عادي": {
   "en": "Normal",
   "fr": "Normal"
@@ -458,6 +606,10 @@
  "عادية": {
   "en": "Normal",
   "fr": "Normale"
+ },
+ "عدة ولايات": {
+  "en": "Several governorates",
+  "fr": "Plusieurs gouvernorats"
  },
  "عدد الأعوان": {
   "en": "Number of staff",
@@ -495,6 +647,10 @@
   "en": "On scene",
   "fr": "Sur place"
  },
+ "في هذا المركز مناوبة جارية: سلّمها أولا": {
+  "en": "A shift is running in this centre: hand it over first",
+  "fr": "Une permanence est en cours dans ce centre : passez-la d'abord"
+ },
  "فيضان": {
   "en": "Flood",
   "fr": "Inondation"
@@ -523,6 +679,38 @@
   "en": "Disaster",
   "fr": "Catastrophe"
  },
+ "لا تتغير ولاية المستوى": {
+  "en": "The level's governorate does not change",
+  "fr": "Le gouvernorat du niveau ne change pas"
+ },
+ "لا تطلب الغرفة الدعم من ولايتها": {
+  "en": "The room does not ask its own governorate for support",
+  "fr": "La salle ne demande pas de renfort à son propre gouvernorat"
+ },
+ "لا تغيّر الغرفة الجهوية إلا مستوى ولايتها": {
+  "en": "The regional room only changes its governorate's level",
+  "fr": "La salle régionale ne change que le niveau de son gouvernorat"
+ },
+ "لا ولاية رئيسية": {
+  "en": "No main governorate",
+  "fr": "Aucun gouvernorat principal"
+ },
+ "لا يتغير حادث التكليف ولا وحدته: ألغه وأصدر تكليفا جديدا": {
+  "en": "The assignment's incident and unit do not change: cancel it and issue a new assignment",
+  "fr": "L'incident et l'unité de l'engagement ne changent pas : annulez-le et émettez un nouvel engagement"
+ },
+ "لا يتغير مركز المناوبة": {
+  "en": "The shift's centre does not change",
+  "fr": "Le centre de la permanence ne change pas"
+ },
+ "لا يُدمج الحادث في نفسه": {
+  "en": "An incident is not merged into itself",
+  "fr": "Un incident n'est pas fusionné avec lui-même"
+ },
+ "لهذه الولاية مستوى من قبل": {
+  "en": "This governorate already has a level",
+  "fr": "Ce gouvernorat a déjà un niveau"
+ },
  "محضر التسليم": {
   "en": "Handover report",
   "fr": "Procès-verbal de passation"
@@ -546,6 +734,22 @@
  "مستوى القيادة": {
   "en": "Command level",
   "fr": "Niveau de commandement"
+ },
+ "مستوى القيادة: {0} (يدويا): {1}": {
+  "en": "Command level: {0} (manual): {1}",
+  "fr": "Niveau de commandement : {0} (manuel) : {1}"
+ },
+ "مستوى القيادة: {0} ← {1} ({2})": {
+  "en": "Command level: {0} → {1} ({2})",
+  "fr": "Niveau de commandement : {0} → {1} ({2})"
+ },
+ "مستوى الولاية": {
+  "en": "Governorate level",
+  "fr": "Niveau du gouvernorat"
+ },
+ "مستوى غير معروف": {
+  "en": "Unknown level",
+  "fr": "Niveau inconnu"
  },
  "مسودة": {
   "en": "Draft",
@@ -587,6 +791,10 @@
   "en": "Shift",
   "fr": "Permanence"
  },
+ "مناوبة مُسلَّمة: لا تُعدَّل": {
+  "en": "Handed-over shift: cannot be changed",
+  "fr": "Permanence passée : non modifiable"
+ },
  "منذ": {
   "en": "Since",
   "fr": "Depuis"
@@ -614,6 +822,10 @@
  "وحدات جاهزة": {
   "en": "Units ready",
   "fr": "Unités prêtes"
+ },
+ "وسائل ما زالت مكلفة بهذا الحادث: حررها أو ألغ تكليفها قبل الإغلاق": {
+  "en": "Vehicles are still assigned to this incident: release them or cancel their assignment before closing",
+  "fr": "Des moyens sont encore engagés sur cet incident : libérez-les ou annulez leur engagement avant de clore"
  },
  "وسيلة إنقاذ": {
   "en": "Rescue means",
@@ -662,6 +874,10 @@
  "ولاية مشاركة في حادث": {
   "en": "Governorate taking part in an incident",
   "fr": "Gouvernorat participant à un incident"
+ },
+ "ولاية مشاركة: {0}": {
+  "en": "Participating governorate: {0}",
+  "fr": "Gouvernorat participant : {0}"
  },
  "ينتظر الجواب": {
   "en": "Awaiting answer",

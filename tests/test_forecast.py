@@ -340,7 +340,7 @@ class ForecastTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("forecast", "2.0.1", "Yamen")
+        P.approve("forecast", "2.0.2", "Yamen")
         P.update("forecast", "t")
         self.assertEqual(self.raw("SELECT name, source FROM forecast_station"), [("محطة بنزرت", "manual")])
         self.assertEqual(self.raw("SELECT number, status FROM forecast_bulletin ORDER BY id"),

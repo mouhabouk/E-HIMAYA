@@ -1,4 +1,12 @@
 {
+ "{0} بين {1} و{2}": {
+  "en": "{0} between {1} and {2}",
+  "fr": "{0} entre {1} et {2}"
+ },
+ "{0}: عدد صحيح": {
+  "en": "{0}: a whole number",
+  "fr": "{0} : un nombre entier"
+ },
  "أخرى": {
   "en": "Other",
   "fr": "Autre"
@@ -11,6 +19,10 @@
   "en": "Closed by",
   "fr": "Clôturé par"
  },
+ "أُرجع إلى عادي: {0}": {
+  "en": "Brought back to ordinary: {0}",
+  "fr": "Ramené à ordinaire : {0}"
+ },
  "أُلغي": {
   "en": "Cancelled",
   "fr": "Annulé"
@@ -18,6 +30,14 @@
  "إجراء": {
   "en": "Action",
   "fr": "Action"
+ },
+ "إجراء منجز: لا يعود": {
+  "en": "Completed action: it does not go back",
+  "fr": "Action réalisée : elle ne revient pas"
+ },
+ "إجراءات البرامج للغرفة المركزية": {
+  "en": "Programme actions are for the central room",
+  "fr": "Les actions des programmes sont pour la salle centrale"
  },
  "إرجاع إلى عادي": {
   "en": "Back to normal",
@@ -67,13 +87,33 @@
   "en": "Start",
   "fr": "Début"
  },
+ "البرامج الموسمية للغرفة المركزية": {
+  "en": "Seasonal programmes are for the central room",
+  "fr": "Les programmes saisonniers sont pour la salle centrale"
+ },
  "البرنامج": {
   "en": "Programme",
   "fr": "Le programme"
  },
+ "البرنامج غير موجود": {
+  "en": "Programme not found",
+  "fr": "Programme introuvable"
+ },
+ "البصمة لا تطابق": {
+  "en": "The fingerprint does not match",
+  "fr": "L'empreinte ne correspond pas"
+ },
  "التأمين": {
   "en": "Event cover",
   "fr": "La couverture"
+ },
+ "التأمين عادي": {
+  "en": "The coverage is ordinary",
+  "fr": "La sécurisation est ordinaire"
+ },
+ "التأمين غير موجود": {
+  "en": "Coverage not found",
+  "fr": "Sécurisation introuvable"
  },
  "التحقق من البصمة": {
   "en": "Check the fingerprint",
@@ -82,6 +122,10 @@
  "الترتيب": {
   "en": "Order",
   "fr": "Ordre"
+ },
+ "التقرير مطلوب": {
+  "en": "The report is required",
+  "fr": "Le rapport est requis"
  },
  "الحالات": {
   "en": "Cases",
@@ -95,6 +139,10 @@
   "en": "Expected attendance",
   "fr": "Affluence attendue"
  },
+ "الحضور الوقائي العادي وحده يُرفع": {
+  "en": "Only ordinary preventive presence is lifted",
+  "fr": "Seule la présence préventive ordinaire est levée"
+ },
  "الدروس": {
   "en": "Lessons",
   "fr": "Leçons"
@@ -103,6 +151,10 @@
   "en": "Link",
   "fr": "Lien"
  },
+ "الرابط: https:// أو صفحة في المنظومة تبدأ بـ /": {
+  "en": "The link: https:// or a system page starting with /",
+  "fr": "Le lien : https:// ou une page du système commençant par /"
+ },
  "الرمز": {
   "en": "Code",
   "fr": "Code"
@@ -110,6 +162,10 @@
  "السبب": {
   "en": "Reason",
   "fr": "Motif"
+ },
+ "السجل والحالات أثناء التأمين": {
+  "en": "The log and cases during the coverage",
+  "fr": "Le registre et les cas pendant la sécurisation"
  },
  "الصفحة": {
   "en": "Page",
@@ -151,9 +207,21 @@
   "en": "Approval",
   "fr": "Validation"
  },
+ "المصادقة للغرفة المركزية": {
+  "en": "Approval is for the central room",
+  "fr": "La validation est pour la salle centrale"
+ },
  "المفتاح": {
   "en": "Key",
   "fr": "Clé"
+ },
+ "المفتاح مستعمل": {
+  "en": "Key already used",
+  "fr": "Clé déjà utilisée"
+ },
+ "المفتاح: حروف لاتينية صغيرة وأرقام": {
+  "en": "The key: lowercase Latin letters and digits",
+  "fr": "La clé : lettres latines minuscules et chiffres"
  },
  "المكان": {
   "en": "Place",
@@ -175,13 +243,25 @@
   "en": "Lifeguards on site",
   "fr": "Sauveteurs sur place"
  },
+ "الموقع خارج البلاد التونسية": {
+  "en": "The location is outside Tunisia",
+  "fr": "La position est hors du territoire tunisien"
+ },
  "الميزانية (د)": {
   "en": "Budget (TND)",
   "fr": "Budget (DT)"
  },
+ "الميزانية لا تكون سالبة": {
+  "en": "The budget cannot be negative",
+  "fr": "Le budget n'est pas négatif"
+ },
  "النسخة": {
   "en": "Version",
   "fr": "Version"
+ },
+ "النسخة {0} · {1}": {
+  "en": "Version {0} · {1}",
+  "fr": "Version {0} · {1}"
  },
  "النص": {
   "en": "Text",
@@ -195,9 +275,17 @@
   "en": "Points declared in the file",
   "fr": "Points déclarés au dossier"
  },
+ "النقطة لا تنتقل إلى برنامج آخر": {
+  "en": "The point does not move to another programme",
+  "fr": "Le point ne passe pas à un autre programme"
+ },
  "النهاية": {
   "en": "End",
   "fr": "Fin"
+ },
+ "النهاية بعد البداية": {
+  "en": "The end must come after the start",
+  "fr": "La fin doit suivre le début"
  },
  "النوع": {
   "en": "Kind",
@@ -231,6 +319,22 @@
   "en": "Other programme",
   "fr": "Autre programme"
  },
+ "برنامج انتهت صلاحيته": {
+  "en": "Expired programme",
+  "fr": "Programme expiré"
+ },
+ "برنامج انتهى: لا يُعدَّل": {
+  "en": "Ended programme: cannot be changed",
+  "fr": "Programme terminé : non modifiable"
+ },
+ "برنامج انتهى: نقاطه لا تتغير": {
+  "en": "Ended programme: its points do not change",
+  "fr": "Programme terminé : ses points ne changent pas"
+ },
+ "برنامج دون نقاط": {
+  "en": "Programme without points",
+  "fr": "Programme sans points"
+ },
  "برنامج موسمي": {
   "en": "Seasonal programme",
   "fr": "Programme saisonnier"
@@ -242,6 +346,22 @@
  "تأمين": {
   "en": "Event cover",
   "fr": "Couverture"
+ },
+ "تأمين مغلق: لا يُعدَّل": {
+  "en": "Closed coverage: cannot be changed",
+  "fr": "Sécurisation close : non modifiable"
+ },
+ "تأمين ولاية أخرى": {
+  "en": "Coverage of another governorate",
+  "fr": "Sécurisation d'un autre gouvernorat"
+ },
+ "تاريخ النهاية قبل البداية": {
+  "en": "The end date is before the start",
+  "fr": "La date de fin précède le début"
+ },
+ "تاريخا الصلاحية قبل المصادقة": {
+  "en": "The two validity dates before approval",
+  "fr": "Les deux dates de validité avant la validation"
  },
  "تظاهرة كبرى": {
   "en": "Major event",
@@ -258,6 +378,10 @@
  "تنبيه": {
   "en": "Alert",
   "fr": "Alerte"
+ },
+ "تواريخ برنامج مصادق عليه لا تتغير؛ أنهِه وابدأ برنامجا جديدا": {
+  "en": "The dates of an approved programme do not change; end it and start a new programme",
+  "fr": "Les dates d'un programme validé ne changent pas ; terminez-le et commencez un nouveau programme"
  },
  "جارٍ": {
   "en": "Ongoing",
@@ -283,6 +407,14 @@
   "en": "Latitude",
   "fr": "Latitude"
  },
+ "خط العرض وخط الطول معا": {
+  "en": "Latitude and longitude together",
+  "fr": "Latitude et longitude ensemble"
+ },
+ "دورة البرامج الموسمية وآجال الإجراءات": {
+  "en": "Seasonal programme cycle and action deadlines",
+  "fr": "Cycle des programmes saisonniers et échéances des actions"
+ },
  "دون موقع": {
   "en": "No location",
   "fr": "Sans position"
@@ -295,6 +427,10 @@
   "en": "Raise to a major event",
   "fr": "Passer en grand événement"
  },
+ "رُفع إلى تظاهرة كبرى: {0}": {
+  "en": "Raised to a major event: {0}",
+  "fr": "Élevé en grande manifestation : {0}"
+ },
  "سجل": {
   "en": "Entry",
   "fr": "Entrée"
@@ -303,6 +439,10 @@
   "en": "Event cover log",
   "fr": "Journal de la couverture"
  },
+ "سطر السجل لا يُعدَّل": {
+  "en": "The log line cannot be changed",
+  "fr": "La ligne du journal n'est pas modifiable"
+ },
  "شهر رمضان": {
   "en": "Month of Ramadan",
   "fr": "Mois de Ramadan"
@@ -310,6 +450,10 @@
  "صادق عليه": {
   "en": "Approved by",
   "fr": "Validé par"
+ },
+ "صفحة أو رابط": {
+  "en": "A page or a link",
+  "fr": "Une page ou un lien"
  },
  "ظاهر": {
   "en": "Shown",
@@ -323,6 +467,10 @@
   "en": "Strategy item",
   "fr": "Élément des stratégies"
  },
+ "فات الأجل": {
+  "en": "Deadline passed",
+  "fr": "Échéance dépassée"
+ },
  "فريد في البرنامج": {
   "en": "Unique in the programme",
   "fr": "Unique dans le programme"
@@ -330,6 +478,14 @@
  "قائد الميدان": {
   "en": "Field commander",
   "fr": "Chef sur le terrain"
+ },
+ "قائد الميدان قبل البداية": {
+  "en": "The field commander before the start",
+  "fr": "Le chef de terrain avant le début"
+ },
+ "قائمة الاستراتيجيات لمدير النظام": {
+  "en": "The list of strategies is for the system administrator",
+  "fr": "La liste des stratégies est pour l'administrateur du système"
  },
  "قائمة الاستراتيجيات والمراجع، البرامج الموسمية بنقاطها ونسخها، إجراءات البرامج، والتأمينات بتقاريرها الموقّعة ببصمة": {
   "en": "List of strategies and references, seasonal programmes with their points and versions, programme actions, and event covers with their fingerprinted reports",
@@ -347,9 +503,17 @@
   "en": "Every room",
   "fr": "Toutes les salles"
  },
+ "لا تنقل الجهة تأمينا إلى ولاية أخرى": {
+  "en": "The body does not move a coverage to another governorate",
+  "fr": "L'organisme ne déplace pas une sécurisation vers un autre gouvernorat"
+ },
  "للحالة: عدد الأشخاص، دون أسماء": {
   "en": "For a case: number of people, no names",
   "fr": "Pour un cas : nombre de personnes, sans noms"
+ },
+ "للغرفة المركزية": {
+  "en": "For the central room",
+  "fr": "Pour la salle centrale"
  },
  "لم يبدأ": {
   "en": "Not started",
@@ -374,6 +538,10 @@
  "مخفي": {
   "en": "Hidden",
   "fr": "Masqué"
+ },
+ "مرجع مستعمل في البرنامج": {
+  "en": "Reference already used in the programme",
+  "fr": "Référence déjà utilisée dans le programme"
  },
  "مركز حراسة شاطئ": {
   "en": "Beach guard post",
@@ -443,9 +611,17 @@
   "en": "Completion %",
   "fr": "Taux de réalisation %"
  },
+ "نسبة الإنجاز من 0 إلى 100": {
+  "en": "Completion rate from 0 to 100",
+  "fr": "Taux de réalisation de 0 à 100"
+ },
  "نص الصفحة؛ أو رابط": {
   "en": "Page text; or a link",
   "fr": "Texte de la page ; ou un lien"
+ },
+ "نقاط ولايتك وحدها": {
+  "en": "Your governorate's points only",
+  "fr": "Les points de votre gouvernorat uniquement"
  },
  "نقطة إسعاف": {
   "en": "First aid point",

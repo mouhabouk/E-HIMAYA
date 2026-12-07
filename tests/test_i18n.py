@@ -61,7 +61,9 @@ class LabelsTest(unittest.TestCase):
                 with self.subTest(system=key, string=s):
                     self.assertTrue(isinstance(t, dict) and t.get("fr") and t.get("en"), t)
             own = [s for name, a in self.P.model_addon.items() if a == key for s in strings_of(self.P.models[name].describe())]
-            own += manifest_strings(tomllib.loads((src / "manifest.toml").read_text("utf-8")))
+            man = tomllib.loads((src / "manifest.toml").read_text("utf-8"))
+            own += manifest_strings(man)
+            own += [x["string"] for sec in ("setting", "cron") for x in man.get(sec, []) if x.get("string")]  # 1.13.0
             gap = sorted({s for s in own if s not in table})
             if gap:
                 missing[key] = gap

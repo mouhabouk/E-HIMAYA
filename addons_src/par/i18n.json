@@ -1,4 +1,12 @@
 {
+ "{0} من الأعوان خارج مؤقتا ولم يعودوا: يبقى الفريق تحت التفقد": {
+  "en": "{0} agents stepped out and have not returned: the team stays under check",
+  "fr": "{0} agents sont sortis temporairement et ne sont pas revenus : l'équipe reste sous suivi"
+ },
+ "{0}: بين {1} و{2}": {
+  "en": "{0}: between {1} and {2}",
+  "fr": "{0} : entre {1} et {2}"
+ },
  "آخر تأكيد": {
   "en": "Last confirmation",
   "fr": "Dernière confirmation"
@@ -10,6 +18,10 @@
  "آخر موقع": {
   "en": "Last location",
   "fr": "Dernière position"
+ },
+ "أبعد من اثنتي عشرة ساعة": {
+  "en": "More than twelve hours",
+  "fr": "Plus de douze heures"
  },
  "أمر بالإخلاء": {
   "en": "Evacuation order",
@@ -75,6 +87,10 @@
   "en": "Replacement",
   "fr": "Remplacement"
  },
+ "البلاغ يتغير بأزراره": {
+  "en": "The report changes with its buttons",
+  "fr": "Le signalement change avec ses boutons"
+ },
  "التحوّل من الهجوم إلى الدفاع": {
   "en": "Switch from attack to defence",
   "fr": "Passage de l'attaque à la défense"
@@ -91,13 +107,33 @@
   "en": "Next check-in",
   "fr": "Prochain pointage"
  },
+ "التفقد موقوف": {
+  "en": "Check suspended",
+  "fr": "Suivi suspendu"
+ },
  "التكليف": {
   "en": "Assignment",
   "fr": "L'engagement"
  },
+ "التكليف غير موجود": {
+  "en": "Assignment not found",
+  "fr": "Engagement introuvable"
+ },
+ "التكليف منتهٍ": {
+  "en": "The assignment has ended",
+  "fr": "L'engagement est terminé"
+ },
  "الحادث": {
   "en": "Incident",
   "fr": "L'incident"
+ },
+ "الحادث غير موجود": {
+  "en": "Incident not found",
+  "fr": "Incident introuvable"
+ },
+ "الحادث ليس مفتوحا": {
+  "en": "The incident is not open",
+  "fr": "L'incident n'est pas ouvert"
  },
  "الحالة": {
   "en": "State",
@@ -127,9 +163,37 @@
   "en": "Staff member",
   "fr": "L'agent"
  },
+ "العون غير موجود": {
+  "en": "Agent not found",
+  "fr": "Agent introuvable"
+ },
+ "العون في الفريق": {
+  "en": "The agent is in the team",
+  "fr": "L'agent est dans l'équipe"
+ },
+ "العون ليس من الفريق": {
+  "en": "The agent is not in the team",
+  "fr": "L'agent n'est pas de l'équipe"
+ },
+ "العون يتغير بأزراره": {
+  "en": "The agent changes with their buttons",
+  "fr": "L'agent change avec ses boutons"
+ },
  "الفريق": {
   "en": "Team",
   "fr": "Équipe"
+ },
+ "الفريق خارج المنطقة": {
+  "en": "The team is outside the zone",
+  "fr": "L'équipe est hors de la zone"
+ },
+ "الفريق غير موجود": {
+  "en": "Team not found",
+  "fr": "Équipe introuvable"
+ },
+ "الفريق يتغير بأزراره": {
+  "en": "The team changes with its buttons",
+  "fr": "L'équipe change avec ses boutons"
  },
  "المنطقة": {
   "en": "Zone",
@@ -163,6 +227,10 @@
   "en": "Situation",
   "fr": "Situation"
  },
+ "الوقت مضى": {
+  "en": "The time has passed",
+  "fr": "L'heure est passée"
+ },
  "الولاية": {
   "en": "Governorate",
   "fr": "Le gouvernorat"
@@ -171,9 +239,17 @@
   "en": "Ended",
   "fr": "Terminé"
  },
+ "انتهى التفقّد · {0} فرق · {1} عونا · {2} ردّ خبر · {3} مورد مفقود{4}": {
+  "en": "Check ended · {0} teams · {1} agents · {2} replies · {3} lost resources{4}",
+  "fr": "Suivi terminé · {0} équipes · {1} agents · {2} réponses · {3} ressources perdues{4}"
+ },
  "انتهى الخطر في المنطقة": {
   "en": "Danger over in the zone",
   "fr": "Fin du danger dans la zone"
+ },
+ "انتهى تفقد هذا الحادث": {
+  "en": "The check for this incident has ended",
+  "fr": "Le suivi de cet incident est terminé"
  },
  "انهيار جزئي أو انفجار": {
   "en": "Partial collapse or explosion",
@@ -218,6 +294,10 @@
  "تفقد عام فوري": {
   "en": "Immediate roll call",
   "fr": "Pointage général immédiat"
+ },
+ "تفقّد عام فوري · السبب: {0}": {
+  "en": "Immediate roll call · reason: {0}",
+  "fr": "Contrôle général immédiat · motif : {0}"
  },
  "تمت السيطرة": {
   "en": "Under control",
@@ -267,6 +347,14 @@
   "en": "Team leader",
   "fr": "Chef d'équipe"
  },
+ "رئيس الفريق لا يغادر فريقه": {
+  "en": "The team leader does not leave their team",
+  "fr": "Le chef d'équipe ne quitte pas son équipe"
+ },
+ "ردّ الخبر لا يُعدَّل": {
+  "en": "The reply to the notice cannot be changed",
+  "fr": "La réponse à l'information n'est pas modifiable"
+ },
  "ردّ خبر": {
   "en": "Situation report",
   "fr": "Point de situation"
@@ -283,6 +371,10 @@
   "en": "Reason for leaving",
   "fr": "Motif de la sortie temporaire"
  },
+ "سبب غير معروف": {
+  "en": "Unknown reason",
+  "fr": "Motif inconnu"
+ },
  "طلب القائد": {
   "en": "Commander's request",
   "fr": "Demande du chef"
@@ -294,6 +386,10 @@
  "عاد إلى المنطقة": {
   "en": "Back in the zone",
   "fr": "Revenu dans la zone"
+ },
+ "عدّاد التفقد والإنذار": {
+  "en": "Roll-call timer and alarm",
+  "fr": "Compteur de contrôle et alarme"
  },
  "عطل في الاتصال أو التطبيق": {
   "en": "Communication or app failure",
@@ -307,9 +403,17 @@
   "en": "Staff member in a danger zone",
   "fr": "Agent en zone de danger"
  },
+ "فرق ما تزال داخل المنطقة": {
+  "en": "Teams are still in the zone",
+  "fr": "Des équipes sont encore dans la zone"
+ },
  "فريق في منطقة الخطر": {
   "en": "Team in a danger zone",
   "fr": "Équipe en zone de danger"
+ },
+ "فريق هذا التكليف داخل المنطقة": {
+  "en": "This assignment's team is in the zone",
+  "fr": "L'équipe de cet engagement est dans la zone"
  },
  "في المنطقة": {
   "en": "In the zone",
@@ -347,6 +451,10 @@
   "en": "No",
   "fr": "Non"
  },
+ "لا فريق دخل منطقة الخطر في هذا الحادث": {
+  "en": "No team entered the danger zone for this incident",
+  "fr": "Aucune équipe n'est entrée dans la zone de danger pour cet incident"
+ },
  "لم تتم السيطرة": {
   "en": "Not under control",
   "fr": "Non maîtrisé"
@@ -355,13 +463,29 @@
   "en": "Late",
   "fr": "En retard"
  },
+ "مدة المنطقة الساخنة لا تزيد على مدة الدافئة": {
+  "en": "The hot zone duration does not exceed the warm zone's",
+  "fr": "La durée de la zone chaude ne dépasse pas celle de la zone tiède"
+ },
  "مدد التفقد في الولاية": {
   "en": "Check-in intervals of the governorate",
   "fr": "Délais de pointage du gouvernorat"
  },
+ "مدد كل ولاية موجودة منذ التثبيت": {
+  "en": "Each governorate's durations exist since installation",
+  "fr": "Les durées de chaque gouvernorat existent depuis l'installation"
+ },
  "مصباح يدوي": {
   "en": "Torch",
   "fr": "Lampe torche"
+ },
+ "مطلوب: تفاصيل السبب": {
+  "en": "Required: the reason's details",
+  "fr": "Requis : les détails du motif"
+ },
+ "مطلوب: رئيس الفريق (أو طاقم التكليف)": {
+  "en": "Required: the team leader (or the assignment's crew)",
+  "fr": "Requis : le chef d'équipe (ou l'équipage de l'engagement)"
  },
  "مفقود": {
   "en": "Missing",
@@ -399,6 +523,10 @@
   "en": "Missing equipment",
   "fr": "Matériel perdu"
  },
+ "مورد مفقود لم يُسترجع": {
+  "en": "A lost resource has not been recovered",
+  "fr": "Une ressource perdue n'a pas été récupérée"
+ },
  "موقوف": {
   "en": "Suspended",
   "fr": "Suspendu"
@@ -410,6 +538,14 @@
  "نهاية التفقد": {
   "en": "End of check-ins",
   "fr": "Fin du pointage"
+ },
+ "نهاية التفقد لا تُعدَّل": {
+  "en": "The end of the check cannot be changed",
+  "fr": "La fin du suivi n'est pas modifiable"
+ },
+ "وضع غير معروف": {
+  "en": "Unknown status",
+  "fr": "État inconnu"
  },
  "ولاية الوحدة": {
   "en": "Unit's governorate",

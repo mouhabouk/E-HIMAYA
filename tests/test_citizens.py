@@ -306,7 +306,7 @@ class CitizensTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("citizens", "2.0.1", "Yamen")
+        P.approve("citizens", "2.0.2", "Yamen")
         P.update("citizens", "t")
         v = {r["name"]: r for r in self.records("volunteer")}
         self.assertEqual((v["منير"]["status"], v["منير"]["skills"], v["منير"]["phone"]), ("approved", "الإسعافات الأولية، البحث والإنقاذ", "+21622333444"))

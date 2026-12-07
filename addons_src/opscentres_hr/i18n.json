@@ -1,7 +1,27 @@
 {
+ "{0} {1} اليوم": {
+  "en": "{0} {1} today",
+  "fr": "{0} {1} aujourd'hui"
+ },
+ "{0} في طاقم تكليف جارٍ": {
+  "en": "{0} is in the crew of a running assignment",
+  "fr": "{0} est dans l'équipage d'un engagement en cours"
+ },
+ "{0} ليس من أعوان التدخل": {
+  "en": "{0} is not an intervention agent",
+  "fr": "{0} n'est pas un agent d'intervention"
+ },
  "التكليف": {
   "en": "Assignment",
   "fr": "L'engagement"
+ },
+ "التكليف غير موجود": {
+  "en": "Assignment not found",
+  "fr": "Engagement introuvable"
+ },
+ "التكليف منتهٍ": {
+  "en": "The assignment has ended",
+  "fr": "L'engagement est terminé"
  },
  "الدور": {
   "en": "Role",
@@ -15,9 +35,21 @@
   "en": "Staff member",
   "fr": "L'agent"
  },
+ "العون غير موجود": {
+  "en": "Agent not found",
+  "fr": "Agent introuvable"
+ },
  "تحرير العون": {
   "en": "Release the staff member",
   "fr": "Libérer l'agent"
+ },
+ "تحرّر {0}{1}": {
+  "en": "{0} released{1}",
+  "fr": "{0} libéré{1}"
+ },
+ "دور غير معروف": {
+  "en": "Unknown role",
+  "fr": "Rôle inconnu"
  },
  "رئيس الفريق": {
   "en": "Team leader",
@@ -38,6 +70,18 @@
  "عون في طاقم تكليف": {
   "en": "Staff member in an assignment crew",
   "fr": "Agent dans l'équipage d'un engagement"
+ },
+ "عون محرَّر: لا يُعدَّل": {
+  "en": "Released agent: cannot be changed",
+  "fr": "Agent libéré : non modifiable"
+ },
+ "لا يتغير تكليف العون ولا العون: حرّره وأضف غيره": {
+  "en": "The agent's assignment and the agent do not change: release them and add another",
+  "fr": "L'engagement de l'agent et l'agent ne changent pas : libérez-le et ajoutez-en un autre"
+ },
+ "للتكليف رئيس فريق": {
+  "en": "The assignment has a team leader",
+  "fr": "L'engagement a un chef d'équipe"
  },
  "وحدة جسر: أعوان التدخل الحاضرون اليوم يُضَمّون إلى طاقم تكليف، ولا يُكلَّف العون في مكانين، ويتحرر الطاقم آليا مع التكليف": {
   "en": "Bridge module: intervention staff present today join an assignment crew; a staff member is never assigned in two places, and the crew is released with the assignment",

@@ -19,6 +19,10 @@
   "en": "Other",
   "fr": "Autre"
  },
+ "أطول مدة للتنبيه (أيام)": {
+  "en": "Longest alert duration (days)",
+  "fr": "Durée maximale d'une alerte (jours)"
+ },
  "أمطار غزيرة": {
   "en": "Heavy rain",
   "fr": "Fortes pluies"
@@ -58,6 +62,14 @@
  "الإرسال": {
   "en": "Sending",
   "fr": "Envoi"
+ },
+ "الإشعار الإعلامي: كامل البلاد أو ولاية": {
+  "en": "Information notice: the whole country or a governorate",
+  "fr": "Avis d'information : tout le pays ou un gouvernorat"
+ },
+ "الإشعارات الإعلامية معلّقة في مستوى الكارثة؛ التنبيهات لا": {
+  "en": "Information notices are suspended at disaster level; alerts are not",
+  "fr": "Les avis d'information sont suspendus au niveau catastrophe ; pas les alertes"
  },
  "الإشعارات الإعلامية والتنبيهات الجغرافية العاجلة بمراجعة شخص ثان، توزيعها وصندوق المواطن، وتصديرها CAP 1.2": {
   "en": "Information notices and urgent geographic alerts with second-person review, their distribution and the citizen inbox, and their CAP 1.2 export",
@@ -135,6 +147,10 @@
   "en": "Target account",
   "fr": "Compte destinataire"
  },
+ "الحساب المستهدف مطلوب": {
+  "en": "The target account is required",
+  "fr": "Le compte destinataire est requis"
+ },
  "الخطر": {
   "en": "Hazard",
   "fr": "Risque"
@@ -142,6 +158,10 @@
  "الخطورة": {
   "en": "Severity",
   "fr": "Gravité"
+ },
+ "الخطورة والفئة والنهاية مطلوبة": {
+  "en": "Severity, category and end are required",
+  "fr": "La gravité, la catégorie et la fin sont requises"
  },
  "الرسالة": {
   "en": "Message",
@@ -167,6 +187,10 @@
   "en": "Channels",
   "fr": "Canaux"
  },
+ "القنوات: التطبيق، رسائل قصيرة، البريد": {
+  "en": "Channels: app, SMS, email",
+  "fr": "Canaux : application, SMS, courriel"
+ },
  "المتابعة": {
   "en": "Follow-up",
   "fr": "Suivi"
@@ -174,6 +198,10 @@
  "المتطوعون": {
   "en": "Volunteers",
   "fr": "Les volontaires"
+ },
+ "المركز ونصف القطر (حتى 100 كم)": {
+  "en": "The centre and the radius (up to 100 km)",
+  "fr": "Le centre et le rayon (jusqu'à 100 km)"
  },
  "المركز: الطول": {
   "en": "Centre: longitude",
@@ -191,6 +219,10 @@
   "en": "Delegation",
   "fr": "La délégation"
  },
+ "المعتمدية مطلوبة": {
+  "en": "The delegation is required",
+  "fr": "La délégation est requise"
+ },
  "المعرّف": {
   "en": "Identifier",
   "fr": "Identifiant"
@@ -202,6 +234,10 @@
  "الموضوع": {
   "en": "Subject",
   "fr": "Objet"
+ },
+ "الموضوع والجمهور مطلوبان": {
+  "en": "The subject and the audience are required",
+  "fr": "Le sujet et le public sont requis"
  },
  "النسخة": {
   "en": "Version",
@@ -227,9 +263,17 @@
   "en": "Governorate",
   "fr": "Le gouvernorat"
  },
+ "الولاية مطلوبة": {
+  "en": "The governorate is required",
+  "fr": "Le gouvernorat est requis"
+ },
  "اليقين (CAP)": {
   "en": "Certainty (CAP)",
   "fr": "Certitude (CAP)"
+ },
+ "انتهى وقت التنبيه": {
+  "en": "The alert's time has passed",
+  "fr": "L'heure de l'alerte est passée"
  },
  "بحر هائج": {
   "en": "Rough sea",
@@ -242,6 +286,10 @@
  "تسرّب مواد خطرة": {
   "en": "Hazardous materials leak",
   "fr": "Fuite de matières dangereuses"
+ },
+ "تصدير CAP فعلي (1) أو تجربة (0)، بموافقة الديوان الكتابية": {
+  "en": "CAP export actual (1) or test (0), with the Office's written approval",
+  "fr": "Export CAP réel (1) ou test (0), avec l'accord écrit de l'Office"
  },
  "تكوين": {
   "en": "Training",
@@ -259,6 +307,10 @@
   "en": "Urgent geographic alert",
   "fr": "Alerte géographique urgente"
  },
+ "توزيع الرسائل وانتهاء التنبيهات": {
+  "en": "Sending messages and expiring alerts",
+  "fr": "Diffusion des messages et expiration des alertes"
+ },
  "توزيع على قناة": {
   "en": "Distribution on a channel",
   "fr": "Diffusion sur un canal"
@@ -266,6 +318,10 @@
  "توعية": {
   "en": "Awareness",
   "fr": "Sensibilisation"
+ },
+ "تُبنى عند النشر والإلغاء": {
+  "en": "Built on publication and cancellation",
+  "fr": "Construit à la publication et à l'annulation"
  },
  "تُرك": {
   "en": "Dropped",
@@ -287,6 +343,10 @@
   "en": "One account",
   "fr": "Un seul compte"
  },
+ "خارج نطاق الغرفة: ولايتها وحدها": {
+  "en": "Outside the room's scope: its own governorate only",
+  "fr": "Hors du périmètre de la salle : son gouvernorat uniquement"
+ },
  "خطر": {
   "en": "Hazard",
   "fr": "Danger"
@@ -302,6 +362,10 @@
  "رسالة CAP": {
   "en": "CAP message",
   "fr": "Message CAP"
+ },
+ "رسالة CAP لا تُعاد كتابتها": {
+  "en": "A CAP message is not rewritten",
+  "fr": "Un message CAP n'est pas réécrit"
  },
  "رسالة في صندوق المواطن": {
   "en": "Citizen inbox message",
@@ -326,6 +390,10 @@
  "سبب الاستعجال (إن نشرته وحدك)": {
   "en": "Reason for urgency (if you publish it alone)",
   "fr": "Motif de l'urgence (si vous la publiez seul)"
+ },
+ "سبب الاستعجال {0} أحرف على الأقل": {
+  "en": "Reason for urgency: at least {0} characters",
+  "fr": "Le motif de l'urgence : {0} caractères au moins"
  },
  "عاصفة رعدية": {
   "en": "Thunderstorm",
@@ -375,9 +443,21 @@
   "en": "None",
   "fr": "Aucune"
  },
+ "لا يتغير النوع": {
+  "en": "The type does not change",
+  "fr": "Le type ne change pas"
+ },
  "لاحق": {
   "en": "Future",
   "fr": "Future"
+ },
+ "لصاحب الصندوق": {
+  "en": "For the owner of the inbox",
+  "fr": "Réservé au titulaire de la boîte"
+ },
+ "لغرف العمليات": {
+  "en": "For operations rooms only",
+  "fr": "Réservé aux salles des opérations"
  },
  "للإشعار الإعلامي": {
   "en": "For the information notice",
@@ -395,6 +475,10 @@
   "en": "For the alert: within the days the setting allows",
   "fr": "Pour l'alerte : dans le nombre de jours autorisé par le paramètre"
  },
+ "للقراءة": {
+  "en": "Read only",
+  "fr": "En lecture seule"
+ },
  "ما يفعله الناس": {
   "en": "What people should do",
   "fr": "Ce que les gens font"
@@ -407,6 +491,10 @@
   "en": "Expected",
   "fr": "Attendue"
  },
+ "مراجعة الشخص الثاني قبل نشر التنبيه (1 نعم، 0 لا)": {
+  "en": "Second-person review before publishing the alert (1 yes, 0 no)",
+  "fr": "Vérification par une seconde personne avant publication (1 oui, 0 non)"
+ },
  "مرتفعة": {
   "en": "High",
   "fr": "Élevée"
@@ -414,6 +502,10 @@
  "مرجّح": {
   "en": "Likely",
   "fr": "Probable"
+ },
+ "مركز الدائرة خارج البلاد": {
+  "en": "The centre of the circle is outside the country",
+  "fr": "Le centre du cercle est hors du pays"
  },
  "مسودة": {
   "en": "Draft",
@@ -483,9 +575,25 @@
   "en": "Yes",
   "fr": "Oui"
  },
+ "نهاية التنبيه في المستقبل وخلال {0} أيام على الأكثر": {
+  "en": "The alert's end in the future and within {0} days at most",
+  "fr": "La fin de l'alerte dans le futur et dans {0} jours au plus"
+ },
+ "نهاية التنبيه مطلوبة": {
+  "en": "The alert's end is required",
+  "fr": "La fin de l'alerte est requise"
+ },
  "نُشر دون شخص ثان": {
   "en": "Published without a second person",
   "fr": "Publiée sans seconde personne"
+ },
+ "نُشر دون شخص ثان: يطّلع عليه شخص ثان": {
+  "en": "Published without a second person: a second person checks it",
+  "fr": "Publié sans seconde personne : une seconde personne le vérifie"
+ },
+ "نُشر: لا يُعدَّل (ألغه وأنشئ غيره)": {
+  "en": "Published: cannot be changed (cancel it and create another)",
+  "fr": "Publié : non modifiable (annulez-le et créez-en un autre)"
  },
  "وثيقة CAP 1.2": {
   "en": "CAP 1.2 document",
@@ -507,9 +615,25 @@
   "en": "Governorate",
   "fr": "Gouvernorat"
  },
+ "يتغير بالتوزيع": {
+  "en": "Changes with the distribution",
+  "fr": "Change avec la diffusion"
+ },
+ "يصل مع التوزيع": {
+  "en": "Arrives with the distribution",
+  "fr": "Arrive avec la diffusion"
+ },
+ "يطّلع عليه شخص ثان": {
+  "en": "Checked by a second person",
+  "fr": "Vérifié par une seconde personne"
+ },
  "ينتهي في": {
   "en": "Expires on",
   "fr": "Expire le"
+ },
+ "ينشره شخص ثان، أو اذكر سبب الاستعجال": {
+  "en": "Published by a second person, or state the reason for urgency",
+  "fr": "Publié par une seconde personne, ou indiquez le motif de l'urgence"
  },
  "يوم عالمي": {
   "en": "World day",
@@ -522,5 +646,9 @@
  "يُقترح من الخطر إن بقي فارغا": {
   "en": "Suggested from the hazard if left empty",
   "fr": "Proposée d'après le danger si laissée vide"
+ },
+ "يُنشأ مع النشر": {
+  "en": "Created on publication",
+  "fr": "Créé à la publication"
  }
 }

@@ -1,4 +1,8 @@
 {
+ "{0} بين {1} و{2}": {
+  "en": "{0} between {1} and {2}",
+  "fr": "{0} entre {1} et {2}"
+ },
  "أحمر": {
   "en": "Red",
   "fr": "Rouge"
@@ -14,6 +18,10 @@
  "أشهر الموسم": {
   "en": "Season months",
   "fr": "Mois de la saison"
+ },
+ "أشهر الموسم أرقام من 1 إلى 12": {
+  "en": "The season's months are numbers from 1 to 12",
+  "fr": "Les mois de la saison sont des nombres de 1 à 12"
  },
  "أصفر": {
   "en": "Yellow",
@@ -51,6 +59,10 @@
   "en": "Rescue",
   "fr": "Sauvetage"
  },
+ "إنقاذ: {0} · {1}": {
+  "en": "Rescue: {0} · {1}",
+  "fr": "Sauvetage : {0} · {1}"
+ },
  "اتجاه الرياح (من)": {
   "en": "Wind direction (from)",
   "fr": "Direction du vent (provenance)"
@@ -74,6 +86,10 @@
  "الاكتظاظ": {
   "en": "Crowd",
   "fr": "Affluence"
+ },
+ "التنبيه ارتفع إلى {0}: {1}/100": {
+  "en": "The alert rose to {0}: {1}/100",
+  "fr": "L'alerte est montée à {0} : {1}/100"
  },
  "التيار (كم/س)": {
   "en": "Current (km/h)",
@@ -107,6 +123,10 @@
   "en": "Flag",
   "fr": "Drapeau"
  },
+ "الراية: {0}{1}": {
+  "en": "Flag: {0}{1}",
+  "fr": "Drapeau : {0}{1}"
+ },
  "الرياح (كم/س)": {
   "en": "Wind (km/h)",
   "fr": "Vent (km/h)"
@@ -123,13 +143,25 @@
   "en": "Age",
   "fr": "Âge"
  },
+ "السن بين 0 و110": {
+  "en": "Age between 0 and 110",
+  "fr": "L'âge entre 0 et 110"
+ },
  "الشاطئ": {
   "en": "Beach",
   "fr": "La plage"
  },
+ "الشاطئ غير موجود": {
+  "en": "Beach not found",
+  "fr": "Plage introuvable"
+ },
  "الشواطئ وحراستها ورايتها، ظروف البحر اليومية وخطر الغرق المحسوب بقواعد معلنة، تنبيهات الشواطئ، وعمليات الإنقاذ": {
   "en": "Beaches, their guarding and flag, daily sea conditions and the drowning risk computed by published rules, beach alerts and rescues",
   "fr": "Les plages, leur surveillance et leur drapeau, les conditions de mer quotidiennes et le risque de noyade calculé par des règles publiées, les alertes plage et les sauvetages"
+ },
+ "العتبتان: 0 < الأصفر < الأحمر ≤ 100": {
+  "en": "The two thresholds: 0 < yellow < red ≤ 100",
+  "fr": "Les deux seuils : 0 < jaune < rouge ≤ 100"
  },
  "العوامل": {
   "en": "Factors",
@@ -138,6 +170,10 @@
  "القواعد": {
   "en": "Rules",
   "fr": "Les règles"
+ },
+ "القواعد للغرفة المركزية": {
+  "en": "The rules are for the central room",
+  "fr": "Les règles sont pour la salle centrale"
  },
  "النتيجة": {
   "en": "Result",
@@ -158,6 +194,18 @@
  "اليوم": {
   "en": "Day",
   "fr": "Jour"
+ },
+ "بداية الحراسة قبل نهايتها": {
+  "en": "The watch starts before it ends",
+  "fr": "Le début de la surveillance précède sa fin"
+ },
+ "تنبيه {0}: {1}/100": {
+  "en": "Alert {0}: {1}/100",
+  "fr": "Alerte {0} : {1}/100"
+ },
+ "تنبيه الشاطئ يُفتح من الخطر المحسوب": {
+  "en": "The beach alert opens from the computed risk",
+  "fr": "L'alerte de plage s'ouvre à partir du risque calculé"
  },
  "تنبيه شاطئ": {
   "en": "Beach alert",
@@ -191,6 +239,14 @@
   "en": "No lifeguard",
   "fr": "Sans sauveteur"
  },
+ "راية أدنى من خطر اليوم المحسوب: اذكر السبب": {
+  "en": "Flag lower than the day's computed risk: state the reason",
+  "fr": "Drapeau plus bas que le risque calculé du jour : indiquez le motif"
+ },
+ "راية غير معروفة": {
+  "en": "Unknown flag",
+  "fr": "Drapeau inconnu"
+ },
  "رفع الراية": {
   "en": "Raise the flag",
   "fr": "Hisser le drapeau"
@@ -223,9 +279,21 @@
   "en": "Beach",
   "fr": "Plage"
  },
+ "شاطئ ولاية أخرى: للغرفة المركزية": {
+  "en": "Beach of another governorate: for the central room",
+  "fr": "Plage d'un autre gouvernorat : pour la salle centrale"
+ },
+ "شخص واحد على الأقل": {
+  "en": "At least one person",
+  "fr": "Au moins une personne"
+ },
  "شرائح الأمواج (م:نقاط)": {
   "en": "Wave bands (m:points)",
   "fr": "Tranches de houle (m:points)"
+ },
+ "شرائح الأمواج: حدود تصاعدية ثم *:نقاط": {
+  "en": "Wave bands: increasing thresholds then *:points",
+  "fr": "Tranches de houle : seuils croissants puis *:points"
  },
  "ظروف البحر اليومية": {
   "en": "Daily sea conditions",
@@ -238,6 +306,10 @@
  "عتبة الأصفر": {
   "en": "Yellow threshold",
   "fr": "Seuil du jaune"
+ },
+ "عدد المنقذين لا يكون سالبا": {
+  "en": "The number of lifeguards cannot be negative",
+  "fr": "Le nombre de sauveteurs n'est pas négatif"
  },
  "عدّلها": {
   "en": "Changed by",
@@ -263,6 +335,26 @@
   "en": "Dense",
   "fr": "Dense"
  },
+ "لا تنقل الجهة شاطئا إلى ولاية أخرى": {
+  "en": "The body does not move a beach to another governorate",
+  "fr": "L'organisme ne déplace pas une plage vers un autre gouvernorat"
+ },
+ "لا يتغير الشاطئ": {
+  "en": "The beach does not change",
+  "fr": "La plage ne change pas"
+ },
+ "لا يتغير الشاطئ ولا اليوم": {
+  "en": "The beach and the day do not change",
+  "fr": "La plage et le jour ne changent pas"
+ },
+ "للقواعد سجل واحد: عدّله": {
+  "en": "The rules have a single record: edit it",
+  "fr": "Les règles ont un seul enregistrement : modifiez-le"
+ },
+ "لهذا الشاطئ ظروف هذا اليوم: عدّلها": {
+  "en": "This beach already has this day's conditions: edit them",
+  "fr": "Cette plage a déjà les conditions de ce jour : modifiez-les"
+ },
  "متوسط": {
   "en": "Medium",
   "fr": "Moyen"
@@ -270,6 +362,10 @@
  "محروس": {
   "en": "Guarded",
   "fr": "Surveillée"
+ },
+ "مطلوب: {0}": {
+  "en": "Required: {0}",
+  "fr": "Requis : {0}"
  },
  "مفتوح": {
   "en": "Open",
@@ -330,5 +426,13 @@
  "وفاة": {
   "en": "Death",
   "fr": "Décès"
+ },
+ "وقت الإنقاذ لا يكون في المستقبل": {
+  "en": "The rescue time cannot be in the future",
+  "fr": "L'heure du sauvetage n'est pas dans le futur"
+ },
+ "يُقرّ التنبيه بزره": {
+  "en": "The alert is acknowledged with its button",
+  "fr": "L'alerte est acquittée avec son bouton"
  }
 }

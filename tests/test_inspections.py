@@ -317,7 +317,7 @@ class InspectionsTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("inspections", "2.0.1", "Yamen")
+        P.approve("inspections", "2.0.2", "Yamen")
         P.update("inspections", "t")
         self.assertEqual(self.raw("SELECT result, notes FROM inspections_visit"), [("reserve", "مخارج النجدة")])
         self.assertEqual(self.records("site")[0]["name"], "مصنع النسيج")

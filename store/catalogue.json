@@ -2,11 +2,11 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 40,
- "issued": "2026-12-07T06:32:31+00:00",
- "expires": "2027-01-06T06:32:31+00:00",
+ "sequence": 43,
+ "issued": "2026-12-07T07:07:17+00:00",
+ "expires": "2027-01-06T07:07:17+00:00",
  "platform": {
-  "version": "1.12.0",
+  "version": "1.13.0",
   "releases": [
    {
     "version": "1.1.0",
@@ -85,6 +85,12 @@
     "file": "platform/ehimaya-platform-1.12.0.tar.gz",
     "sha256": "c5574834ba060260922caba20f3621016d32ef107ccfc03837dff930774c2f09",
     "size": 44170582
+   },
+   {
+    "version": "1.13.0",
+    "file": "platform/ehimaya-platform-1.13.0.tar.gz",
+    "sha256": "bb4a201121bfe22fe5da0c62835df16704c962b3e4a6c562db091670054934c4",
+    "size": 45253588
    }
   ]
  },
@@ -176,6 +182,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.1.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/reports-2.0.2.zip",
+     "sha256": "3223f04f9dd00e7155c094089ea3d12d64e96af072651b5d3915f142f665f68f",
+     "size": 22924,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.1.0"
     }
    ],
    "key": "reports",
@@ -195,7 +216,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -257,6 +278,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.3",
+     "file": "packages/opscentres-2.0.3.zip",
+     "sha256": "c01f17f15ec0dbc65f5c8d9cf1079885810757fcb59fed82cf2d75ca182ee390",
+     "size": 19745,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "opscentres",
@@ -276,7 +312,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.2",
+   "version": "2.0.3",
    "depends": [
     "base"
    ]
@@ -345,6 +381,23 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.4.0"
+    },
+    {
+     "version": "2.0.3",
+     "file": "packages/par-2.0.3.zip",
+     "sha256": "d503ef69e15d1e07fc003f4889166e632922cfc0cff4f48cb0aadbc1de28513c",
+     "size": 18057,
+     "depends": [
+      "base",
+      "hr",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
     }
    ],
    "key": "par",
@@ -364,7 +417,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.2",
+   "version": "2.0.3",
    "depends": [
     "base",
     "hr",
@@ -413,6 +466,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/gis-2.0.2.zip",
+     "sha256": "a2ff6ba501920bf0298e6deca4d3417140148713b92d253a205f7324023f7ce2",
+     "size": 17482,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "gis",
@@ -432,7 +500,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -481,6 +549,22 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/forecast-2.0.2.zip",
+     "sha256": "790f7795d80e45612bbf0297822922925f1358914da8a3c35b7a9756dad87578",
+     "size": 28242,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "forecast",
@@ -500,7 +584,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base",
     "opscentres"
@@ -548,6 +632,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/coastal-2.0.2.zip",
+     "sha256": "5b724e87cb30999d79d4295132bffe1e28272573690cedca5f29dd84eb83e5bd",
+     "size": 14838,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "coastal",
@@ -567,7 +666,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -614,6 +713,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/vision-2.0.2.zip",
+     "sha256": "2b7b1b1fd6f2953552b2d5295cc0869ec9b58c3e0be855c9640ed2fd76995ad4",
+     "size": 14832,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "vision",
@@ -633,7 +747,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -684,6 +798,23 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/decision-2.0.2.zip",
+     "sha256": "a465f2fd06ed9b23c9eac94409c4ccc0f12ed3fbd70a386f9abd285759c7f9fe",
+     "size": 17503,
+     "depends": [
+      "base",
+      "opscentres",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "decision",
@@ -703,7 +834,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base",
     "opscentres",
@@ -752,6 +883,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/strategies-2.0.2.zip",
+     "sha256": "fa224d4d1756e16cc4513acf37b49dd4235f21c678961074012715ce14031cfc",
+     "size": 17976,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "strategies",
@@ -771,7 +917,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -820,6 +966,22 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/disasters-2.0.2.zip",
+     "sha256": "cf9130262b9777711739e717e38bb5c12bbdbab6945758ea4397b051cbb8829d",
+     "size": 22655,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "disasters",
@@ -839,7 +1001,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base",
     "opscentres"
@@ -889,6 +1051,22 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/partners-2.0.2.zip",
+     "sha256": "6040d37cee28e308274bfb749b14cf4ff2d2415ff84dc25c9c2b5e1a07a0b26e",
+     "size": 18310,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "partners",
@@ -908,7 +1086,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base",
     "opscentres"
@@ -956,6 +1134,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/hr-2.0.2.zip",
+     "sha256": "b657ba18facb0fd822dee1b87541e4455949c4f0599327ccaa45073b286949d2",
+     "size": 14019,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "hr",
@@ -975,7 +1168,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -1052,6 +1245,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.3",
+     "file": "packages/fleet-2.0.3.zip",
+     "sha256": "129e03649107c5cad6524960ae713b4487e08e05eccf34cd8d987ce98c716e68",
+     "size": 12077,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "fleet",
@@ -1071,7 +1279,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.2",
+   "version": "2.0.3",
    "depends": [
     "base"
    ]
@@ -1118,6 +1326,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/inspections-2.0.2.zip",
+     "sha256": "f3556485f6802108098c5a870e245976975eb41d5b691d73a8ca06c0b1df2593",
+     "size": 26388,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "inspections",
@@ -1137,7 +1360,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -1202,6 +1425,22 @@
       "en": "A serious incident (severity 4 or more, or central command) opens, when closed, a draft in the national memory with its facts, through the event queue, once per incident"
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.1.1",
+     "file": "packages/knowledge-2.1.1.zip",
+     "sha256": "8ab83919b83c2b2ad001646ffcec1db59b330a23ce4e28e3785871d6d28de9dc",
+     "size": 13928,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "knowledge",
@@ -1221,7 +1460,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.1.0",
+   "version": "2.1.1",
    "depends": [
     "base",
     "opscentres"
@@ -1269,6 +1508,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/orgs-2.0.2.zip",
+     "sha256": "df4b4746e86ca9568ec690dde0052f0c157a1af9b85bd2a66c0409048c527e8c",
+     "size": 26086,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "orgs",
@@ -1288,7 +1542,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -1337,6 +1591,22 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/citizens-2.0.2.zip",
+     "sha256": "bfded26a1abd305b51897aa7cc02b1ab21238865d7f596297d4229d0cf1950fa",
+     "size": 25399,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "citizens",
@@ -1356,7 +1626,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base",
     "opscentres"
@@ -1422,6 +1692,22 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.4.0"
+    },
+    {
+     "version": "2.0.3",
+     "file": "packages/alerts-2.0.3.zip",
+     "sha256": "84a8f6cef804c74dd24e6959583203ea8b320c5bb733974cf7bf41c5bb5deb21",
+     "size": 21376,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
     }
    ],
    "key": "alerts",
@@ -1441,7 +1727,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.2",
+   "version": "2.0.3",
    "depends": [
     "base",
     "opscentres"
@@ -1489,6 +1775,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/admin-2.0.2.zip",
+     "sha256": "339dd99cd51be2983354f17481a0665a64be09945cbe1eb4fc577cc1135dbc58",
+     "size": 10654,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "admin",
@@ -1508,7 +1809,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -1555,6 +1856,21 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/settings-2.0.2.zip",
+     "sha256": "6eeb86f5e44891467a9d0f7c58955d768fb7b6e737a9abe18cecc4ede54a91fe",
+     "size": 9935,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "settings",
@@ -1574,7 +1890,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -1834,6 +2150,22 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.4.0"
+    },
+    {
+     "version": "1.0.4",
+     "file": "packages/opscentres_fleet-1.0.4.zip",
+     "sha256": "76738c3ea7767bca019daa3309bb3bb240480572db89ef2c87be34bf06f0d41e",
+     "size": 6000,
+     "depends": [
+      "opscentres",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
     }
    ],
    "key": "opscentres_fleet",
@@ -1853,7 +2185,7 @@
    "application": false,
    "auto_install": true,
    "menu_parent": "opscentres",
-   "version": "1.0.3",
+   "version": "1.0.4",
    "depends": [
     "opscentres",
     "fleet"
@@ -1908,6 +2240,22 @@
       "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.4.0"
+    },
+    {
+     "version": "1.0.3",
+     "file": "packages/opscentres_hr-1.0.3.zip",
+     "sha256": "34828435b32cab89ab7085b442efda2c09c445a9fa375db1fdaf96a52e235b3a",
+     "size": 6730,
+     "depends": [
+      "opscentres",
+      "hr"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
     }
    ],
    "key": "opscentres_hr",
@@ -1927,7 +2275,7 @@
    "application": false,
    "auto_install": true,
    "menu_parent": "opscentres",
-   "version": "1.0.2",
+   "version": "1.0.3",
    "depends": [
     "opscentres",
     "hr"

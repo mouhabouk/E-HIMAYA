@@ -210,7 +210,7 @@ class DecisionTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("decision", "2.0.1", "Yamen")
+        P.approve("decision", "2.0.2", "Yamen")
         P.update("decision", "t")
         self.assertEqual(self.raw("SELECT name, code, source, value FROM decision_indicator"), [("نسبة التغطية", "manual", "manual", 87.5)])
         self.assertEqual(self.raw("SELECT name, audience FROM decision_board"), [("لوحة الإدارة العامة", "المدير العام")])

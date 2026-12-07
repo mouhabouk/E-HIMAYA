@@ -1,4 +1,24 @@
 {
+ "{0}: اختر من القائمة": {
+  "en": "{0}: choose from the list",
+  "fr": "{0} : choisissez dans la liste"
+ },
+ "{0}: بين {1} و{2}": {
+  "en": "{0}: between {1} and {2}",
+  "fr": "{0} : entre {1} et {2}"
+ },
+ "{0}: رقم": {
+  "en": "{0}: a number",
+  "fr": "{0} : un nombre"
+ },
+ "{0}: قائمة دون خيارات": {
+  "en": "{0}: list without choices",
+  "fr": "{0} : liste sans choix"
+ },
+ "{0}: نعم أو لا": {
+  "en": "{0}: yes or no",
+  "fr": "{0} : oui ou non"
+ },
  "آخر": {
   "en": "Other",
   "fr": "Autre"
@@ -43,6 +63,14 @@
   "en": "Conflict",
   "fr": "Le conflit"
  },
+ "التعارض يُسوّى بأزراره": {
+  "en": "The conflict is settled with its buttons",
+  "fr": "Le conflit se règle avec ses boutons"
+ },
+ "التعارضات يرفعها الدمج": {
+  "en": "Conflicts are raised by the merge",
+  "fr": "Les conflits sont levés par la fusion"
+ },
  "الحالة": {
   "en": "State",
   "fr": "État"
@@ -55,6 +83,10 @@
   "en": "Grade",
   "fr": "Degré"
  },
+ "الدرجة: {0} ← {1}": {
+  "en": "Level: {0} → {1}",
+  "fr": "Degré : {0} → {1}"
+ },
  "الدقة (م)": {
   "en": "Accuracy (m)",
   "fr": "Précision (m)"
@@ -62,6 +94,10 @@
  "الدقة المقبولة (م)": {
   "en": "Accepted accuracy (m)",
   "fr": "Précision acceptée (m)"
+ },
+ "الدقة المقبولة بين 3 و200 م": {
+  "en": "Accepted accuracy between 3 and 200 m",
+  "fr": "Précision acceptée entre 3 et 200 m"
  },
  "الرقم": {
   "en": "Number",
@@ -78,6 +114,18 @@
  "الطبقة": {
   "en": "Layer",
   "fr": "La couche"
+ },
+ "الطبقة الوطنية للإدارة المركزية": {
+  "en": "The national layer is for the central administration",
+  "fr": "La couche nationale est pour l'administration centrale"
+ },
+ "الطبقة غير موجودة": {
+  "en": "Layer not found",
+  "fr": "Couche introuvable"
+ },
+ "الطبقة مغلقة للمسح": {
+  "en": "The layer is closed to survey",
+  "fr": "La couche est fermée au relevé"
  },
  "العمادة": {
   "en": "Sector (imada)",
@@ -99,6 +147,14 @@
   "en": "The majority value is right",
   "fr": "La valeur dominante est juste"
  },
+ "اللقطة تُرسل كما هي ولا تُعدَّل": {
+  "en": "The capture is sent as it is and is not changed",
+  "fr": "Le relevé est envoyé tel quel et n'est pas modifié"
+ },
+ "اللقطة خارج ولاية الطبقة": {
+  "en": "The capture is outside the layer's governorate",
+  "fr": "Le relevé est hors du gouvernorat de la couche"
+ },
  "المؤسسات التربوية": {
   "en": "Schools",
   "fr": "Établissements scolaires"
@@ -106,6 +162,10 @@
  "المساحة كم²": {
   "en": "Area km²",
   "fr": "Surface km²"
+ },
+ "المساحة لا تكون سالبة": {
+  "en": "The area cannot be negative",
+  "fr": "La surface n'est pas négative"
  },
  "المسافة (م)": {
   "en": "Distance (m)",
@@ -131,9 +191,17 @@
   "en": "Place",
   "fr": "Le lieu"
  },
+ "المكان يبقى في ولاية الغرفة": {
+  "en": "The place stays in the room's governorate",
+  "fr": "Le lieu reste dans le gouvernorat de la salle"
+ },
  "المنطقة": {
   "en": "Zone",
   "fr": "Zone"
+ },
+ "الموقع خارج تراب الجمهورية": {
+  "en": "The location is outside the Republic's territory",
+  "fr": "La position est hors du territoire de la République"
  },
  "النقاط": {
   "en": "Points",
@@ -143,6 +211,10 @@
   "en": "Blue points",
   "fr": "Points bleus"
  },
+ "النقاط تأتي من لقطات الميدان": {
+  "en": "Points come from field captures",
+  "fr": "Les points viennent des relevés de terrain"
+ },
  "النقطة": {
   "en": "Point",
   "fr": "Le point"
@@ -150,6 +222,10 @@
  "النقطة الأخرى": {
   "en": "Other point",
   "fr": "L'autre point"
+ },
+ "النقطة تتغير بلقطاتها وبالقرار": {
+  "en": "The point changes with its captures and the decision",
+  "fr": "Le point change avec ses relevés et avec la décision"
  },
  "النوع": {
   "en": "Kind",
@@ -179,9 +255,21 @@
   "en": "Confirmations",
   "fr": "Confirmations"
  },
+ "تحفظ الغرفة أماكن ولايتها": {
+  "en": "The room keeps its governorate's places",
+  "fr": "La salle garde les lieux de son gouvernorat"
+ },
+ "تسجّل الولاية مناطق خطرها": {
+  "en": "The governorate records its risk zones",
+  "fr": "Le gouvernorat enregistre ses zones à risque"
+ },
  "تعارض": {
   "en": "Conflict",
   "fr": "Conflit"
+ },
+ "تفتح الولاية طبقاتها": {
+  "en": "The governorate opens its layers",
+  "fr": "Le gouvernorat ouvre ses couches"
  },
  "تُنشر النقاط المعتمدة إصدارا جديدا؟": {
   "en": "Publish the approved points as a new version?",
@@ -206,6 +294,14 @@
  "حقول البطاقة": {
   "en": "Form fields",
   "fr": "Champs de la fiche"
+ },
+ "حقول البطاقة: قائمة": {
+  "en": "Card fields: a list",
+  "fr": "Champs de la fiche : une liste"
+ },
+ "حقول البطاقة: مفاتيح لا تتكرر، والاسم منها": {
+  "en": "Card fields: unique keys, including the name",
+  "fr": "Champs de la fiche : des clés uniques, dont le nom"
  },
  "حقول مختلفة بين اللقطات": {
   "en": "Fields differ between captures",
@@ -279,9 +375,17 @@
   "en": "Different values",
   "fr": "Valeurs différentes"
  },
+ "قُبلت رغم ضعف دقتها": {
+  "en": "Accepted despite low accuracy",
+  "fr": "Accepté malgré une faible précision"
+ },
  "كلاهما صحيح": {
   "en": "Both are right",
   "fr": "Les deux sont justes"
+ },
+ "لا نقطة معتمدة للنشر": {
+  "en": "No approved point to publish",
+  "fr": "Aucun point validé à publier"
  },
  "لقطة أضعف منها تُعزل حتى تُقبل": {
   "en": "A less precise capture is set aside until accepted",
@@ -311,6 +415,10 @@
   "en": "Merge distance (m)",
   "fr": "Distance de fusion (m)"
  },
+ "مسافة الدمج بين 5 و500 م": {
+  "en": "Merge distance between 5 and 500 m",
+  "fr": "Distance de fusion entre 5 et 500 m"
+ },
  "مسافة حدّية في الطبقة": {
   "en": "Borderline distance in the layer",
   "fr": "Distance limite dans la couche"
@@ -318,6 +426,18 @@
  "مسحوبة": {
   "en": "Withdrawn",
   "fr": "Retirée"
+ },
+ "مطلوب: {0}": {
+  "en": "Required: {0}",
+  "fr": "Requis : {0}"
+ },
+ "مطلوب: الموقع": {
+  "en": "Required: the location",
+  "fr": "Requis : la position"
+ },
+ "مطلوب: دقة الموقع": {
+  "en": "Required: the location accuracy",
+  "fr": "Requis : la précision de la position"
  },
  "معتمدة": {
   "en": "Approved",
@@ -383,9 +503,17 @@
   "en": "Survey point",
   "fr": "Point de relevé"
  },
+ "نوع حقل غير معروف: {0}": {
+  "en": "Unknown field type: {0}",
+  "fr": "Type de champ inconnu : {0}"
+ },
  "نُشرت": {
   "en": "Published on",
   "fr": "Publiée le"
+ },
+ "ولاية الطبقة للإدارة المركزية": {
+  "en": "The layer's governorate is for the central administration",
+  "fr": "Le gouvernorat de la couche est pour l'administration centrale"
  },
  "يحدد البطاقة ومسافة الدمج الأولى": {
   "en": "Sets the form and the first merge distance",

@@ -3,6 +3,14 @@
   "en": "Assignment",
   "fr": "L'engagement"
  },
+ "التكليف غير موجود": {
+  "en": "Assignment not found",
+  "fr": "Engagement introuvable"
+ },
+ "التكليف منتهٍ": {
+  "en": "The assignment has ended",
+  "fr": "L'engagement est terminé"
+ },
  "الحالة قبل المهمة": {
   "en": "State before the mission",
   "fr": "État avant la mission"
@@ -11,13 +19,33 @@
   "en": "Odometer at departure",
   "fr": "Compteur au départ"
  },
+ "العداد عند الانطلاق أقل من عداد الوسيلة": {
+  "en": "The odometer at departure is lower than the vehicle's",
+  "fr": "Le compteur au départ est inférieur à celui du moyen"
+ },
  "العداد عند العودة": {
   "en": "Odometer on return",
   "fr": "Compteur au retour"
  },
+ "العداد عند العودة أقل منه عند الانطلاق": {
+  "en": "The odometer on return is lower than at departure",
+  "fr": "Le compteur au retour est inférieur à celui du départ"
+ },
  "الوسيلة": {
   "en": "Means",
   "fr": "Moyen"
+ },
+ "الوسيلة {0} {1}: لا تُكلَّف": {
+  "en": "Vehicle {0} {1}: cannot be assigned",
+  "fr": "Le moyen {0} {1} : non engageable"
+ },
+ "الوسيلة {0} في مهمة": {
+  "en": "Vehicle {0} is on a mission",
+  "fr": "Le moyen {0} est en mission"
+ },
+ "الوسيلة غير موجودة": {
+  "en": "Vehicle not found",
+  "fr": "Moyen introuvable"
  },
  "جاهزة بوحدتها": {
   "en": "Ready at its unit",
@@ -30,6 +58,10 @@
  "كلّفها": {
   "en": "Assigned by",
   "fr": "Engagé par"
+ },
+ "لا يتغير تكليف الوسيلة ولا الوسيلة": {
+  "en": "The vehicle's assignment and the vehicle do not change",
+  "fr": "L'engagement du moyen et le moyen ne changent pas"
  },
  "وحدة جسر: الوسيلة المكلفة تصير «في مهمة» وتعود آليا عند تحرير التكليف أو إلغائه": {
   "en": "Bridge module: an assigned vehicle goes «on a mission» and comes back by itself when the assignment is released or cancelled",
