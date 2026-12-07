@@ -7812,96 +7812,6 @@
         "title": "BinRow",
         "type": "object"
       },
-      "BoardOut": {
-        "properties": {
-          "cards_balance": {
-            "title": "Cards Balance",
-            "type": "number"
-          },
-          "end": {
-            "format": "date",
-            "title": "End",
-            "type": "string"
-          },
-          "gouvernorat_code": {
-            "title": "Gouvernorat Code",
-            "type": "integer"
-          },
-          "interventions": {
-            "title": "Interventions",
-            "type": "integer"
-          },
-          "kind": {
-            "enum": [
-              "month",
-              "year",
-              "range"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "km_gps": {
-            "title": "Km Gps",
-            "type": "integer"
-          },
-          "km_written": {
-            "title": "Km Written",
-            "type": "integer"
-          },
-          "litres": {
-            "title": "Litres",
-            "type": "number"
-          },
-          "low_dt": {
-            "default": 50.0,
-            "title": "Low Dt",
-            "type": "number"
-          },
-          "main": {
-            "$ref": "#/components/schemas/MainOut"
-          },
-          "months": {
-            "items": {
-              "$ref": "#/components/schemas/MonthLine"
-            },
-            "title": "Months",
-            "type": "array"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__tracking__cards_router__CardRow"
-            },
-            "title": "Rows",
-            "type": "array"
-          },
-          "spent": {
-            "title": "Spent",
-            "type": "number"
-          },
-          "start": {
-            "format": "date",
-            "title": "Start",
-            "type": "string"
-          }
-        },
-        "required": [
-          "gouvernorat_code",
-          "start",
-          "end",
-          "kind",
-          "main",
-          "rows",
-          "spent",
-          "litres",
-          "cards_balance",
-          "interventions",
-          "km_gps",
-          "km_written",
-          "months"
-        ],
-        "title": "BoardOut",
-        "type": "object"
-      },
       "BoardRow": {
         "properties": {
           "code": {
@@ -31443,6 +31353,34 @@
         "title": "FrameOut",
         "type": "object"
       },
+      "Frames": {
+        "properties": {
+          "boards": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__monitoring__router__BoardOut"
+            },
+            "title": "Boards",
+            "type": "array"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "url",
+          "boards"
+        ],
+        "title": "Frames",
+        "type": "object"
+      },
       "FreeResource": {
         "properties": {
           "id": {
@@ -32573,6 +32511,63 @@
           "needs_open"
         ],
         "title": "GouvernoratState",
+        "type": "object"
+      },
+      "GrafanaUser": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "grafana_role": {
+            "enum": [
+              "Admin",
+              "Viewer"
+            ],
+            "title": "Grafana Role",
+            "type": "string"
+          },
+          "login": {
+            "title": "Login",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "places": {
+            "items": {
+              "enum": [
+                "technical",
+                "command",
+                "room"
+              ],
+              "type": "string"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "sub": {
+            "title": "Sub",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sub",
+          "login",
+          "name",
+          "email",
+          "grafana_role",
+          "places"
+        ],
+        "title": "GrafanaUser",
         "type": "object"
       },
       "GrantOut": {
@@ -93033,6 +93028,39 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "app__modules__monitoring__router__BoardOut": {
+        "properties": {
+          "name_ar": {
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_fr": {
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "name_ar",
+          "name_fr",
+          "name_en",
+          "path"
+        ],
+        "title": "BoardOut",
+        "type": "object"
+      },
       "app__modules__notify__schemas__Area": {
         "properties": {
           "delegation_ids": {
@@ -107863,6 +107891,96 @@
           }
         },
         "title": "LinkIn",
+        "type": "object"
+      },
+      "app__modules__tracking__cards_router__BoardOut": {
+        "properties": {
+          "cards_balance": {
+            "title": "Cards Balance",
+            "type": "number"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "interventions": {
+            "title": "Interventions",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "month",
+              "year",
+              "range"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "km_gps": {
+            "title": "Km Gps",
+            "type": "integer"
+          },
+          "km_written": {
+            "title": "Km Written",
+            "type": "integer"
+          },
+          "litres": {
+            "title": "Litres",
+            "type": "number"
+          },
+          "low_dt": {
+            "default": 50.0,
+            "title": "Low Dt",
+            "type": "number"
+          },
+          "main": {
+            "$ref": "#/components/schemas/MainOut"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthLine"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__tracking__cards_router__CardRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "spent": {
+            "title": "Spent",
+            "type": "number"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gouvernorat_code",
+          "start",
+          "end",
+          "kind",
+          "main",
+          "rows",
+          "spent",
+          "litres",
+          "cards_balance",
+          "interventions",
+          "km_gps",
+          "km_written",
+          "months"
+        ],
+        "title": "BoardOut",
         "type": "object"
       },
       "app__modules__tracking__cards_router__CancelIn": {
@@ -127500,6 +127618,33 @@
         ]
       }
     },
+    "/api/v1/monitoring/grafana-user": {
+      "get": {
+        "description": "Who signs in to Grafana (its ``api_url``, called with the person's Keycloak access token).\n\n403 when no place is left to the person: Grafana then refuses the sign-in (``role_attribute_strict``).",
+        "operationId": "grafana_user_api_v1_monitoring_grafana_user_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrafanaUser"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Grafana User",
+        "tags": [
+          "monitoring"
+        ]
+      }
+    },
     "/api/v1/notifications": {
       "get": {
         "operationId": "inbox_api_v1_notifications_get",
@@ -132415,7 +132560,7 @@
             "description": "Not Found"
           },
           "422": {
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           },
           "503": {
             "description": "Service Unavailable"
@@ -171008,6 +171153,90 @@
         ]
       }
     },
+    "/api/v1/staff/monitoring/command": {
+      "get": {
+        "description": "The platform pulse, for the command screen.",
+        "operationId": "command_api_v1_staff_monitoring_command_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Frames"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Command",
+        "tags": [
+          "staff",
+          "monitoring"
+        ]
+      }
+    },
+    "/api/v1/staff/monitoring/room": {
+      "get": {
+        "description": "The platform pulse, for the operations room wall view.",
+        "operationId": "room_api_v1_staff_monitoring_room_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Frames"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Room",
+        "tags": [
+          "staff",
+          "monitoring"
+        ]
+      }
+    },
+    "/api/v1/staff/monitoring/technical": {
+      "get": {
+        "description": "Every dashboard, for the system logs page (tab «لوحات المراقبة»).",
+        "operationId": "technical_api_v1_staff_monitoring_technical_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Frames"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Technical",
+        "tags": [
+          "staff",
+          "monitoring"
+        ]
+      }
+    },
     "/api/v1/staff/notifications": {
       "get": {
         "operationId": "list_messages_api_v1_staff_notifications_get",
@@ -192545,7 +192774,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BoardOut"
+                  "$ref": "#/components/schemas/app__modules__tracking__cards_router__BoardOut"
                 }
               }
             },
