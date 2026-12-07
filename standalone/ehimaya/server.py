@@ -55,7 +55,8 @@ async def _http(req, exc):
 
 @app.middleware("http")
 async def _guard(request: Request, call_next):
-    if request.method not in ("GET", "HEAD") and request.url.path.startswith("/api/") and request.headers.get("x-eh") != "1":
+    if (request.method not in ("GET", "HEAD") and request.url.path.startswith("/api/") and request.headers.get("x-eh") != "1"
+            and request.url.path != "/api/bridge/events"):  # the integrated platform signs its calls instead
         return JSONResponse({"error": "missing X-EH header"}, status_code=403)
     audit.ip_var.set(client(request)[0])  # the address the audit log writes for the changes of this request
     if request.url.path.startswith("/api/"):
@@ -1083,6 +1084,46 @@ def events_retry(did: int, u=Depends(admin)):
     return {"ok": True}
 
 
+# ------------------------------------------------------------------ the bridge with the integrated platform (1.14.0)
+@app.post("/api/bridge/events")
+async def bridge_events(request: Request):
+    """The integrated platform's calls (OS20-1): no session; the key, the signature, the clock and the idempotency key
+    stand for it, behind the reverse proxy's mutual TLS (ehimaya.bridge)."""
+    from starlette.concurrency import run_in_threadpool
+
+    from ehimaya import bridge
+    raw = await request.body()
+    try:
+        out, headers = await run_in_threadpool(bridge.receive, P, raw, request.headers.get)
+    except bridge.Refused as e:
+        return JSONResponse({"detail": e.reason}, status_code=e.status)
+    return Response(out, media_type="application/json", headers=headers)
+
+
+@app.get("/api/bridge")
+def bridge_state(limit: int = 100, _=Depends(admin)):
+    from ehimaya import bridge
+    out = bridge.state(P, min(limit, 500))
+    out["latest"] = [{a: jsonable(b) for a, b in x.items()} for x in out["latest"]]
+    return out
+
+
+@app.post("/api/bridge/deliver")
+def bridge_deliver(_=Depends(admin)):
+    from ehimaya import bridge
+    return bridge.deliver(P)
+
+
+@app.post("/api/bridge/{bid}/retry")
+def bridge_retry(bid: int, u=Depends(admin)):
+    from ehimaya import bridge
+    try:
+        bridge.retry(P, bid, u.login)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return {"ok": True}
+
+
 @app.post("/api/admin/crons/run")
 def run_crons(_=Depends(admin)):
     return P.run_crons(force=True)
@@ -1110,6 +1151,8 @@ def _cron_loop():
             try:
                 P.follow(every=0)
                 events.dispatch(P)
+                from ehimaya import bridge
+                bridge.deliver(P)  # the messages to the integrated platform (1.14.0)
                 n += 1
                 if n % 720 == 0:  # about every hour
                     events.prune(P)
@@ -1120,6 +1163,31 @@ def _cron_loop():
 
 if os.environ.get("EH_CRON", "1") == "1" and not os.environ.get("PYTEST_CURRENT_TEST"):
     _cron_loop()
+
+
+# ------------------------------------------------------------------ the phone app (platform 1.15.0)
+@app.get("/api/mobile")
+def mobile_state(request: Request, _=Depends(admin)):
+    """What the administrator hands to the staff: the address to open on the phone (as a QR code) and what it keeps."""
+    from ehimaya import mobile, totp
+    url = (os.environ.get("EH_PUBLIC_URL") or str(request.base_url)).rstrip("/") + "/"
+    return {"url": url, "qr": totp.qr_svg(url), "secure": url.startswith("https://"), "version": mobile.version(),
+            "offline": mobile.offline_models(P), "keep_hours": mobile.KEEP_HOURS}
+
+
+@app.get("/manifest.webmanifest")
+def web_manifest(request: Request):
+    from ehimaya import mobile
+    return JSONResponse(mobile.manifest(i18n.lang_of(request)), media_type="application/manifest+json",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/sw.js")
+def service_worker():
+    """The service worker, at the root so that it serves the whole platform; its version changes with every update."""
+    from ehimaya import mobile
+    return Response(mobile.service_worker(P, ROOT / "web"), media_type="text/javascript",
+                    headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
 
 
 # ------------------------------------------------------------------ the web client

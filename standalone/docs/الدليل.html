@@ -177,6 +177,10 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 التزامن مع «ء-حماية شريك» والمنصة المندمجة (النواة 1.7.0)</a></li>
 <li><a href="#طابور-الأحداث-بين-الأنظمة-النواة-1.12.0" id="toc-طابور-الأحداث-بين-الأنظمة-النواة-1.12.0">5.10 طابور الأحداث بين
 الأنظمة (النواة 1.12.0)</a></li>
+<li><a href="#جسر-المنظومة-المندمجة-النواة-1.14.0" id="toc-جسر-المنظومة-المندمجة-النواة-1.14.0">5.11 جسر المنظومة المندمجة
+(النواة 1.14.0)</a></li>
+<li><a href="#تطبيق-الهاتف-النواة-1.15.0" id="toc-تطبيق-الهاتف-النواة-1.15.0">5.12 تطبيق الهاتف (النواة
+1.15.0)</a></li>
 </ul></li>
 <li><a href="#الموقع-والخريطة-والتحليل" id="toc-الموقع-والخريطة-والتحليل">6. الموقع والخريطة والتحليل</a></li>
 <li><a href="#الدخول-وتأكيد-النفاذ" id="toc-الدخول-وتأكيد-النفاذ">7.
@@ -507,26 +511,33 @@ Odoo):</p>
 بعده، ويُعاد عند الخطأ (القسم 5.10)</td>
 </tr>
 <tr class="even">
+<td><strong>الجسر مع المنظومة المندمجة</strong> (منذ 1.14.0)</td>
+<td><code>[[bridge]] event, function</code> في
+<code>manifest.toml</code>، و<code>env.bridge_send(...)</code></td>
+<td>النظام الذي يجيب حدثا وارد من المنظومة المندمجة، ويرسل إليها رسالة
+موقّعة مع تغييره (القسم 5.11)</td>
+</tr>
+<tr class="odd">
 <td><strong>حدود الرؤية</strong></td>
 <td><code>scope(cls, env)</code></td>
 <td>شرط يُطبَّق على كل قائمة وقراءة وتعديل وزر وحذف: سجل خارجه <strong>غير
 موجود</strong> لهذا المستعمل (404)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>الحقول المشفرة</strong></td>
 <td><code>Text(&quot;...&quot;, encrypted=True, search=True)</code></td>
 <td>AES-256-GCM في القاعدة (<code>v1:...</code>)؛ يُفك فقط لمن يحق له فتح
 السجل؛ البحث بالكلمات الكاملة عبر فهارس عمياء (HMAC)؛ كل قيمة مربوطة
 بحقلها فلا تُفك إن نُقلت إلى حقل آخر</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>المرفقات</strong></td>
 <td><code>_attachments = True</code></td>
 <td>فحص النوع من أول بايتات الملف (لا يُصدَّق النوع المعلن)؛ ملف لا تؤكده
 بايتاته يُحجز ولا يُقدَّم أبدا؛ التخزين مشفرا في <code>var/filestore</code>
 باسم بصمته؛ التنزيل بترويسات تمنع تنفيذه في المتصفح</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>المهام الدورية</strong></td>
 <td><code>[[cron]] name, every, function</code> في
 <code>manifest.toml</code></td>
@@ -534,43 +545,43 @@ Odoo):</p>
 و<code>POST /api/admin/crons/run</code>؛ إيقاف مهمة بالإعداد
 <code>cron.&lt;اسم&gt;.stopped</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>إعدادات النظام</strong></td>
 <td><code>[[setting]] key, string, kind, default</code></td>
 <td><code>GET/PUT /api/settings/&lt;نظام&gt;</code>، يغيّرها المدير وتُسجَّل
 في السجل</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>لوحة الحالات</strong></td>
 <td><code>_kanban</code> (أو حقل المسار)</td>
 <td>عرض «لوحة» بأعمدة الحالات، كلوحة Odoo</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>الحذف</strong></td>
 <td><code>_delete = &quot;admin&quot;</code> أو <code>&quot;nobody&quot;</code></td>
 <td>سجلات لا تحذفها الغرف (البلاغ) أو لا تُحذف أبدا (أثر التصعيد)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>غرفة المستعمل</strong></td>
 <td>حقل «غرفة العمليات» في الحسابات</td>
 <td><code>central</code> أو رمز ولاية (<code>TN-11</code>): أساس حدود
 الرؤية</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>قائمة لمدير النظام</strong> (منذ 1.3.1)</td>
 <td><code>[[menu]] model, admin = true</code> في
 <code>manifest.toml</code></td>
 <td>قائمة لا تظهر إلا لمدير النظام (مفاتيح أجهزة الأبراج مثلا)، مع حدود
 رؤية تمنع غيره من قراءتها</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>عزل الخط الزمني عند الإزالة</strong> (إصلاح 1.3.1)</td>
 <td>آلي</td>
 <td>إزالة نظام أو تحديثه بحذف بياناته يضع الخط الزمني والمرفقات جانبا مع
 الأرشيف (<code>~&lt;التاريخ&gt;~&lt;النموذج&gt;</code>)، فلا تظهر على
 سجلات تثبيت لاحق تأخذ الأرقام نفسها</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>عزل الأنظمة في قاعدة البيانات</strong> (منذ 1.4.0)</td>
 <td><code>[access] read, write</code> في <code>manifest.toml</code> لما
 زاد على جداوله وتبعياته</td>
@@ -578,27 +589,27 @@ Odoo):</p>
 PostgreSQL، ومُخوِّل في SQLite) ترفضان ما لم يُصرَّح به، وفحص الشيفرة يرفض ما
 يخرج عن هذه الحدود قبل التحميل (القسم 5.7)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>تحصين الدخول</strong> (منذ 1.5.0)</td>
 <td>لا شيء: تعمل لكل الأنظمة</td>
 <td>تطبيق المصادقة على الهاتف إجباري للمدير ولغرف العمليات، رموز
 احتياطية، قفل الحساب بعد المحاولات الخاطئة، سجل الدخول، والدخول عبر مزوّد
 هوية الدولة (OIDC) إن فعّله المدير (القسم 7)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>سجل تدقيق التغييرات</strong> (منذ 1.6.0)</td>
 <td>لا شيء: كل تغيير يمر بالنواة يُسجَّل</td>
 <td>كل إنشاء وتعديل وحذف بمن ومتى ومن أي عنوان، والقيمة قبل وبعد (المشفّر
 «•••» فقط)، في سلسلة بصمات تكشف أي سطر غُيّر أو حُذف (القسم 5.8)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>التزامن مع «ء-حماية شريك» والمنصة المندمجة</strong> (منذ
 1.7.0)</td>
 <td>لا شيء: التغذية مبنية على سجل التدقيق</td>
 <td>تغذية مرتبة واحدة لكل ما تغيّر في نطاق الحساب، ونسخ سجلات المنصة
 المندمجة لا يغيّرها إلا الجسر (القسم 5.9)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>الدخول الاستثنائي المؤقت</strong> (منذ 1.8.0)</td>
 <td>لا شيء: يمنحه المدير من «الأمن والدخول»</td>
 <td>أنظمة (وغرفة) لحساب لبضع ساعات بسبب مكتوب، تُفتح فورا وتنتهي وحدها أو
@@ -744,8 +755,8 @@ PostgreSQL، ومُخوِّل في SQLite) ترفضان ما لم يُصرَّح
 </tr>
 <tr class="even">
 <td>11</td>
-<td>الجهات المشاركة والمتداخلة <strong>(2.0.0، العمق
-منقول)</strong></td>
+<td>الجهات المشاركة والمتداخلة <strong>(3.0.0، العمق منقول،
+والجسر)</strong></td>
 <td><code>partners</code></td>
 <td>الأنظمة العملياتية</td>
 <td><code>base</code>، <code>opscentres</code></td>
@@ -1910,9 +1921,10 @@ EFFIS</strong> للمتوسط (منخفض إلى أقصى)، ومستوى الأ
 والمتداخلة (2.0.0)</h2>
 <p>نُقل من <code>services/api/app/modules/liaison</code> (الخدمة والتبادل
 والروابط؛ OS20 وOS20-1) ومن الجهات المتدخلة في دعم القرار (FR-C-13) في
-المنظومة الحالية. لم يُنقل بعد: الإرسال الفعلي عبر الشبكة إلى أنظمة
-الجهات (الرسالة تُبنى وتوقَّع وتُحفظ، والشريك المحاكى [SIM] وحده يقرّ بها)،
-واستقبال الرسائل الواردة من الجهات، وتطبيق الجهة.</p>
+المنظومة الحالية. منذ 3.0.0 يستقبل النظام ما تشاركه المنظومة المندمجة
+ويرسل أجوبة الجهة وطلباتها عبر الجسر (القسم 5.11): «طلب مع المنظومة
+المندمجة» و«موقع فريق». رسائل الربط التي تُبنى هنا لجهات أخرى ما زال يقرّ
+بها الشريك المحاكى [SIM].</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -2616,10 +2628,10 @@ SQLite لجهاز تجربة. الكود نفسه يعمل على الاثنتي
 <h2 id="تقرير-التقاطعات">5.6 تقرير التقاطعات</h2>
 <p><code>tools/db_report.py</code> يثبّت المنظومة الشاملة على قاعدة فارغة
 ويكتب <code>docs/db-crossings.md</code>: كل نظام وجداوله، كل مفتاح أجنبي
-بقاعدة حذفه، ومصفوفة التقاطعات بين الأنظمة. في هذا الإصدار: <strong>130
-جدولا للأنظمة و11 للنواة، 212 مفتاحا أجنبيا (98 داخل الأنظمة و114 عابرة:
-90 نحو النواة و24 بين أنظمة)، كلها مصرّح بها.</strong> يُعاد توليده عند كل
-نشر (<code>scripts/02-store-publish.sh</code>).</p>
+بقاعدة حذفه، ومصفوفة التقاطعات بين الأنظمة. في هذا الإصدار: <strong>132
+جدولا للأنظمة و11 للنواة، 217 مفتاحا أجنبيا (101 داخل الأنظمة و116
+عابرة: 91 نحو النواة و25 بين أنظمة)، كلها مصرّح بها.</strong> يُعاد توليده
+عند كل نشر (<code>scripts/02-store-publish.sh</code>).</p>
 <h2 id="عزل-الأنظمة-في-قاعدة-البيانات-النواة-1.4.0">5.7 عزل الأنظمة في
 قاعدة البيانات (النواة 1.4.0)</h2>
 <p>القاعدة واحدة، لكن <strong>كل نظام لا يرى فيها إلا جداوله وما صُرِّح له
@@ -2837,10 +2849,9 @@ SQLite لجهاز تجربة. الكود نفسه يعمل على الاثنتي
 الحساب <code>bridge@integrated</code>، فيُسجَّل في سجل التدقيق ويصل التغذية
 مثل أي تغيير آخر. الملاحظات والمرفقات على نسخة محلية ومسموحة. لا يقرأ أي
 نظام <code>ir_link</code> (القسم 5.7).</p>
-<p><strong>ما بقي:</strong> عميل الجسر الذي يجلب من المنصة المندمجة
-(EDXL وCAP 1.2، OS20-1) ويرسل كتابات الجهة رسائل موقّعة، وتوسيع الطلبات
-إلى كل الاتجاهات جهة↔︎جهة↔︎غرفة (PTN-01) مع إذن موقع الفريق داخل الطلب
-(PTN-03)؛ يُبنيان مع التطبيق.</p>
+<p><strong>عميل الجسر</strong> الذي يستقبل من المنصة المندمجة ويرسل
+إليها رسائل موقّعة، والطلبات جهة↔︎جهة↔︎غرفة (PTN-01) ومواقع الفرق داخل
+الطلب (PTN-03): القسم 5.11.</p>
 <h2 id="طابور-الأحداث-بين-الأنظمة-النواة-1.12.0">5.10 طابور الأحداث بين
 الأنظمة (النواة 1.12.0)</h2>
 <p>ما يجب أن يتم مع التغيير نفسه (جسر يُنشئ تدخلا من بلاغ، عون يُسجَّل في
@@ -2924,6 +2935,254 @@ SQLite لجهاز تجربة. الكود نفسه يعمل على الاثنتي
 (<code>#/events</code>): الأعداد حسب الحالة، الاشتراكات، التسليمات
 المتعثرة بزر «إعادة الإرسال» (يُسجَّل في سجل التدقيق)، آخر الأحداث بروابط
 سجلاتها، وزر «تسليم الآن».</p>
+<h2 id="جسر-المنظومة-المندمجة-النواة-1.14.0">5.11 جسر المنظومة المندمجة
+(النواة 1.14.0)</h2>
+<p>جهة شريكة (الإسعاف، الستاغ، البلدية…) تشغّل هذه المنصة تكون، في نظر
+المنظومة المندمجة، <strong>جهة لها نظامها</strong> باتفاقية موقّعة (قناة
+<code>two_way</code>، الربط الآلي OS20-1). الجسر هو هذا الربط من جهة
+الجهة: يستقبل ما تشاركه القاعة، ويرسل أجوبة الجهة وطلباتها. العقد عقد
+المنظومة المندمجة نفسها، ولا يُغيَّر فيها شيء.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>البند</th>
+<th>القاعدة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>الإعداد</strong></td>
+<td>في <code>/etc/ehimaya/ehimaya.env</code>: <code>EH_BRIDGE_URL</code>
+(عنوان <code>https://.../api/v1/partners/liaison/events</code> في
+المنظومة المندمجة)، و<code>EH_BRIDGE_KEY_ID</code>
+و<code>EH_BRIDGE_SECRET</code> (معرّف مفتاح الاتفاقية وسرّه، hex، يسلّمهما
+مدير المنظومة المندمجة عند توقيعها)، و<code>EH_BRIDGE_CERT</code>
+و<code>EH_BRIDGE_CERT_KEY</code> (شهادة الجهة للـ TLS المتبادل)
+و<code>EH_BRIDGE_CA</code>. <strong>السر في البيئة وحدها</strong>، لا في
+القاعدة ولا في الشاشة. دون العنوان والمعرّف والسر (16 بايتا على الأقل)
+يبقى الجسر <strong>متوقفا</strong></td>
+</tr>
+<tr class="even">
+<td><strong>الوارد</strong></td>
+<td>المنظومة المندمجة ترسل إلى <code>POST /api/bridge/events</code>.
+تفحص المنصة: المعرّف، ثم توقيع HMAC-SHA256 لـ «الوقت.المحتوى»
+(<code>X-Ehimaya-Signature: sha256=...</code>)، ثم الساعة (فارق 5 دقائق
+على الأكثر)، ثم مفتاح التكرار (<code>Idempotency-Key</code>):
+<strong>الرسالة نفسها مرتين رسالة واحدة</strong>. ثم تسلّم الحدث للنظام
+الذي يصرّح به، وتجيب <strong>إيصالا موقّعا</strong>. وكل نداء، مقبولا أو
+مرفوضا، يُكتب في <code>ir_bridge</code></td>
+</tr>
+<tr class="odd">
+<td><strong>الشهادة</strong></td>
+<td>nginx يطلب شهادة المنظومة المندمجة على
+<code>/api/bridge/events</code> (الكتلة المعلَّقة في
+<code>deploy/nginx-ehimaya.conf</code>: تُفعَّل حين تُوضع شهادة جهة التوقيع
+في <code>/etc/ssl/certs/integrated-ca.crt</code>)</td>
+</tr>
+<tr class="even">
+<td><strong>من يجيب الحدث</strong></td>
+<td>نظام يصرّح في <code>manifest.toml</code>:
+<code>[[bridge]] event = &quot;incident.shared&quot;  function = &quot;bridge_shared&quot;</code>،
+والدالة <code>def bridge_shared(env, event, payload)</code> في
+<code>models.py</code>. تعمل باسم ذلك النظام وصلاحياته، وبالحساب
+<code>bridge@integrated</code>. للحدث نظام واحد يجيبه: المنصة ترفض تثبيت
+نظام ثانٍ يصرّح بالحدث نفسه</td>
+</tr>
+<tr class="odd">
+<td><strong>الصادر</strong></td>
+<td>نظام يكتب <code>env.bridge_send(event, payload, key)</code> في
+معاملة تغييره: الرسالة تنتظر في <code>ir_bridge</code>، وخيط التسليم
+يرسلها موقّعة بمفتاح تكرارها عبر TLS المتبادل، ويفحص توقيع الإيصال. إن
+أُلغي التغيير لم تبق رسالة</td>
+</tr>
+<tr class="even">
+<td><strong>التعثر</strong></td>
+<td>انقطاع الشبكة أو 5xx أو 408 أو 429: يُعاد بعد 30 ثانية ثم دقيقة ثم 2
+و4 و8؛ بعد 6 محاولات «متعثر». رفض 4xx (مشاركة غير معروفة، بلاغ مغلق…)
+نهائي فورا بسببه. يعيد المدير الإرسال من الشاشة (يُسجَّل في سجل
+التدقيق)</td>
+</tr>
+<tr class="odd">
+<td><strong>الجسر متوقف</strong></td>
+<td>الوارد يُجاب 503، والصادر ينتظر ولا يضيع: يُرسَل حين يُضبط الإعداد وتُعاد
+الخدمة</td>
+</tr>
+<tr class="even">
+<td><strong>العزل</strong></td>
+<td>لا يقرأ أي نظام <code>ir_bridge</code> (القسم 5.7)؛ النظام يتلقى
+الحمولة ويرسل حمولته فقط، والسر لا يصله</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الأحداث المتفق عليها</strong> (مع تطبيق «ء-حماية شريك»،
+2026-12-07):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>الاتجاه</th>
+<th>الحدث</th>
+<th>ما يفعله نظام الجهات المشاركة 3.0.0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>وارد</td>
+<td><code>incident.shared</code>، <code>incident.notified</code></td>
+<td>نسخة الحادث في غرف العمليات (للقراءة، مربوطة بمعرّفه، القسم 5.9)،
+و<strong>طلب</strong> وارد في «طلب مع المنظومة المندمجة»، ورسالة ربط؛
+يُقَرّ بوصوله آليا (<code>share.received</code>)</td>
+</tr>
+<tr class="even">
+<td>وارد</td>
+<td><code>incident.updated</code>، <code>incident.closed</code></td>
+<td>تحيين النسخة؛ إغلاق الطلب وحذف مواقع الفرق</td>
+</tr>
+<tr class="odd">
+<td>وارد</td>
+<td><code>message.sent</code></td>
+<td>رسالة القاعة في رسائل الربط وفي الخط الزمني للطلب</td>
+</tr>
+<tr class="even">
+<td>وارد</td>
+<td><code>offer.taken</code>، <code>offer.linked</code>،
+<code>offer.declined</code></td>
+<td>جواب القاعة عن طلبنا: فُتح له بلاغ، أُلحق بحادث، رُفض بسببه</td>
+</tr>
+<tr class="odd">
+<td>وارد</td>
+<td><code>teams.positions</code></td>
+<td><strong>PTN-03:</strong> مواقع فرقنا داخل طلب موجَّه إلى الجهة ما دام
+مفتوحا، تُستبدل كل مرة وتُحذف عند إغلاقه</td>
+</tr>
+<tr class="even">
+<td>وارد</td>
+<td><code>link.test</code></td>
+<td>اختبار الربط: يُقبل ويُكتب فقط</td>
+</tr>
+<tr class="odd">
+<td>صادر</td>
+<td><code>share.accepted</code> (<code>means</code>،
+<code>eta_min</code>)، <code>share.declined</code>
+(<code>reason</code>)، <code>share.en_route</code>،
+<code>share.on_scene</code></td>
+<td>أزرار الطلب الوارد: «قبول» بالوسائل والوصول المتوقع، «اعتذار» بسببه،
+«في الطريق»، «في المكان»</td>
+</tr>
+<tr class="even">
+<td>صادر</td>
+<td><code>message.sent</code></td>
+<td>زر «رسالة إلى القاعة»</td>
+</tr>
+<tr class="odd">
+<td>صادر</td>
+<td><code>incident.offered</code>، <code>support.requested</code>
+(<code>title</code>، <code>category</code>، <code>description</code>،
+<code>address</code>، <code>lat</code>، <code>lon</code>،
+<code>ref</code>، <code>to_body</code>)</td>
+<td>طلب صادر جديد: «حادث نعرضه» أو «طلب دعم»؛ <strong>PTN-01:</strong>
+إن اختيرت «الجهة المطلوبة» وكانت مربوطة بمعرّفها في المنظومة المندمجة،
+يُرسل معرّفها في <code>to_body</code> فتوجّهه القاعة إليها، وإلا يذهب إلى
+القاعة</td>
+</tr>
+</tbody>
+</table>
+<p><strong>الطلب يتغير بأزراره فقط:</strong> استمارة الطلب تُملأ عند
+إنشائه، ثم تصير للقراءة (<code>_frozen</code> في النموذج، النواة
+1.14.0)، ولا تغيير يدوي للحالة يتجاوز الحدث الذي يرسله الزر؛ يغلق
+المستعمل بيده فقط طلبا صادرا أجابت عنه القاعة. لم يُوسَّع جدول طلبات غرف
+العمليات كما كان مقترحا: الطلب نموذج خاص بنظام الجهات المشاركة
+(<code>partners.request</code>)، ومواقع الفرق
+<code>partners.team</code>، فلا يمس الجسرُ نظاما لا يملكه.</p>
+<p><strong>شاشة المدير:</strong> الإعدادات › الجسر مع المنظومة المندمجة
+(<code>#/bridge</code>): مفعّل أو متوقف، الأعداد حسب الاتجاه والحالة،
+الإعداد دون السر، من يجيب كل حدث، آخر الرسائل بزر «إعادة الإرسال»
+للمتعثر، وزر «تسليم الآن».</p>
+<h2 id="تطبيق-الهاتف-النواة-1.15.0">5.12 تطبيق الهاتف (النواة
+1.15.0)</h2>
+<p>تطبيق الهاتف هو <strong>المنصة نفسها مثبّتة على الشاشة الرئيسية
+للهاتف</strong> (تطبيق ويب يُثبَّت، PWA)، لا برنامج ثانٍ: لا متجر تطبيقات
+ولا نسخة تُنشر وتُحدَّث على حدة. الحساب والرمز ومفتاح الأمان والأنظمة
+الممنوحة والنطاق هي نفسها، والخادم يرفض ما يرفضه في المتصفح، وكل تحديث
+للمنصة أو لنظام يصل الهاتف فورا.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>البند</th>
+<th>القاعدة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>التثبيت</strong></td>
+<td>المدير يفتح الإعدادات › تطبيق الهاتف (<code>#/mobile</code>): رمز QR
+لعنوان المنصة (<code>EH_PUBLIC_URL</code>) وخطوات التثبيت. في أندرويد
+(Chrome أو Edge): القائمة ⋮ ثم «تثبيت التطبيق»؛ في آيفون (Safari):
+المشاركة ثم «إضافة إلى الشاشة الرئيسية». ثم الدخول كالعادة</td>
+</tr>
+<tr class="even">
+<td><strong>HTTPS شرط</strong></td>
+<td>الهاتف لا يثبّت التطبيق ولا يقبل مفاتيح الأمان إلا عبر
+<code>https://</code> (وكيل nginx، القسم 11.ب)؛ الصفحة تنبّه إن كان
+العنوان <code>http://</code>. للتجربة على الجهاز نفسه يكفي
+<code>localhost</code></td>
+</tr>
+<tr class="odd">
+<td><strong>ملف التثبيت</strong></td>
+<td><code>/manifest.webmanifest</code>: الاسم بلغة الواجهة، والأيقونات
+(منها أيقونة بخلفية زرقاء تقصّها الهواتف كما تشاء)، وألوان نظام
+التصميم</td>
+</tr>
+<tr class="even">
+<td><strong>عامل الخدمة</strong></td>
+<td><code>/sw.js</code> في جذر المنصة، إصداره إصدار المنصة وملفات
+الواجهة معا: كل تحديث يستبدل ما يحفظه. ملفات الواجهة تُقرأ من الشبكة
+أولا، ومن النسخة المحفوظة دونها، فيفتح التطبيق دون شبكة</td>
+</tr>
+<tr class="odd">
+<td><strong>ما يُحفظ دون شبكة</strong></td>
+<td><strong>آخر نسخة قُرئت فقط</strong> من الحوادث (غرف العمليات)
+والطلبات مع المنظومة المندمجة (الجهات المشاركة)، إن كان نظامها مثبّتا، مع
+الجلسة وقائمة الأنظمة وأسماء الاختيارات: للقراءة، <strong>24 ساعة على
+الأكثر</strong>. لا يُحفظ شيء غيرها (لا حسابات ولا سجل تدقيق ولا جسر ولا
+متجر ولا نظام آخر)</td>
+</tr>
+<tr class="even">
+<td><strong>دون شبكة</strong></td>
+<td>شريط ذهبي «دون شبكة: نسخة محفوظة من <الوقت>»؛ لا تغيير دون شبكة:
+الزر يجيب «لا شبكة: يحتاج هذا التغيير إلى الاتصال بالمنصة»، لأن الخادم
+هو من يفحص كل تغيير</td>
+</tr>
+<tr class="odd">
+<td><strong>المسح</strong></td>
+<td>ما حُفظ يُمسح عند الخروج، وعند كل دخول (فلا يرى حساب ثانٍ على الهاتف
+نفسه ما قرأه الأول)، وحين يرفض الخادم الجلسة</td>
+</tr>
+<tr class="even">
+<td><strong>أمان الهاتف</strong></td>
+<td>النسخة المحفوظة مقروءة على الهاتف: قفل الشاشة إجباري لهواتف الأعوان،
+والهاتف الضائع يُعالج كما في القسم 7 (إعادة تهيئة الحساب)</td>
+</tr>
+</tbody>
+</table>
+<p>لماذا تطبيق ويب: يُبنى ويُجرَّب كاملا مع المنصة، ويتبعها في كل تحديث
+وصلاحية، ولا يكرر تطبيق «ء-حماية شريك» (Flutter، في المنظومة المندمجة)
+الذي يتصل بالمنصة المندمجة أو بمنصة الجهة برمز QR (القسم 5.9).</p>
+<p><strong>على الهاتف:</strong> صارت الشاشات كلها على عرض الهاتف دون
+تمرير أفقي (فُحصت 146 صفحة على عرض Pixel 7): الشريط العلوي يلتف وقائمته
+تُمرَّر وحدها، وخانة البحث تأخذ السطر كله.</p>
 <h1 id="الموقع-والخريطة-والتحليل">6. الموقع والخريطة والتحليل</h1>
 <ul>
 <li><strong>النواة تحمل الحدود:</strong> 24 ولاية، 279 معتمدية، 2083
@@ -4138,7 +4397,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <tr class="odd">
 <td><code>EH_PUBLIC_URL</code></td>
 <td>العنوان العام للمنصة (<code>https://...</code>)، لعنوان العودة من
-مزوّد الهوية</td>
+مزوّد الهوية ولرمز QR تطبيق الهاتف (القسم 5.12)</td>
 </tr>
 <tr class="even">
 <td><code>EH_BEHIND_PROXY</code></td>
@@ -4155,6 +4414,18 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td><code>EH_EVENTS_EVERY</code>، <code>EH_EVENTS_KEEP_DAYS</code></td>
 <td>ثواني ما بين دورتي تسليم الأحداث (5)، وأيام حفظ الحدث المسلَّم (30)
 (القسم 5.10)</td>
+</tr>
+<tr class="odd">
+<td><code>EH_BRIDGE_URL</code>، <code>EH_BRIDGE_KEY_ID</code>،
+<code>EH_BRIDGE_SECRET</code></td>
+<td>الجسر مع المنظومة المندمجة: عنوانها، ومعرّف مفتاح الاتفاقية وسرّه
+(hex)؛ فارغة: الجسر متوقف (القسم 5.11)</td>
+</tr>
+<tr class="even">
+<td><code>EH_BRIDGE_CERT</code>، <code>EH_BRIDGE_CERT_KEY</code>،
+<code>EH_BRIDGE_CA</code></td>
+<td>شهادة الجهة ومفتاحها للـ TLS المتبادل، وشهادة جهة التوقيع لخادم
+المنظومة المندمجة</td>
 </tr>
 </tbody>
 </table>
@@ -4256,6 +4527,28 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <tr class="even">
 <td><code>POST /api/events/deliveries/&lt;id&gt;/retry</code></td>
 <td>إعادة إرسال تسليم متعثر (المدير، يُسجَّل)</td>
+</tr>
+<tr class="odd">
+<td><code>POST /api/bridge/events</code></td>
+<td>الجسر: ما ترسله المنظومة المندمجة، دون جلسة، بالتوقيع ومفتاح التكرار
+(القسم 5.11)؛ يجيب إيصالا موقّعا</td>
+</tr>
+<tr class="even">
+<td><code>GET /manifest.webmanifest</code>، <code>GET /sw.js</code></td>
+<td>تطبيق الهاتف: ملف التثبيت (بلغة <code>X-Lang</code>)، وعامل الخدمة
+في الجذر (القسم 5.12)</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/mobile</code></td>
+<td>صفحة تطبيق الهاتف: العنوان ورمز QR، وما يُحفظ دون شبكة ومدته،
+والإصدار (المدير)</td>
+</tr>
+<tr class="even">
+<td><code>GET /api/bridge?limit=</code>،
+<code>POST /api/bridge/deliver</code>،
+<code>POST /api/bridge/&lt;id&gt;/retry</code></td>
+<td>الجسر: الحالة والإعداد دون السر وآخر الرسائل، والتسليم الآن، وإعادة
+إرسال رسالة متعثرة (المدير، يُسجَّل)</td>
 </tr>
 <tr class="odd">
 <td><code>GET /api/sync/feed?since=&amp;limit=</code></td>
@@ -4408,7 +4701,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <h1 id="الاختبارات">14. الاختبارات</h1>
 <div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-06: <strong>320 اختبارا و5191 حالة فرعية، ناجحة
+<p>النتيجة في 2026-12-06: <strong>339 اختبارا و5309 حالة فرعية، ناجحة
 على SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -4615,6 +4908,22 @@ SQLite وPostgreSQL</td>
 فتح الحادث)؛ التغيير الملغى لا يترك حدثا؛ المشترك المتعثر يُعاد ثم يُعزل
 ثم يعيد المدير إرساله ويُسجَّل؛ الاشتراك داخل الاعتماديات فقط؛ النظام يعلن
 أحداثه لا أحداث غيره؛ التنظيف؛ على SQLite وPostgreSQL</td>
+</tr>
+<tr class="even">
+<td><code>tests/test_bridge.py</code></td>
+<td>الحادث المشارَك يصل نسخة مربوطة وطلبا ويُقَرّ بوصوله، والرسالة مرتين
+رسالة واحدة؛ رفض المعرّف والتوقيع والساعة ومفتاح التكرار والحدث المجهول،
+والجسر المتوقف 503؛ أزرار الطلب ترسل أحداثها والاستمارة للقراءة؛ طلب
+الدعم إلى جهة (<code>to_body</code>)؛ مواقع الفرق تُستبدل وتُحذف بالإغلاق؛
+الإيصال الموقّع، والإعادة والرفض النهائي وإعادة الإرسال؛ حدث بنظامين
+يُرفض؛ على SQLite وPostgreSQL</td>
+</tr>
+<tr class="odd">
+<td><code>tests/test_mobile.py</code></td>
+<td>الصفحة تربط ملف التثبيت، والملف وأيقوناته، وعامل الخدمة في الجذر غير
+مخزَّن بإصدار المنصة ولا يحفظ إلا نماذج الميدان المثبّتة، وكل ملف يحفظه
+يجيب، ولا يحفظ الحسابات ولا السجل ولا الجسر ولا المتجر؛ صفحة المدير
+بعنوانها ورمزها، و<code>https</code> من <code>EH_PUBLIC_URL</code></td>
 </tr>
 <tr class="even">
 <td><code>tests/test_messages.py</code></td>
@@ -4959,6 +5268,82 @@ PostgreSQL.</p>
 <code>tests/test_messages.py</code> يسمي الرسالة الناقصة</td>
 </tr>
 <tr class="odd">
+<td>المنظومة المندمجة تقول إن الجهة تجيب 503
+<code>bridge_off</code></td>
+<td>الجسر غير مضبوط: <code>EH_BRIDGE_URL</code> أو
+<code>EH_BRIDGE_KEY_ID</code> أو <code>EH_BRIDGE_SECRET</code> فارغ، أو
+السر أقصر من 16 بايتا، أو العنوان <code>http://</code></td>
+<td>اضبطها في <code>/etc/ehimaya/ehimaya.env</code> ثم
+<code>systemctl restart ehimaya</code>؛ الإعدادات › الجسر تقول
+«مفعّل»</td>
+</tr>
+<tr class="even">
+<td>الجسر: وارد «رُفض» بسبب <code>bad_signature</code> أو
+<code>unknown_key</code></td>
+<td>السر أو المعرّف لا يطابق ما في الاتفاقية لدى المنظومة المندمجة (مفتاح
+دُوِّر هناك)</td>
+<td>اطلب من مدير المنظومة المندمجة المعرّف والسر الحاليين، واضبطهما ثم
+أعد التشغيل؛ لا ترسل السر في رسالة عادية</td>
+</tr>
+<tr class="odd">
+<td>الجسر: وارد «رُفض» بسبب <code>clock_skew</code></td>
+<td>ساعة الخادم تختلف بأكثر من 5 دقائق</td>
+<td><code>timedatectl</code> ثم فعّل NTP:
+<code>timedatectl set-ntp true</code>؛ لا توسّع الهامش</td>
+</tr>
+<tr class="even">
+<td>الجسر: صادر «متعثر» بخطأ 4xx (مثلا <code>404 unknown_share</code> أو
+<code>409</code>)</td>
+<td>القاعدة أغلقت البلاغ أو لا تعرف المشاركة: رفض نهائي، لا يُعاد
+وحده</td>
+<td>اقرأ السبب في الإعدادات › الجسر؛ إن كان الخطأ عندنا وأُصلح فـ «إعادة
+الإرسال»، وإلا اتصل بالقاعة</td>
+</tr>
+<tr class="odd">
+<td>الجسر: صادر يبقى «ينتظر» ويكبر، والخطأ <code>SSLError</code> أو
+<code>certificate verify failed</code></td>
+<td>شهادة الجهة (<code>EH_BRIDGE_CERT</code>) أو جهة التوقيع
+(<code>EH_BRIDGE_CA</code>) خاطئة أو منتهية</td>
+<td><code>openssl x509 -in &lt;الشهادة&gt; -noout -dates -issuer</code>؛
+جدّد الشهادة أو صحّح المسار، أعد التشغيل ثم «تسليم الآن»</td>
+</tr>
+<tr class="even">
+<td>nginx لا يقلع بعد تفعيل كتلة الجسر</td>
+<td>ملف <code>integrated-ca.crt</code> غير موجود</td>
+<td>ضع شهادة جهة التوقيع في
+<code>/etc/ssl/certs/integrated-ca.crt</code> ثم
+<code>nginx -t &amp;&amp; systemctl reload nginx</code></td>
+</tr>
+<tr class="odd">
+<td>الهاتف لا يقترح «تثبيت التطبيق»</td>
+<td>العنوان <code>http://</code> (الهاتف يشترط HTTPS)، أو المتصفح ليس
+Chrome/Edge في أندرويد ولا Safari في آيفون</td>
+<td>افتح المنصة بعنوانها <code>https://</code>
+(<code>EH_PUBLIC_URL</code>)؛ في آيفون: المشاركة ثم «إضافة إلى الشاشة
+الرئيسية»</td>
+</tr>
+<tr class="even">
+<td>التطبيق المثبّت يُظهر الشاشة القديمة بعد التحديث</td>
+<td>الهاتف يحتفظ بعامل الخدمة السابق حتى يُغلق التطبيق</td>
+<td>أغلق التطبيق تماما وافتحه؛ وإن بقي: إعدادات المتصفح › الموقع › مسح
+البيانات، ثم الدخول من جديد</td>
+</tr>
+<tr class="odd">
+<td>الشريط الذهبي «دون شبكة» والهاتف متصل</td>
+<td>الخادم لا يجيب (الخدمة متوقفة، nginx، شبكة الإدارة) والهاتف يعرض
+المحفوظ</td>
+<td><code>systemctl status ehimaya nginx</code>
+و<code>curl -I https://&lt;العنوان&gt;/sw.js</code>؛ أصلح الخادم، فيختفي
+الشريط في الطلب التالي</td>
+</tr>
+<tr class="even">
+<td>حادث أو طلب لا يظهر دون شبكة</td>
+<td>لم يُفتح على الهاتف قبل انقطاع الشبكة، أو مرت 24 ساعة، أو خرج
+المستعمل</td>
+<td>افتح الحوادث والطلبات المفتوحة قبل الخروج إلى الميدان؛ ما لم يُقرأ لا
+يُحفظ</td>
+</tr>
+<tr class="odd">
 <td>أُغلق حادث كبير ولم تظهر مسودة «دروس الحادث»</td>
 <td>تسليم الأحداث متوقف (<code>EH_CRON=0</code> في الإعدادات، أو الخادم
 لم يُعد تشغيله)، أو التسليم متعثر</td>
@@ -4998,7 +5383,12 @@ PostgreSQL.</p>
 حاوية واحدة، لا على خادم الإنتاج.</p>
 <p><strong>ما بقي للتطوير:</strong> نقل عمق كل نظام من المنظومة الحالية
 (القسم 4)؛ صلاحيات على مستوى السجل (وحدة لا ترى إلا بلاغات ولايتها)؛
-تطبيق الهاتف؛ مشتركون آخرون في طابور الأحداث (القسم 5.10).</p>
+تجربة تطبيق الهاتف (القسم 5.12) على هواتف حقيقية عبر HTTPS (جُرّب على هاتف
+محاكى في Chromium)؛ مشتركون آخرون في طابور الأحداث (القسم 5.10)؛ تجربة
+الجسر (القسم 5.11) مع المنظومة المندمجة الحقيقية وشهاداتها (جُرّب مع خادم
+محاكى [SIM] على الجهاز نفسه)؛ والمنظومة المندمجة لا ترسل بعد
+<code>teams.positions</code> ولا <code>incident.closed</code>: المنصة
+جاهزة لهما، وتصل المواقع والإغلاق حين تُضاف هناك.</p>
 <h1 id="اللقطات">18. اللقطات</h1>
 <p>في <code>docs/screens/</code> (من تشغيل حقيقي للمنصة في هذه الجلسة،
 والبلاغات فيها تجريبية [SIM]):</p>
@@ -5368,23 +5758,55 @@ PostgreSQL.</p>
 (القيم من الجدول تتبع اللغة، والملاحظة كما كُتبت) [SIM]</td>
 </tr>
 <tr class="odd">
+<td><code>162-bridge-requests.png</code>،
+<code>163-bridge-share.png</code></td>
+<td>الطلبات مع المنظومة المندمجة على لوحة حالاتها، وحادث شاركته القاعة
+بعد «قبول» و«في الطريق»: الاستمارة للقراءة والأزرار وحدها تغيّره
+[SIM]</td>
+</tr>
+<tr class="even">
+<td><code>164-bridge-support.png</code>،
+<code>165-bridge-teams.png</code></td>
+<td>طلب دعم موجّه إلى جهة في المنظومة المندمجة (PTN-01)، ومواقع فرقنا
+داخل الطلب (PTN-03) [SIM]</td>
+</tr>
+<tr class="odd">
+<td><code>166-bridge-page.png</code></td>
+<td>الإعدادات › الجسر: الحالة والأعداد والإعداد دون السر ومن يجيب كل حدث
+وآخر الرسائل، ومنها نداء بمعرّف مجهول رُفض [SIM]</td>
+</tr>
+<tr class="even">
+<td><code>167-mobile-page.png</code></td>
+<td>الإعدادات › تطبيق الهاتف: رمز QR للعنوان، وخطوات التثبيت، وما يحفظه
+الهاتف دون شبكة، وتنبيه <code>http://</code> [SIM]</td>
+</tr>
+<tr class="odd">
+<td><code>168-mobile-home.png</code>،
+<code>169-mobile-offline-list.png</code>،
+<code>170-mobile-offline-request.png</code>،
+<code>171-mobile-signed-out.png</code></td>
+<td>على هاتف محاكى (Pixel 7) [SIM]: الشاشة الأولى، ثم دون شبكة لوحة
+الحوادث وطلب المنظومة المندمجة من النسخة المحفوظة بالشريط الذهبي، ثم
+الخروج يمسحها</td>
+</tr>
+<tr class="even">
 <td><code>21-report-form-located.png</code></td>
 <td>بلاغ بولايته ومعتمديته وعمادته المحددة آليا</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>26-store-versions.png</code>،
 <code>27-versions-dialog.png</code>،
 <code>28-purge-dialog.png</code></td>
 <td>زر «الإصدارات» لكل نظام، نافذة الرجوع إلى إصدار بعينه، حذف النسخ
 القديمة</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>29-update-data-choice.png</code>،
 <code>30-update-delete-data.png</code></td>
 <td>نافذة التحديث: الإبقاء على البيانات أو حذفها، مع عدد السجلات
 والتأكيد</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>22</code> إلى <code>25</code></td>
 <td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
 التحديث، الوسيلة بحقلها الجديد وبياناتها كما هي</td>

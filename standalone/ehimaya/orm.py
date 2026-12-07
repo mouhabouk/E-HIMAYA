@@ -223,6 +223,7 @@ class Model:
     _workflow: str | None = None  # the Selection field with transitions, shown as the status bar
     _kanban: str | None = None  # the field the board groups by (Odoo's kanban), the workflow by default
     _attachments: bool = False  # files may be attached to the records (checked, encrypted at rest)
+    _frozen: bool = False  # the form is filled at creation only; afterwards the record changes by its buttons
     _delete: str = "user"  # who may delete a record: "user", "admin", or "nobody" (records that are kept for good)
     _fields: dict
     _actions: dict
@@ -288,5 +289,5 @@ class Model:
         rec = cls._rec_name if cls._rec_name in cls._fields else next(iter(cls._fields), "id")
         return {"model": cls._name, "string": cls._description, "rec_name": rec, "workflow": cls._workflow,
                 "kanban": cls._kanban or cls._workflow, "attachments": cls._attachments, "delete": cls._delete,
-                "actions": [a._action for a in cls._actions.values()],
+                "frozen": cls._frozen, "actions": [a._action for a in cls._actions.values()],
                 "fields": [f.describe() for f in cls._fields.values()]}
