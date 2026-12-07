@@ -3813,6 +3813,13 @@ CATALOGUE: tuple[Spec, ...] = (
             "POST /basemap/settings/test",
             flags="fixed",
         ),
+        # Idle timeout of the staff sessions (Yamen 2026-12-07): the card that changes it; the timeout itself always
+        # applies (a security floor), at its last saved value.
+        tab(
+            "settings.idle_timeout",
+            ("مهلة الخمول قبل الخروج الآلي", "Délai d'inactivité", "Idle timeout"),
+            flags="national",
+        ),
     ),
     page(
         "ai_settings",

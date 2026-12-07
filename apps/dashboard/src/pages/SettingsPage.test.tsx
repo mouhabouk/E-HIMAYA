@@ -166,4 +166,27 @@ describe("SettingsPage, phase N thresholds", () => {
     expect(save.mock.calls[0]?.[0]).toBe("operations.thresholds");
     expect(save.mock.calls[0]?.[1].value).toEqual({ "alerts.max_days": 10, "doctors.committee_max": 7 });
   });
+
+  it("idle timeout: saved by the administrator, with the note when Keycloak kept its own value", async () => {
+    const base = { version: 0, updated_by_name: null, updated_at: null, editable: true };
+    const save = vi.fn((key: string, body: { value: unknown; version: number }) =>
+      Promise.resolve({ ...base, key, value: body.value, version: 1, warning: "keycloak_not_applied" }),
+    );
+    const api = fakeApi({
+      platformSettings: vi.fn(() => Promise.resolve([...makeSettings(true), { ...base, key: "security.staff_idle_minutes", value: 20 }])),
+      savePlatformSetting: save,
+    });
+    renderApp(<SettingsPage />, { api, auth: fakeAuth(SYSADMIN), lang: "fr" });
+    const title = await screen.findByRole("heading", { name: "Délai d'inactivité avant déconnexion" });
+    const input = screen.getByRole("spinbutton", { name: "Délai d'inactivité" });
+    expect(input).toHaveValue(20);
+    fireEvent.change(input, { target: { value: "30" } });
+    const c = card(title);
+    c.reason("Salle centrale : postes partagés");
+    c.save();
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    expect(save.mock.calls[0]?.[0]).toBe("security.staff_idle_minutes");
+    expect(save.mock.calls[0]?.[1].value).toBe(30);
+    expect(await screen.findByText(/Keycloak a refusé la modification/)).toBeInTheDocument();
+  });
 });

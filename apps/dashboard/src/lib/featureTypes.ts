@@ -37,6 +37,8 @@ export interface MyFeatures {
   announcement?: Announcement | null;
   /** The systems suspended for the caller, with the administrator's message (absent from an older API answer). */
   suspended?: Record<string, SystemMessage>;
+  /** Minutes without activity before the dashboard signs the member out (absent from an older API answer). */
+  idle_minutes?: number;
 }
 
 export interface SystemMessage {

@@ -46,6 +46,8 @@ export interface PlatformSetting {
   updated_at: string | null;
   /** Computed by the API for the caller (role, national scope, key). The page is read-only otherwise. */
   editable: boolean;
+  /** Saved, but not carried everywhere (`keycloak_not_applied` for the idle timeout). Only in a PUT answer. */
+  warning?: string | null;
 }
 
 export interface SettingUpdateBody {

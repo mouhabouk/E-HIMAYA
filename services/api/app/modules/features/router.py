@@ -18,6 +18,7 @@ from app.modules.features import registry, schemas, service
 from app.modules.features.catalogue import FINE_KINDS
 from app.modules.features.models import Audience, AudienceMember, FeatureRule
 from app.modules.features.registry import TECHNICAL, Feature
+from app.modules.settings import domain as settings_domain
 from app.modules.settings import service as settings_service
 
 router = APIRouter(prefix="/api/v1/staff/features", tags=["features"])
@@ -91,6 +92,11 @@ async def _announcement(surface: str) -> dict[str, str] | None:
         return await settings_service.announcement(session, surface)
 
 
+async def _idle_minutes() -> int:
+    async with get_system_sessionmaker()() as session:
+        return int(await settings_service.get(session, settings_domain.STAFF_IDLE_MINUTES))
+
+
 @router.get("/mine", response_model=schemas.Mine)
 async def mine(principal: AnyStaff) -> schemas.Mine:
     rules = await service.rules_in_force()
@@ -109,6 +115,8 @@ async def mine(principal: AnyStaff) -> schemas.Mine:
         lent={k: act_as.value for k in granted if (act_as := features[k].act_as) is not None},
         announcement=schemas.Announcement(**message) if (message := await _announcement("dashboard")) else None,
         suspended=suspended,
+        # A security floor: the timeout applies to everyone, even while its settings tab is withheld.
+        idle_minutes=await _idle_minutes(),
     )
 
 

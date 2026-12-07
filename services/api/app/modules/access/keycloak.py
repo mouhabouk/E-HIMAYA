@@ -238,8 +238,29 @@ class KeycloakDirectory:
         if response.status_code not in (200, 204):
             raise DirectoryError(f"logout_{response.status_code}")
 
+    async def set_session_idle(self, seconds: int) -> None:
+        """The realm's SSO idle timeout (a partial realm update: the other fields are left as they are).
+
+        Needs ``realm-management: manage-realm`` on the service account, which the realm file does not grant: without
+        it Keycloak answers 403 and the dashboard alone applies the timeout (docs/install-guide.md)."""
+        await self._call("PUT", "", json={"ssoSessionIdleTimeout": seconds})
+
 
 _directory: Directory | None = None
+
+
+async def apply_session_idle(seconds: int) -> str:
+    """Write the staff idle timeout to Keycloak: ``applied``, ``not_configured`` (no admin client) or ``refused``."""
+    directory = get_directory()
+    setter = getattr(directory, "set_session_idle", None)
+    if setter is None:
+        return "not_configured"
+    try:
+        await setter(seconds)
+    except DirectoryError as exc:
+        log.warning("keycloak.session_idle_refused", reason=str(exc))
+        return "refused"
+    return "applied"
 
 
 def get_directory() -> Directory | None:
