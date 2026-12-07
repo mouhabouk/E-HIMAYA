@@ -1,3 +1,13 @@
+["2.0.2"]
+ar = "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données"
+en = "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+
+["2.0.1"]
+ar = "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données"
+en = "Field, choice and button labels in French and English (i18n.json), data unchanged"
+
 ["2.0.0"]
 ar = "عمق الشواطئ: الشاطئ بموقعه واتجاه عرض البحر واكتظاظه وحراسته (المنقذون وتواريخ الحراسة الصيفية) ورايته التي ترفعها الغرفة (راية أدنى من الخطر المحسوب تحتاج سببا). ظروف اليوم (أسوأ ساعات السباحة): الأمواج والتيار وحرارة البحر والهواء والرياح واتجاهها، ومنها خطر الغرق بقواعد معلنة: شرائح الأمواج، رياح من البحر داخل زاويته، تيار قوي، الموسم أو الحر، الاكتظاظ، شاطئ غير محروس في الموسم، حالات الغرق السابقة؛ كل قاعدة تعطي نقاطا تُكتب عاملا، والنقاط من 0 إلى 100، أخضر أو أصفر أو أحمر. القواعد سجل واحد تعدّله الغرفة المركزية فيُعاد الحساب من اليوم. أصفر اليوم أو أحمره يفتح تنبيه الشاطئ، واحدا في اليوم، والارتفاع إلى الأحمر يعيد فتحه، وتقرّه الغرفة. عمليات الإنقاذ بالسن والسبب والنتيجة والحراسة، والغرق (مستشفى أو وفاة) يدخل في حالات الشاطئ السابقة. الشواطئ والإنقاذات القديمة تبقى."
 fr = "Profondeur des plages : la plage avec son emplacement, la direction du large, son affluence, sa surveillance (sauveteurs et dates de la saison) et son drapeau hissé par la salle (un drapeau sous le risque calculé demande un motif). Conditions du jour (pire des heures de baignade) : vagues, courant, températures de la mer et de l'air, vent et direction, d'où le risque de noyade par règles déclarées : tranches de vagues, vent du large dans son angle, courant fort, saison ou chaleur, affluence, plage non surveillée en saison, noyades passées ; chaque règle qui donne des points est un facteur, score de 0 à 100, vert, jaune ou rouge. Les règles sont un enregistrement que la salle centrale modifie, recalcul dès aujourd'hui. Le jaune ou le rouge du jour ouvre l'alerte de la plage, une par jour, la montée au rouge la rouvre, la salle en accuse réception. Sauvetages avec âge, cause, issue et surveillance, une noyade (hôpital ou décès) compte dans les noyades passées. Plages et sauvetages anciens conservés."

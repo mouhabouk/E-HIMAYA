@@ -18,7 +18,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from ehimaya import audit, auth, crypto, geo, links, oidc, sniff
+from ehimaya import audit, auth, crypto, geo, i18n, links, oidc, sniff
 from ehimaya.env import Env, UserError
 from ehimaya.orm import Many2one, applies
 from ehimaya import guard
@@ -27,6 +27,7 @@ from ehimaya.store import StoreError
 
 ROOT = Path(__file__).resolve().parents[1]
 P = from_env()
+LABELS = i18n.Labels(P)  # the systems' labels in French and English (1.11.0)
 app = FastAPI(title="e-Himaya", docs_url=None, redoc_url=None)
 COOKIE = "eh_sid"
 
@@ -34,13 +35,22 @@ COOKIE = "eh_sid"
 @app.exception_handler(PlatformError)
 @app.exception_handler(StoreError)
 @app.exception_handler(auth.AuthError)
-async def _known(_req, exc):
-    return JSONResponse({"error": str(exc)}, status_code=400)
+async def _known(req, exc):
+    return JSONResponse({"error": LABELS.message(str(exc), i18n.lang_of(req))}, status_code=400)
 
 
 @app.exception_handler(UserError)
-async def _refused(_req, exc):
-    return JSONResponse({"error": str(exc)}, status_code=exc.status)
+async def _refused(req, exc):  # the refusals of the systems in the language of the screen (1.13.0)
+    return JSONResponse({"error": LABELS.message(str(exc), i18n.lang_of(req))}, status_code=exc.status)
+
+
+from starlette.exceptions import HTTPException as _HTTPError  # noqa: E402
+
+
+@app.exception_handler(_HTTPError)
+async def _http(req, exc):
+    detail = LABELS.message(exc.detail, i18n.lang_of(req)) if isinstance(exc.detail, str) else exc.detail
+    return JSONResponse({"detail": detail}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
 
 
 @app.middleware("http")
@@ -345,7 +355,7 @@ def logout(request: Request, response: Response):
 
 # ------------------------------------------------------------------ the home screen: the icons of the systems
 @app.get("/api/apps")
-def apps(u=Depends(user)):
+def apps(request: Request, u=Depends(user)):
     out = []
     for key, man in sorted(P.manifests.items(), key=lambda kv: kv[1].get("sequence", 99)):
         if key == "base" or not man.get("application", True) or not can_open(u, key):
@@ -354,10 +364,11 @@ def apps(u=Depends(user)):
         for b, bm in P.manifests.items():  # the menus of the bridges join the system they extend
             if bm.get("menu_parent") == key and (u.is_admin or b in (auth.user_apps(u) or []) or key in (auth.user_apps(u) or [])):
                 menus += bm.get("menu", [])
-        out.append({"key": key, "name": man.get("name", {}), "summary": man.get("summary", {}), "tone": man.get("tone", "navy"),
+        out.append({"key": key, "name": LABELS.names(man.get("name", {})), "summary": LABELS.names(man.get("summary", {})),
+                    "tone": man.get("tone", "navy"),
                     "measures": [m for m in man.get("measure", []) if m["model"] in P.models],
                     "version": man["version"], "block": man.get("block"), "sequence": man.get("sequence", 99),
-                    "menus": [{"model": m["model"], "name": m.get("name") or {"ar": P.models[m["model"]]._description}}
+                    "menus": [{"model": m["model"], "name": LABELS.names(m.get("name") or {"ar": P.models[m["model"]]._description})}
                               for m in menus if m["model"] in P.models and (u.is_admin or not m.get("admin"))]})
     return out
 
@@ -438,8 +449,8 @@ def filters_of(request: Request) -> dict:
 
 
 @app.get("/api/m/{model}/fields")
-def fields(model: str, u=Depends(user)):
-    return model_or_404(model, u).describe()
+def fields(model: str, request: Request, u=Depends(user)):
+    return LABELS.model(model_or_404(model, u).describe(), i18n.lang_of(request))
 
 
 @app.get("/api/m/{model}")
@@ -475,7 +486,7 @@ def kanban(model: str, request: Request, q: str = "", limit: int = 40, u=Depends
         for key, label in cls._fields[by].options:
             st = base.where(t.c[by] == key)
             n = c.execute(sa.select(sa.func.count()).select_from(st.subquery())).scalar()
-            cols.append({"key": key, "label": label, "count": n,
+            cols.append({"key": key, "label": LABELS.word(label, i18n.lang_of(request)), "count": n,
                          "records": serialise(c, cls, c.execute(st.order_by(*order).limit(min(limit, 200))))})
     return {"by": by, "columns": cols}
 
@@ -571,8 +582,8 @@ def map_view(model: str, level: str = "governorate", parent: str | None = None, 
 
 
 @app.get("/api/pivot/{model}")
-def pivot(model: str, level: str = "governorate", parent: str | None = None, col: str = "kind", via: str | None = None,
-          u=Depends(user)):
+def pivot(model: str, request: Request, level: str = "governorate", parent: str | None = None, col: str = "kind",
+          via: str | None = None, u=Depends(user)):
     """Count the records of ``model`` per area (rows) and per value of a selection field (columns), like Odoo's pivot.
     ``via`` follows one reference to the record that holds the position and the field: interventions via report_id."""
     cls = model_or_404(model, u)
@@ -606,8 +617,9 @@ def pivot(model: str, level: str = "governorate", parent: str | None = None, col
             r["cells"][v or ""] = n
             r["total"] += n
     fcol = pos_cls._fields[col]
-    cols = [list(o) for o in getattr(fcol, "options", [])]
-    return {"rows": sorted(table.values(), key=lambda r: -r["total"]), "cols": cols, "col_label": fcol.string,
+    lang = i18n.lang_of(request)
+    cols = [[k, LABELS.word(v, lang)] for k, v in getattr(fcol, "options", [])]
+    return {"rows": sorted(table.values(), key=lambda r: -r["total"]), "cols": cols, "col_label": LABELS.word(fcol.string, lang),
             "total": sum(r["total"] for r in table.values())}
 
 
@@ -683,18 +695,22 @@ async def do(model: str, rid: int, name: str, request: Request, u=Depends(user))
             result = fn(cls, env, rec, **params)
         env.post(model, rid, "action", None, {"action": name, "string": meta["string"],
                                                **{k: v for k, v in params.items() if v not in (None, "")}})
-    return {"ok": True, "result": result}
+    return {"ok": True, "result": LABELS.deep(result, i18n.lang_of(request))}
 
 
 @app.get("/api/m/{model}/{rid}/timeline")
-def timeline(model: str, rid: int, u=Depends(user)):
+def timeline(model: str, rid: int, request: Request, u=Depends(user)):
     model_or_404(model, u)
     m = P.ir_message
+    lang = i18n.lang_of(request)
+    # the lines a system writes follow the language of the screen (1.13.0); a person's note stays as it was written
+    say = lambda r: r.body if r.kind == "note" else LABELS.message(r.body, lang)  # noqa: E731
     with P.engine.connect() as c:
         one(c, u, model, rid)
         rows = c.execute(sa.select(m).where((m.c.res_model == model) & (m.c.res_id == rid)).order_by(m.c.id.desc()).limit(300))
-        return [{"id": r.id, "at": jsonable(r.at), "kind": r.kind, "body": r.body, "data": json.loads(r.data or "{}"),
-                 "author": r.author} for r in rows]
+        return [{"id": r.id, "at": jsonable(r.at), "kind": r.kind, "body": say(r),
+                 "data": json.loads(r.data or "{}") if r.kind == "note" else LABELS.deep(json.loads(r.data or "{}"), lang),
+                 "author": LABELS.word(r.author, lang) if r.author_id is None else r.author} for r in rows]
 
 
 @app.post("/api/m/{model}/{rid}/timeline")
@@ -783,14 +799,14 @@ def download(aid: int, u=Depends(user)):
 
 
 @app.get("/api/apps/{key}/overview")
-def overview(key: str, u=Depends(user)):
+def overview(key: str, request: Request, u=Depends(user)):
     if key not in P.manifests or not can_open(u, key):
         raise HTTPException(403)
     out = []
     with P.engine.connect() as c:
         for name, a in P.model_addon.items():
             if a == key:
-                out.append({"model": name, "string": P.models[name]._description,
+                out.append({"model": name, "string": LABELS.word(P.models[name]._description, i18n.lang_of(request)),
                             "count": c.execute(sa.select(sa.func.count()).select_from(P.tables[name])).scalar()})
     return out
 
@@ -1011,11 +1027,13 @@ async def edit_user(uid: int, request: Request, u=Depends(admin)):
 
 # ------------------------------------------------------------------ settings of the systems, periodic jobs
 @app.get("/api/settings/{key}")
-def system_settings(key: str, u=Depends(user)):
+def system_settings(key: str, request: Request, u=Depends(user)):
     """The settings a system declares (``[[setting]] key, string, kind, default``), with their current values."""
     if key not in P.manifests or not can_open(u, key):
         raise HTTPException(403)
-    return [{**st, "value": P.setting(f"{key}.{st['key']}", st.get("default"))} for st in P.manifests[key].get("setting", [])]
+    lang = i18n.lang_of(request)
+    return [{**st, "string": LABELS.word(st.get("string"), lang), "value": P.setting(f"{key}.{st['key']}", st.get("default"))}
+            for st in P.manifests[key].get("setting", [])]
 
 
 @app.put("/api/settings/{key}")
@@ -1032,11 +1050,37 @@ async def set_system_settings(key: str, request: Request, u=Depends(admin)):
 
 
 @app.get("/api/admin/crons")
-def crons(_=Depends(admin)):
+def crons(request: Request, _=Depends(admin)):
     last = {r.name: r for r in P.q(sa.select(P.ir_cron))}
-    return [{**cr, "last_run": jsonable(last[cr["name"]].last_run) if cr["name"] in last else None,
+    lang = i18n.lang_of(request)
+    return [{**cr, "string": LABELS.word(cr.get("string"), lang), "last_run": jsonable(last[cr["name"]].last_run) if cr["name"] in last else None,
              "last_result": json.loads(last[cr["name"]].last_result) if cr["name"] in last else None,
              "stopped": P.setting(f"cron.{cr['name']}.stopped", False)} for cr in P.crons()]
+
+
+@app.get("/api/events")
+def events_state(limit: int = 100, _=Depends(admin)):
+    from ehimaya import events
+    out = events.state(P, min(limit, 500))
+    for k in ("failing", "latest"):
+        out[k] = [{a: jsonable(b) for a, b in x.items()} for x in out[k]]
+    return out
+
+
+@app.post("/api/events/dispatch")
+def events_dispatch(_=Depends(admin)):
+    from ehimaya import events
+    return events.dispatch(P)
+
+
+@app.post("/api/events/deliveries/{did}/retry")
+def events_retry(did: int, u=Depends(admin)):
+    from ehimaya import events
+    try:
+        events.retry(P, did, u.login)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return {"ok": True}
 
 
 @app.post("/api/admin/crons/run")
@@ -1057,6 +1101,21 @@ def _cron_loop():
             except Exception:  # noqa: BLE001 (the loop must outlive one bad run)
                 pass
     threading.Thread(target=loop, name="ehimaya-cron", daemon=True).start()
+
+    def deliver():  # the queue of events between the systems (ehimaya.events): a few seconds after the change
+        from ehimaya import events
+        n = 0
+        while True:
+            time.sleep(int(os.environ.get("EH_EVENTS_EVERY", "5")))
+            try:
+                P.follow(every=0)
+                events.dispatch(P)
+                n += 1
+                if n % 720 == 0:  # about every hour
+                    events.prune(P)
+            except Exception:  # noqa: BLE001
+                pass
+    threading.Thread(target=deliver, name="ehimaya-events", daemon=True).start()
 
 
 if os.environ.get("EH_CRON", "1") == "1" and not os.environ.get("PYTEST_CURRENT_TEST"):

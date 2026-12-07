@@ -1,0 +1,766 @@
+{
+ "{0} اعتذر عن نداء {1}": {
+  "en": "{0} declined call {1}",
+  "fr": "{0} s'est excusé pour l'appel {1}"
+ },
+ "{0} قبل نداء {1}: يصل بعد {2} د": {
+  "en": "{0} accepted call {1}: arrives in {2} min",
+  "fr": "{0} a accepté l'appel {1} : arrive dans {2} min"
+ },
+ "{0} وصل إلى المكان ({1})": {
+  "en": "{0} arrived on site ({1})",
+  "fr": "{0} est arrivé sur place ({1})"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أصل بعد (دقيقة)": {
+  "en": "I arrive in (minutes)",
+  "fr": "J'arrive dans (minutes)"
+ },
+ "أطول مدة استعداد يعلنها المتطوع (ساعات)": {
+  "en": "Longest availability a volunteer declares (hours)",
+  "fr": "Durée maximale de disponibilité déclarée par le volontaire (heures)"
+ },
+ "أعتذر": {
+  "en": "I decline",
+  "fr": "Je m'excuse"
+ },
+ "أقبل": {
+  "en": "I accept",
+  "fr": "J'accepte"
+ },
+ "أُرسل": {
+  "en": "Sent",
+  "fr": "Envoyé"
+ },
+ "أُرسل إلى": {
+  "en": "Sent to",
+  "fr": "Envoyé à"
+ },
+ "إعادة": {
+  "en": "Review again",
+  "fr": "Réexaminer"
+ },
+ "إعادة المراجعة": {
+  "en": "Review again",
+  "fr": "Réexamen"
+ },
+ "إلغاء النداء": {
+  "en": "Cancel the call",
+  "fr": "Annuler l'appel"
+ },
+ "إنهاء العضوية": {
+  "en": "End the membership",
+  "fr": "Mettre fin à l'adhésion"
+ },
+ "إيقاف": {
+  "en": "Suspend",
+  "fr": "Suspendre"
+ },
+ "اختصاص غير معروف: {0}": {
+  "en": "Unknown specialty: {0}",
+  "fr": "Spécialité inconnue : {0}"
+ },
+ "اختصاص واحد على الأقل": {
+  "en": "At least one specialty",
+  "fr": "Au moins une spécialité"
+ },
+ "اذكر السبب": {
+  "en": "State the reason",
+  "fr": "Indiquez le motif"
+ },
+ "اعتذر": {
+  "en": "Declined",
+  "fr": "S'est excusé"
+ },
+ "الإسعافات الأولية": {
+  "en": "First aid",
+  "fr": "Premiers secours"
+ },
+ "الإسناد اللوجستي": {
+  "en": "Logistics support",
+  "fr": "Appui logistique"
+ },
+ "الإطفاء": {
+  "en": "Firefighting",
+  "fr": "Extinction"
+ },
+ "الاختصاصات": {
+  "en": "Specialties",
+  "fr": "Spécialités"
+ },
+ "الاسم": {
+  "en": "Name",
+  "fr": "Nom"
+ },
+ "الانسحاب": {
+  "en": "Withdrawal",
+  "fr": "Retrait"
+ },
+ "البحث والإنقاذ": {
+  "en": "Search and rescue",
+  "fr": "Recherche et sauvetage"
+ },
+ "التعيين في اللجنة الطبية": {
+  "en": "Appointment to the medical committee",
+  "fr": "Nomination au comité médical"
+ },
+ "التوفر": {
+  "en": "Availability",
+  "fr": "Disponibilité"
+ },
+ "الحادث": {
+  "en": "Incident",
+  "fr": "L'incident"
+ },
+ "الحادث غير موجود": {
+  "en": "Incident not found",
+  "fr": "Incident introuvable"
+ },
+ "الحادث ليس مفتوحا": {
+  "en": "The incident is not open",
+  "fr": "L'incident n'est pas ouvert"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الدقة (م)": {
+  "en": "Accuracy (m)",
+  "fr": "Précision (m)"
+ },
+ "الرسالة": {
+  "en": "Message",
+  "fr": "Message"
+ },
+ "الرعاية الطبية": {
+  "en": "Medical care",
+  "fr": "Soins médicaux"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "الطبيب": {
+  "en": "Doctor",
+  "fr": "Le médecin"
+ },
+ "العدد المطلوب": {
+  "en": "Number needed",
+  "fr": "Nombre demandé"
+ },
+ "العدد من 1 إلى 50": {
+  "en": "Number from 1 to 50",
+  "fr": "Nombre de 1 à 50"
+ },
+ "العدد من 1 إلى 50 ونصف القطر من 1 إلى 50 كم": {
+  "en": "Number from 1 to 50 and radius from 1 to 50 km",
+  "fr": "Nombre de 1 à 50 et rayon de 1 à 50 km"
+ },
+ "الغرفة المنادية": {
+  "en": "Calling room",
+  "fr": "Salle appelante"
+ },
+ "الغوص": {
+  "en": "Diving",
+  "fr": "Plongée"
+ },
+ "القرار": {
+  "en": "Decision",
+  "fr": "Décision"
+ },
+ "اللجنة لأطباء الحماية المدنية المقبولين": {
+  "en": "The board is for accepted civil protection doctors",
+  "fr": "La commission est réservée aux médecins de la protection civile acceptés"
+ },
+ "اللجنة مكتملة ({0} أعضاء)": {
+  "en": "The board is complete ({0} members)",
+  "fr": "La commission est complète ({0} membres)"
+ },
+ "المتطوع": {
+  "en": "Volunteer",
+  "fr": "Le volontaire"
+ },
+ "المرجع": {
+  "en": "Reference",
+  "fr": "Référence"
+ },
+ "المسافة (م)": {
+  "en": "Distance (m)",
+  "fr": "Distance (m)"
+ },
+ "المعرف الوظيفي": {
+  "en": "Staff number",
+  "fr": "Matricule"
+ },
+ "المهارات": {
+  "en": "Skills",
+  "fr": "Compétences"
+ },
+ "المهارة": {
+  "en": "Skill",
+  "fr": "Compétence"
+ },
+ "الموافقة على مشاركة الموقع": {
+  "en": "Agree to share the location",
+  "fr": "Accepter le partage de la position"
+ },
+ "الموافقة على مشاركة الموقع أولا": {
+  "en": "Agree to share the location first",
+  "fr": "Acceptez d'abord le partage de la position"
+ },
+ "الموقع التقريبي: الطول": {
+  "en": "Approximate location: longitude",
+  "fr": "Position approximative : longitude"
+ },
+ "الموقع التقريبي: العرض": {
+  "en": "Approximate location: latitude",
+  "fr": "Position approximative : latitude"
+ },
+ "الموقع الحالي مطلوب": {
+  "en": "The current location is required",
+  "fr": "La position actuelle est requise"
+ },
+ "النداء": {
+  "en": "Call",
+  "fr": "L'appel"
+ },
+ "النداء مغلق أو مكتمل": {
+  "en": "The call is closed or complete",
+  "fr": "L'appel est clos ou complet"
+ },
+ "الهاتف": {
+  "en": "Phone",
+  "fr": "Téléphone"
+ },
+ "الهاتف: رقم تونسي من 8 أرقام": {
+  "en": "Phone: an 8-digit Tunisian number",
+  "fr": "Téléphone : numéro tunisien de 8 chiffres"
+ },
+ "الوحدة والمعرف الوظيفي لطبيب الحماية المدنية": {
+  "en": "The unit and staff number of the civil protection doctor",
+  "fr": "L'unité et le matricule du médecin de la protection civile"
+ },
+ "الوقت": {
+  "en": "Time",
+  "fr": "Heure"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "انتهت العضوية في اللجنة الطبية": {
+  "en": "Medical board membership ended",
+  "fr": "Fin de l'adhésion à la commission médicale"
+ },
+ "انتهى": {
+  "en": "Ended",
+  "fr": "Terminé"
+ },
+ "انتهى الاستعداد": {
+  "en": "Availability ended",
+  "fr": "Disponibilité terminée"
+ },
+ "انسحاب": {
+  "en": "Withdrawal",
+  "fr": "Retrait"
+ },
+ "بداية الفترة": {
+  "en": "Period start",
+  "fr": "Début de la période"
+ },
+ "بداية الفترة مطلوبة": {
+  "en": "The period's start is required",
+  "fr": "Le début de la période est requis"
+ },
+ "تبدأ الفترة خلال سنة على الأكثر": {
+  "en": "The period starts within one year at most",
+  "fr": "La période commence dans un an au plus"
+ },
+ "تجديد العضوية": {
+  "en": "Membership renewal",
+  "fr": "Renouvellement de l'adhésion"
+ },
+ "تحديث الموقع كل 20 ثانية على الأكثر": {
+  "en": "Location updated every 20 seconds at most",
+  "fr": "Mise à jour de la position toutes les 20 secondes au plus"
+ },
+ "تصريح غير مقبول": {
+  "en": "Permit not accepted",
+  "fr": "Autorisation non acceptée"
+ },
+ "تصريح موقوف: تراجعه الغرفة": {
+  "en": "Permit suspended: the room is reviewing it",
+  "fr": "Autorisation suspendue : la salle la réexamine"
+ },
+ "تعيين في اللجنة": {
+  "en": "Committee appointment",
+  "fr": "Nomination au comité"
+ },
+ "تنادي الغرف الجهوية متطوعي ولايتها؛ الغرفة المركزية لا تنادي": {
+  "en": "Regional rooms call the volunteers of their governorate; the central room does not call",
+  "fr": "Les salles régionales appellent les volontaires de leur gouvernorat ; la salle centrale n'appelle pas"
+ },
+ "تنادي غرفتها المتطوع وتراجع طلبه": {
+  "en": "Its room calls the volunteer and reviews the request",
+  "fr": "Sa salle appelle le volontaire et examine sa demande"
+ },
+ "تُحذف أرقامك المهنية ويبقى سجل القرارات": {
+  "en": "Your professional numbers are erased; the decision history stays",
+  "fr": "Vos numéros professionnels sont effacés ; l'historique des décisions reste"
+ },
+ "جاهز": {
+  "en": "Ready",
+  "fr": "Prêt"
+ },
+ "جاهز إلى": {
+  "en": "Ready until",
+  "fr": "Prêt jusqu'à"
+ },
+ "جاهز إلى {0}": {
+  "en": "Available until {0}",
+  "fr": "Disponible jusqu'à {0}"
+ },
+ "حساب الدخول": {
+  "en": "Sign-in account",
+  "fr": "Compte de connexion"
+ },
+ "حساب الطبيب الذي يصرّح ويستعمل التطبيق": {
+  "en": "The doctor's account that declares and uses the app",
+  "fr": "Le compte du médecin qui déclare et utilise l'application"
+ },
+ "حساب المواطن الذي يصرّح ويستعمل التطبيق؛ يبقى فارغا لمتطوع تسجله الغرفة": {
+  "en": "The citizen account that declares and uses the app; empty for a volunteer registered by the room",
+  "fr": "Le compte citoyen qui déclare et utilise l'application ; vide pour un volontaire inscrit par la salle"
+ },
+ "خارج فترة التطوع": {
+  "en": "Outside the volunteering period",
+  "fr": "Hors de la période de volontariat"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "دقائق الوصول": {
+  "en": "Minutes to arrive",
+  "fr": "Minutes d'arrivée"
+ },
+ "دقائق الوصول من 1 إلى 600": {
+  "en": "Arrival minutes from 1 to 600",
+  "fr": "Minutes d'arrivée de 1 à 600"
+ },
+ "راجعه": {
+  "en": "Reviewed by",
+  "fr": "Examiné par"
+ },
+ "رفض": {
+  "en": "Refuse",
+  "fr": "Refuser"
+ },
+ "رقم الترسيم بالهيئة": {
+  "en": "Medical council registration number",
+  "fr": "N° d'inscription à l'Ordre"
+ },
+ "سبب القرار": {
+  "en": "Reason for the decision",
+  "fr": "Motif de la décision"
+ },
+ "سجل القرارات لا يُعدَّل": {
+  "en": "The decision log cannot be changed",
+  "fr": "Le registre des décisions n'est pas modifiable"
+ },
+ "سحب موافقة الموقع": {
+  "en": "Withdraw location consent",
+  "fr": "Retirer l'accord de position"
+ },
+ "سنتان على الأكثر": {
+  "en": "Two years at most",
+  "fr": "Deux ans au plus"
+ },
+ "سياقة العربات الثقيلة": {
+  "en": "Heavy vehicle driving",
+  "fr": "Conduite poids lourd"
+ },
+ "سُحبت موافقة الموقع: حُذف الموقع وانتهى الاستعداد": {
+  "en": "Location consent withdrawn: the location is deleted and availability ended",
+  "fr": "Accord de position retiré : la position est supprimée et la disponibilité terminée"
+ },
+ "شبكة المتطوعين وجاهزيتهم ونداؤهم حول الحادث، والأطباء المسجلون واللجنة الطبية": {
+  "en": "The volunteer network, their readiness and their call around an incident, the registered doctors and the medical committee",
+  "fr": "Le réseau des volontaires, leur disponibilité et leur appel autour d'un incident, les médecins inscrits et le comité médical"
+ },
+ "صاحب القرار": {
+  "en": "Decided by",
+  "fr": "Auteur de la décision"
+ },
+ "طبيب": {
+  "en": "Doctor",
+  "fr": "Médecin"
+ },
+ "طبيب الحماية المدنية": {
+  "en": "Civil protection doctor",
+  "fr": "Médecin de la protection civile"
+ },
+ "طبيب متطوع": {
+  "en": "Volunteer doctor",
+  "fr": "Médecin volontaire"
+ },
+ "عدد مقاعد اللجنة الطبية الوطنية": {
+  "en": "Number of seats on the national medical board",
+  "fr": "Nombre de sièges de la commission médicale nationale"
+ },
+ "عضو اللجنة الطبية إلى": {
+  "en": "Medical committee member until",
+  "fr": "Membre du comité médical jusqu'au"
+ },
+ "عضو اللجنة الطبية منذ": {
+  "en": "Medical committee member since",
+  "fr": "Membre du comité médical depuis"
+ },
+ "عيّنه": {
+  "en": "Appointed by",
+  "fr": "Désigné par"
+ },
+ "غلق النداء": {
+  "en": "Close the call",
+  "fr": "Clôturer l'appel"
+ },
+ "غير متاح": {
+  "en": "Unavailable",
+  "fr": "Indisponible"
+ },
+ "في الانتظار": {
+  "en": "Waiting",
+  "fr": "En attente"
+ },
+ "قبل": {
+  "en": "Before",
+  "fr": "Avant"
+ },
+ "قبلوا": {
+  "en": "Accepted",
+  "fr": "Ont accepté"
+ },
+ "قبول": {
+  "en": "Accept",
+  "fr": "Accepter"
+ },
+ "قبول شروط الاستعمال": {
+  "en": "Terms of use accepted",
+  "fr": "Acceptation des conditions d'utilisation"
+ },
+ "قبول شروط الاستعمال مطلوب": {
+  "en": "Accepting the terms of use is required",
+  "fr": "L'acceptation des conditions d'utilisation est requise"
+ },
+ "قرار مراجعة": {
+  "en": "Review decision",
+  "fr": "Décision d'examen"
+ },
+ "لا": {
+  "en": "No",
+  "fr": "Non"
+ },
+ "لا متطوع جاهز بهذه المهارة في نصف القطر": {
+  "en": "No volunteer available with this skill within the radius",
+  "fr": "Aucun volontaire disponible avec cette compétence dans le rayon"
+ },
+ "لا يتغير حادث النداء ولا مهارته ولا نصف قطره: أطلق نداء جديدا": {
+  "en": "The call's incident, skill and radius do not change: launch a new call",
+  "fr": "L'incident, la compétence et le rayon de l'appel ne changent pas : lancez un nouvel appel"
+ },
+ "لا يعيّن المدير نفسه: النفاذ إلى الملفات يحتاج شخصا ثانيا": {
+  "en": "The administrator does not appoint themselves: access to the files needs a second person",
+  "fr": "L'administrateur ne se désigne pas lui-même : l'accès aux dossiers exige une seconde personne"
+ },
+ "لست جاهزا": {
+  "en": "I am not ready",
+  "fr": "Je ne suis pas prêt"
+ },
+ "لصاحب الحساب وحده": {
+  "en": "For the account holder only",
+  "fr": "Réservé au titulaire du compte"
+ },
+ "لغرفة عمليات الولاية": {
+  "en": "For the governorate's operations room",
+  "fr": "Réservé à la salle des opérations du gouvernorat"
+ },
+ "لكم ساعة": {
+  "en": "For how many hours",
+  "fr": "Pour combien d'heures"
+ },
+ "لكم شهر": {
+  "en": "For how many months",
+  "fr": "Pour combien de mois"
+ },
+ "للمتطوع المنادى وحده": {
+  "en": "For the called volunteer only",
+  "fr": "Réservé au volontaire appelé"
+ },
+ "للمتطوع وحده": {
+  "en": "For the volunteer only",
+  "fr": "Réservé au volontaire"
+ },
+ "لهذا الحساب تصريح تطوع من قبل": {
+  "en": "This account already has a volunteer permit",
+  "fr": "Ce compte a déjà une autorisation de volontariat"
+ },
+ "لهذا الحساب تصريح طبيب من قبل": {
+  "en": "This account already has a doctor permit",
+  "fr": "Ce compte a déjà une autorisation de médecin"
+ },
+ "ما يقرؤه المتطوع في التطبيق: أين يلتحق وبمن": {
+  "en": "What the volunteer reads in the app: where to go and to whom",
+  "fr": "Ce que le volontaire lit dans l'application : où se rendre et auprès de qui"
+ },
+ "متاح": {
+  "en": "Available",
+  "fr": "Disponible"
+ },
+ "متاح إلى": {
+  "en": "Available until",
+  "fr": "Disponible jusqu'à"
+ },
+ "متطوع": {
+  "en": "Volunteer",
+  "fr": "Volontaire"
+ },
+ "متطوع منادى": {
+  "en": "Called volunteer",
+  "fr": "Volontaire appelé"
+ },
+ "متقطعة": {
+  "en": "Occasional",
+  "fr": "Intermittente"
+ },
+ "متواصلة": {
+  "en": "Continuous",
+  "fr": "Continue"
+ },
+ "مرفوض": {
+  "en": "Rejected",
+  "fr": "Rejeté"
+ },
+ "مغلق": {
+  "en": "Closed",
+  "fr": "Clôturé"
+ },
+ "مفتوح": {
+  "en": "Open",
+  "fr": "Ouvert"
+ },
+ "مقبول": {
+  "en": "Accepted",
+  "fr": "Accepté"
+ },
+ "مقرّب إلى نحو 100 م؛ الموقع الدقيق لا يراه غير المتطوع": {
+  "en": "Rounded to about 100 m; only the volunteer sees the exact location",
+  "fr": "Arrondie à environ 100 m ; seul le volontaire voit sa position exacte"
+ },
+ "مقرّبة إلى 50 م دون 500 م وإلى 100 م بعدها": {
+  "en": "Rounded to 50 m under 500 m and to 100 m beyond",
+  "fr": "Arrondie à 50 m en dessous de 500 m et à 100 m au-delà"
+ },
+ "مكان العمل": {
+  "en": "Workplace",
+  "fr": "Lieu de travail"
+ },
+ "مكتمل": {
+  "en": "Filled",
+  "fr": "Complet"
+ },
+ "ملاحظات المتطوع": {
+  "en": "Volunteer's remarks",
+  "fr": "Remarques du volontaire"
+ },
+ "ملغى": {
+  "en": "Cancelled",
+  "fr": "Annulé"
+ },
+ "من القائمة: الإسعافات الأولية، الغوص، سياقة العربات الثقيلة، الإطفاء، البحث والإنقاذ، الإسناد اللوجستي، الرعاية الطبية، أخرى": {
+  "en": "From the list: first aid, diving, heavy vehicle driving, firefighting, search and rescue, logistics support, medical care, other",
+  "fr": "Dans la liste : premiers secours, plongée, conduite poids lourd, extinction, recherche et sauvetage, appui logistique, soins médicaux, autre"
+ },
+ "من القائمة: طب عام، طب الاستعجالي، تخدير وإنعاش، أمراض القلب، أمراض الصدر، أمراض الأعصاب، طب الأطفال، طب النساء والتوليد، الطب الباطني، الغدد الصماء، أمراض الكلى، أمراض الجهاز الهضمي، الحساسية والمناعة، الأمراض المعدية، الجلد والحروق، جراحة العظام، الجراحة العامة، الطب النفسي، علم السموم، طب العيون، أمراض الأنف والأذن والحنجرة": {
+  "en": "From the list: general practice, emergency medicine, anaesthesia and intensive care, cardiology, pulmonology, neurology, paediatrics, obstetrics and gynaecology, internal medicine, endocrinology, nephrology, gastroenterology, allergy and immunology, infectious diseases, dermatology and burns, orthopaedic surgery, general surgery, psychiatry, toxicology, ophthalmology, ENT",
+  "fr": "Dans la liste : médecine générale, médecine d'urgence, anesthésie-réanimation, cardiologie, pneumologie, neurologie, pédiatrie, gynécologie-obstétrique, médecine interne, endocrinologie, néphrologie, gastro-entérologie, allergologie et immunologie, maladies infectieuses, dermatologie et brûlures, chirurgie orthopédique, chirurgie générale, psychiatrie, toxicologie, ophtalmologie, ORL"
+ },
+ "من ساعة إلى 72 ساعة": {
+  "en": "From one hour to 72 hours",
+  "fr": "D'une heure à 72 heures"
+ },
+ "من ساعة إلى {0} ساعة": {
+  "en": "From one hour to {0} hours",
+  "fr": "D'une heure à {0} heures"
+ },
+ "من شهر إلى 36 شهرا": {
+  "en": "From one month to 36 months",
+  "fr": "D'un mois à 36 mois"
+ },
+ "منسحب": {
+  "en": "Withdrawn",
+  "fr": "Retiré"
+ },
+ "مهارة أخرى": {
+  "en": "Other skill",
+  "fr": "Autre compétence"
+ },
+ "مهارة غير معروفة: {0}": {
+  "en": "Unknown skill: {0}",
+  "fr": "Compétence inconnue : {0}"
+ },
+ "مهارة واحدة على الأقل": {
+  "en": "At least one skill",
+  "fr": "Au moins une compétence"
+ },
+ "موافقة مشاركة الموقع": {
+  "en": "Location sharing consent",
+  "fr": "Accord de partage de la position"
+ },
+ "موقع الحادث مطلوب لقياس المسافات": {
+  "en": "The incident's location is required to measure distances",
+  "fr": "La position de l'incident est requise pour mesurer les distances"
+ },
+ "موقع المتطوع": {
+  "en": "Volunteer location",
+  "fr": "Position du volontaire"
+ },
+ "موقع خارج البلاد": {
+  "en": "Location outside the country",
+  "fr": "Position hors du pays"
+ },
+ "موقعك مسجل: حدّثه": {
+  "en": "Your location is recorded: update it",
+  "fr": "Votre position est enregistrée : mettez-la à jour"
+ },
+ "موقوف": {
+  "en": "Suspended",
+  "fr": "Suspendu"
+ },
+ "نادى": {
+  "en": "Called by",
+  "fr": "Appelé par"
+ },
+ "نداء المتطوعين {0}: {1}{2}": {
+  "en": "Volunteer call {0}: {1}{2}",
+  "fr": "L'appel de volontaires {0} : {1}{2}"
+ },
+ "نداء متطوعين": {
+  "en": "Volunteer call",
+  "fr": "Appel aux volontaires"
+ },
+ "نداء متطوعين {0}: {1}، المطلوب {2}، أُرسل إلى {3}": {
+  "en": "Volunteer call {0}: {1}, needed {2}, sent to {3}",
+  "fr": "Appel de volontaires {0} : {1}, demandés {2}, envoyé à {3}"
+ },
+ "نداء مغلق": {
+  "en": "Call closed",
+  "fr": "Appel clos"
+ },
+ "نصف القطر (كم)": {
+  "en": "Radius (km)",
+  "fr": "Rayon (km)"
+ },
+ "نعم": {
+  "en": "Yes",
+  "fr": "Oui"
+ },
+ "نهاية الاستعداد والإتاحة وعضوية اللجنة الطبية": {
+  "en": "End of availability, slots and medical board membership",
+  "fr": "Fin de la disponibilité, des créneaux et de l'adhésion à la commission médicale"
+ },
+ "نهاية الفترة": {
+  "en": "Period end",
+  "fr": "Fin de la période"
+ },
+ "نهاية الفترة بعد بدايتها وخلال سنتين على الأكثر": {
+  "en": "The period ends after it starts and within two years at most",
+  "fr": "La fin de la période après son début et dans deux ans au plus"
+ },
+ "وحدة الحماية المدنية": {
+  "en": "Civil protection unit",
+  "fr": "Unité de la protection civile"
+ },
+ "وصل": {
+  "en": "Arrived",
+  "fr": "Arrivé"
+ },
+ "وصل إلى المكان": {
+  "en": "Arrived on scene",
+  "fr": "Arrivé sur place"
+ },
+ "وقت التصريح": {
+  "en": "Declaration time",
+  "fr": "Heure de la déclaration"
+ },
+ "وقت الرد": {
+  "en": "Answer time",
+  "fr": "Heure de la réponse"
+ },
+ "وقت الغلق": {
+  "en": "Closing time",
+  "fr": "Heure de clôture"
+ },
+ "وقت المراجعة": {
+  "en": "Review time",
+  "fr": "Heure de l'examen"
+ },
+ "وقت الموافقة": {
+  "en": "Consent time",
+  "fr": "Heure de l'accord"
+ },
+ "وقت الوصول": {
+  "en": "Arrival time",
+  "fr": "Heure d'arrivée"
+ },
+ "ولاية مكان العمل لا السكن": {
+  "en": "Governorate of the workplace, not of the home",
+  "fr": "Gouvernorat du lieu de travail, pas du domicile"
+ },
+ "يتغير بالرد والوصول": {
+  "en": "Changes with the reply and the arrival",
+  "fr": "Change avec la réponse et l'arrivée"
+ },
+ "يخص": {
+  "en": "Concerns",
+  "fr": "Concerne"
+ },
+ "يقرأ المتطوع ما يُشارَك ومع من ولكم من الوقت قبل أن يوافق": {
+  "en": "The volunteer reads what is shared, with whom and for how long before agreeing",
+  "fr": "Le volontaire lit ce qui est partagé, avec qui et pour combien de temps avant d'accepter"
+ },
+ "ينتهي الاستعداد ويُحذف الموقع": {
+  "en": "Readiness ends and the location is erased",
+  "fr": "La disponibilité prend fin et la position est effacée"
+ },
+ "يُراجع التصريح من جديد قبل أي نداء": {
+  "en": "The permit is reviewed again before any call",
+  "fr": "L'autorisation est réexaminée avant tout appel"
+ },
+ "يُراجع الطبيب من جديد": {
+  "en": "The doctor is reviewed again",
+  "fr": "Le médecin est réexaminé"
+ },
+ "يُسجَّل مع القرار": {
+  "en": "Recorded with the decision",
+  "fr": "Enregistré avec la décision"
+ },
+ "يُشارَك موقعك مع غرفة عمليات ولايتك وحدها، مقرّبا إلى نحو 100 م، ما دمت «جاهزا» فقط؛ تسحب الموافقة متى شئت": {
+  "en": "Your location is shared only with your governorate's operations room, rounded to about 100 m, only while you are «ready»; you withdraw consent whenever you like",
+  "fr": "Votre position est partagée avec la seule salle des opérations de votre gouvernorat, arrondie à environ 100 m, uniquement tant que vous êtes « prêt » ; vous retirez l'accord quand vous voulez"
+ },
+ "يُنادى المتطوع مع النداء": {
+  "en": "The volunteer is called with the call",
+  "fr": "Le volontaire est appelé avec l'appel"
+ }
+}

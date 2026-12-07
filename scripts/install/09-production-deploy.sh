@@ -38,6 +38,15 @@ for v in API_HOST DASHBOARD_HOST PORTAL_HOST AUTH_HOST MEDIA_HOST; do
 done
 ok "الأسماء مضبوطة"
 
+# Asterisk announces TELEPHONY_EXTERNAL_HOST in SDP and ICE and refuses a name: empty, compose.prod.yml would put
+# API_HOST there and the telephony container stops («must be an IPv4 address»), holding back every service after it.
+if [ -z "$(env_value TELEPHONY_EXTERNAL_HOST)" ]; then
+  ip=$(getent ahostsv4 "$(env_value API_HOST)" | awk 'NR==1{print $1}')
+  [ -n "$ip" ] || die "TELEPHONY_EXTERNAL_HOST فارغ و $(env_value API_HOST) لا يُحلّ: ضع عنوان IPv4 العام للخادم في .env"
+  set_env TELEPHONY_EXTERNAL_HOST "$ip"
+  ok "TELEPHONY_EXTERNAL_HOST=$ip (عنوان API_HOST)"
+fi
+
 step "2/7 إفراغ المحاكيات"
 for v in STREAM_SIM_TOKEN TELEPHONY_SIM_PASSWORD TELEPHONY_SIM_TOKEN; do set_env "$v" ""; done
 ok "لا محاكي في الإنتاج"
@@ -70,7 +79,31 @@ else
 fi
 
 step "5/7 البناء والتشغيل"
+# A server first run in development (§7) holds the network ehimaya_default without the production subnet; Docker does
+# not change an existing network, so Caddy's fixed address is refused («no configured subnet contains IP address»).
+# The containers are stopped and the network removed (volumes kept), then the optional services that ran come back.
+net=ehimaya_default
+want=$(env_value EDGE_SUBNET); want=${want:-172.31.250.0/24}
+have=$(docker network inspect "$net" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null || true)
+extra=()
+if [ -n "$have" ] && [ "$have" != "$want" ]; then
+  warn "الشبكة $net بنطاق $have لا $want: إيقاف الحاويات وحذف الشبكة (الأحجام تبقى)"
+  base=$("${cmd[@]}" config --services | sort)
+  mapfile -t extra < <(comm -13 <(echo "$base") \
+    <(docker ps --filter label=com.docker.compose.project=ehimaya --format '{{.Label "com.docker.compose.service"}}' | sort -u) |
+    grep -vE '^(mailpit|notify-sim|stream-sim|call-sim)$' || true)
+  all=(--profile ai --profile vision --profile routing --profile terrain --profile sensors --profile drones
+    --profile dev-tools --profile sim --profile maps --profile monitoring --profile logs)
+  "${cmd[@]}" "${all[@]}" down --remove-orphans
+  docker network rm "$net" 2>/dev/null || true
+fi
 "${cmd[@]}" up -d --build --wait
+if [ "${#extra[@]}" -gt 0 ]; then
+  prof=()
+  for p in ai vision routing sensors drones maps; do prof+=(--profile "$p"); done
+  "${cmd[@]}" "${prof[@]}" up -d "${extra[@]}"
+  ok "عادت الخدمات الاختيارية: ${extra[*]}"
+fi
 
 step "6/7 روابط العودة في Keycloak"
 kcadm() { "${cmd[@]}" exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@"; }
@@ -101,11 +134,21 @@ fi
 
 step "7/7 فحوص ما بعد النشر"
 api=https://$(env_value API_HOST)
-code() { curl -s -o /dev/null -w '%{http_code}' "$1"; }
+# CADDY_TLS=internal: Caddy signs with its own CA, which this server does not trust yet; the checks use that root
+# (curl --cacert, and SSL_CERT_FILE for the smoke test) instead of failing with 000.
+tls=()
+if [ "$(env_value CADDY_TLS)" = internal ]; then
+  ca=$(mktemp)
+  "${cmd[@]}" exec -T caddy cat /data/caddy/pki/authorities/local/root.crt >"$ca" || die "جذر شهادات Caddy غير متاح"
+  tls=(--cacert "$ca")
+  export SSL_CERT_FILE=$ca
+  ok "الفحوص بجذر Caddy الداخلي (الدليل §11.1، الشهادات)"
+fi
+code() { curl -s "${tls[@]}" -o /dev/null -w '%{http_code}' "$1"; }
 [ "$(code "$api/health/ready")" = 200 ] && ok "/health/ready = 200" || die "/health/ready لا يجيب 200"
 [ "$(code "$api/docs")" = 404 ] && ok "/docs مخفية" || warn "/docs ظاهرة في الإنتاج"
 [ "$(code "$api/metrics")" = 404 ] && ok "/metrics مغلقة من الخارج" || warn "/metrics مفتوحة من الخارج"
-headers=$(curl -sI "https://$(env_value DASHBOARD_HOST)/")
+headers=$(curl -sI "${tls[@]}" "https://$(env_value DASHBOARD_HOST)/")
 grep -qi strict-transport <<<"$headers" && grep -qi content-security <<<"$headers" && ok "HSTS و CSP حاضران" ||
   warn "رأس HSTS أو CSP غائب"
 API_URL=$api TUS_URL=$api/api/v1/uploads/ NOTIFY_SIM_URL='' python3 "$ROOT/infra/smoke/smoke_test.py"

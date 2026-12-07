@@ -175,6 +175,8 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 (النواة 1.6.0)</a></li>
 <li><a href="#التزامن-مع-ء-حماية-شريك-والمنصة-المندمجة-النواة-1.7.0" id="toc-التزامن-مع-ء-حماية-شريك-والمنصة-المندمجة-النواة-1.7.0">5.9
 التزامن مع «ء-حماية شريك» والمنصة المندمجة (النواة 1.7.0)</a></li>
+<li><a href="#طابور-الأحداث-بين-الأنظمة-النواة-1.12.0" id="toc-طابور-الأحداث-بين-الأنظمة-النواة-1.12.0">5.10 طابور الأحداث بين
+الأنظمة (النواة 1.12.0)</a></li>
 </ul></li>
 <li><a href="#الموقع-والخريطة-والتحليل" id="toc-الموقع-والخريطة-والتحليل">6. الموقع والخريطة والتحليل</a></li>
 <li><a href="#الدخول-وتأكيد-النفاذ" id="toc-الدخول-وتأكيد-النفاذ">7.
@@ -498,26 +500,33 @@ Odoo):</p>
 في غرف العمليات يعيد وسيلة الأسطول إلى حالتها، في المعاملة نفسها</td>
 </tr>
 <tr class="odd">
+<td><strong>طابور الأحداث</strong> (منذ 1.12.0)</td>
+<td><code>[[subscribe]] topic, function</code> في
+<code>manifest.toml</code></td>
+<td>ما يأتي بعد التغيير بلحظة دون أن يعطّله: الحدث يُكتب مع التغيير ويُسلَّم
+بعده، ويُعاد عند الخطأ (القسم 5.10)</td>
+</tr>
+<tr class="even">
 <td><strong>حدود الرؤية</strong></td>
 <td><code>scope(cls, env)</code></td>
 <td>شرط يُطبَّق على كل قائمة وقراءة وتعديل وزر وحذف: سجل خارجه <strong>غير
 موجود</strong> لهذا المستعمل (404)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>الحقول المشفرة</strong></td>
 <td><code>Text(&quot;...&quot;, encrypted=True, search=True)</code></td>
 <td>AES-256-GCM في القاعدة (<code>v1:...</code>)؛ يُفك فقط لمن يحق له فتح
 السجل؛ البحث بالكلمات الكاملة عبر فهارس عمياء (HMAC)؛ كل قيمة مربوطة
 بحقلها فلا تُفك إن نُقلت إلى حقل آخر</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>المرفقات</strong></td>
 <td><code>_attachments = True</code></td>
 <td>فحص النوع من أول بايتات الملف (لا يُصدَّق النوع المعلن)؛ ملف لا تؤكده
 بايتاته يُحجز ولا يُقدَّم أبدا؛ التخزين مشفرا في <code>var/filestore</code>
 باسم بصمته؛ التنزيل بترويسات تمنع تنفيذه في المتصفح</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>المهام الدورية</strong></td>
 <td><code>[[cron]] name, every, function</code> في
 <code>manifest.toml</code></td>
@@ -525,43 +534,43 @@ Odoo):</p>
 و<code>POST /api/admin/crons/run</code>؛ إيقاف مهمة بالإعداد
 <code>cron.&lt;اسم&gt;.stopped</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>إعدادات النظام</strong></td>
 <td><code>[[setting]] key, string, kind, default</code></td>
 <td><code>GET/PUT /api/settings/&lt;نظام&gt;</code>، يغيّرها المدير وتُسجَّل
 في السجل</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>لوحة الحالات</strong></td>
 <td><code>_kanban</code> (أو حقل المسار)</td>
 <td>عرض «لوحة» بأعمدة الحالات، كلوحة Odoo</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>الحذف</strong></td>
 <td><code>_delete = &quot;admin&quot;</code> أو <code>&quot;nobody&quot;</code></td>
 <td>سجلات لا تحذفها الغرف (البلاغ) أو لا تُحذف أبدا (أثر التصعيد)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>غرفة المستعمل</strong></td>
 <td>حقل «غرفة العمليات» في الحسابات</td>
 <td><code>central</code> أو رمز ولاية (<code>TN-11</code>): أساس حدود
 الرؤية</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>قائمة لمدير النظام</strong> (منذ 1.3.1)</td>
 <td><code>[[menu]] model, admin = true</code> في
 <code>manifest.toml</code></td>
 <td>قائمة لا تظهر إلا لمدير النظام (مفاتيح أجهزة الأبراج مثلا)، مع حدود
 رؤية تمنع غيره من قراءتها</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>عزل الخط الزمني عند الإزالة</strong> (إصلاح 1.3.1)</td>
 <td>آلي</td>
 <td>إزالة نظام أو تحديثه بحذف بياناته يضع الخط الزمني والمرفقات جانبا مع
 الأرشيف (<code>~&lt;التاريخ&gt;~&lt;النموذج&gt;</code>)، فلا تظهر على
 سجلات تثبيت لاحق تأخذ الأرقام نفسها</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>عزل الأنظمة في قاعدة البيانات</strong> (منذ 1.4.0)</td>
 <td><code>[access] read, write</code> في <code>manifest.toml</code> لما
 زاد على جداوله وتبعياته</td>
@@ -569,27 +578,27 @@ Odoo):</p>
 PostgreSQL، ومُخوِّل في SQLite) ترفضان ما لم يُصرَّح به، وفحص الشيفرة يرفض ما
 يخرج عن هذه الحدود قبل التحميل (القسم 5.7)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>تحصين الدخول</strong> (منذ 1.5.0)</td>
 <td>لا شيء: تعمل لكل الأنظمة</td>
 <td>تطبيق المصادقة على الهاتف إجباري للمدير ولغرف العمليات، رموز
 احتياطية، قفل الحساب بعد المحاولات الخاطئة، سجل الدخول، والدخول عبر مزوّد
 هوية الدولة (OIDC) إن فعّله المدير (القسم 7)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>سجل تدقيق التغييرات</strong> (منذ 1.6.0)</td>
 <td>لا شيء: كل تغيير يمر بالنواة يُسجَّل</td>
 <td>كل إنشاء وتعديل وحذف بمن ومتى ومن أي عنوان، والقيمة قبل وبعد (المشفّر
 «•••» فقط)، في سلسلة بصمات تكشف أي سطر غُيّر أو حُذف (القسم 5.8)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>التزامن مع «ء-حماية شريك» والمنصة المندمجة</strong> (منذ
 1.7.0)</td>
 <td>لا شيء: التغذية مبنية على سجل التدقيق</td>
 <td>تغذية مرتبة واحدة لكل ما تغيّر في نطاق الحساب، ونسخ سجلات المنصة
 المندمجة لا يغيّرها إلا الجسر (القسم 5.9)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>الدخول الاستثنائي المؤقت</strong> (منذ 1.8.0)</td>
 <td>لا شيء: يمنحه المدير من «الأمن والدخول»</td>
 <td>أنظمة (وغرفة) لحساب لبضع ساعات بسبب مكتوب، تُفتح فورا وتنتهي وحدها أو
@@ -2832,6 +2841,89 @@ SQLite لجهاز تجربة. الكود نفسه يعمل على الاثنتي
 (EDXL وCAP 1.2، OS20-1) ويرسل كتابات الجهة رسائل موقّعة، وتوسيع الطلبات
 إلى كل الاتجاهات جهة↔︎جهة↔︎غرفة (PTN-01) مع إذن موقع الفريق داخل الطلب
 (PTN-03)؛ يُبنيان مع التطبيق.</p>
+<h2 id="طابور-الأحداث-بين-الأنظمة-النواة-1.12.0">5.10 طابور الأحداث بين
+الأنظمة (النواة 1.12.0)</h2>
+<p>ما يجب أن يتم مع التغيير نفسه (جسر يُنشئ تدخلا من بلاغ، عون يُسجَّل في
+مهمة) يبقى في المستمعين المتزامنين (<code>[[on]]</code>، القسم 3.1). وما
+يمكن أن يأتي بعد لحظة يمر بالطابور، فلا يتعطل التغيير إن تعطل
+المشترك:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>البند</th>
+<th>القاعدة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>الحدث</strong></td>
+<td>تكتبه النواة في الجدول <code>ir_event</code> <strong>مع التغيير نفسه
+وفي معاملته</strong>: إن أُلغي التغيير لم يبق حدث. الموضوع
+<code>&lt;النموذج&gt;.create</code> عند الإنشاء
+و<code>&lt;النموذج&gt;.state</code> عند تغيير الحالة (الحمولة
+<code>from</code> و<code>to</code> والملاحظة)، ويُكتب فقط إن كان له
+مشترك</td>
+</tr>
+<tr class="even">
+<td><strong>الاشتراك</strong></td>
+<td>في <code>manifest.toml</code> النظام:
+<code>[[subscribe]] topic = &quot;opscentres.incident.state&quot;  function = &quot;incident_closed&quot;</code>،
+والدالة في <code>models.py</code>:
+<code>def incident_closed(env, event)</code>. يقبل الموضوع
+<code>*</code> (مثلا <code>gis.*</code>)</td>
+</tr>
+<tr class="odd">
+<td><strong>من يشترك في ماذا</strong></td>
+<td>النظام لا يشترك إلا في أحداث نظام يعتمد عليه (<code>depends</code>،
+مباشرة أو عبر غيره)؛ المنصة ترفض تثبيت نظام يخالف ذلك، كما ترفض جدولا لا
+يملكه (القسم 5.3)</td>
+</tr>
+<tr class="even">
+<td><strong>التسليم</strong></td>
+<td>خيط في الخادم كل <code>EH_EVENTS_EVERY</code> ثوان (5 افتراضيا)، لكل
+مشترك على حدة وفي معاملة مستقلة، باسم النظام المشترك وصلاحياته؛ مع عدة
+عمال على PostgreSQL يأخذ التسليمَ عاملٌ واحد
+(<code>FOR UPDATE SKIP LOCKED</code>)</td>
+</tr>
+<tr class="odd">
+<td><strong>التعثر</strong></td>
+<td>إن أخطأت الدالة أُلغي ما كتبته وحده، وأُعيد التسليم بعد 30 ثانية ثم
+دقيقة ثم 2 و4 و8؛ بعد 6 محاولات يُعزل «متعثرا» مع نص الخطأ، فيراه المدير
+ويعيد إرساله</td>
+</tr>
+<tr class="even">
+<td><strong>نظام يعلن حدثه</strong></td>
+<td><code>env.emit(&quot;drill_ended&quot;, {...}, model=..., res_id=...)</code>
+يكتب الموضوع <code>&lt;مفتاح النظام&gt;.drill_ended</code>؛ لا يعلن نظام
+باسم غيره</td>
+</tr>
+<tr class="odd">
+<td><strong>التنظيف</strong></td>
+<td>الحدث الذي سُلِّم لكل مشتركيه يُحذف بعد <code>EH_EVENTS_KEEP_DAYS</code>
+يوما (30 افتراضيا)؛ ما لم يُسلَّم يبقى</td>
+</tr>
+<tr class="even">
+<td><strong>العزل</strong></td>
+<td>لا يقرأ أي نظام <code>ir_event</code> ولا
+<code>ir_event_delivery</code> (القسم 5.7)؛ المشترك يتلقى الحمولة
+فقط</td>
+</tr>
+</tbody>
+</table>
+<p><strong>أول مشترك:</strong> «التحليل والمعرفة» 2.1.0 يتبع إغلاق
+الحوادث: كل حادث يُغلق بخطورة 4 فما فوق، أو بقيادة مركزية، تُفتح له مسودة
+«دروس الحادث: <اسمه>» في الذاكرة الوطنية مربوطة بالحادث (الولاية
+والتواريخ منه)، مرة واحدة ولو أُعيد فتح الحادث وإغلاقه. لا يمس ذلك غرف
+العمليات: إن تعطّل نظام المعرفة أُغلق الحادث كالعادة وبقي الحدث في
+الطابور.</p>
+<p><strong>شاشة المدير:</strong> الإعدادات › طابور الأحداث
+(<code>#/events</code>): الأعداد حسب الحالة، الاشتراكات، التسليمات
+المتعثرة بزر «إعادة الإرسال» (يُسجَّل في سجل التدقيق)، آخر الأحداث بروابط
+سجلاتها، وزر «تسليم الآن».</p>
 <h1 id="الموقع-والخريطة-والتحليل">6. الموقع والخريطة والتحليل</h1>
 <ul>
 <li><strong>النواة تحمل الحدود:</strong> 24 ولاية، 279 معتمدية، 2083
@@ -4053,6 +4145,17 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td><code>1</code> إن كانت المنصة خلف nginx: يُؤخذ عنوان IP من
 <code>X-Forwarded-For</code> في سجل الدخول</td>
 </tr>
+<tr class="odd">
+<td><code>EH_CRON</code></td>
+<td><code>0</code> يوقف خيوط الخادم الدورية: المهام الدورية
+<strong>وتسليم طابور الأحداث</strong> (للاختبار فقط؛ دونه
+<code>1</code>)</td>
+</tr>
+<tr class="even">
+<td><code>EH_EVENTS_EVERY</code>، <code>EH_EVENTS_KEEP_DAYS</code></td>
+<td>ثواني ما بين دورتي تسليم الأحداث (5)، وأيام حفظ الحدث المسلَّم (30)
+(القسم 5.10)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="الواجهة-البرمجية-للربط-مع-أنظمة-أخرى">12.4 الواجهة البرمجية
@@ -4145,6 +4248,16 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td>التحقق من السلسلة، وتنزيل السجل CSV (المدير)</td>
 </tr>
 <tr class="odd">
+<td><code>GET /api/events?limit=</code>،
+<code>POST /api/events/dispatch</code></td>
+<td>طابور الأحداث: الاشتراكات والأعداد والمتعثر وآخر الأحداث، والتسليم
+الآن (المدير، القسم 5.10)</td>
+</tr>
+<tr class="even">
+<td><code>POST /api/events/deliveries/&lt;id&gt;/retry</code></td>
+<td>إعادة إرسال تسليم متعثر (المدير، يُسجَّل)</td>
+</tr>
+<tr class="odd">
 <td><code>GET /api/sync/feed?since=&amp;limit=</code></td>
 <td>تغذية التزامن: ما تغيّر بعد المؤشر في نطاق الحساب (القسم 5.9)</td>
 </tr>
@@ -4173,48 +4286,56 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td>وصف الحقول، والأسماء للقوائم المنسدلة</td>
 </tr>
 <tr class="odd">
+<td>الترويسة <code>X-Lang: fr</code> أو <code>X-Lang: en</code></td>
+<td>أسماء النماذج والحقول والاختيارات والأزرار والقوائم بهذه اللغة في
+<code>fields</code> و<code>/api/apps</code> ولوحة <code>kanban</code>
+والتحليل (1.11.0)، ورسائل الرفض (<code>error</code>
+و<code>detail</code>) وأسطر التاريخ ونتائج الأزرار والإعدادات والمهام
+الدورية (1.13.0)؛ دونها بالعربية</td>
+</tr>
+<tr class="even">
 <td><code>GET /api/geo/locate?lat=&amp;lon=</code></td>
 <td>الولاية والمعتمدية والعمادة لنقطة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/geo/shapes?level=&amp;parent=</code></td>
 <td>حدود الخريطة</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/map/&lt;نموذج&gt;?level=&amp;parent=</code></td>
 <td>الأعداد حسب المنطقة ونقاط السجلات</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/pivot/&lt;نموذج&gt;?level=&amp;parent=&amp;col=&amp;via=</code></td>
 <td>جدول التحليل (مثلا التدخلات حسب الصنف:
 <code>via=report_id&amp;col=kind</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/store</code>،
 <code>POST /api/store/{plan,install,approve,update,rollback,uninstall,purge}</code></td>
 <td>المتجر (المدير)؛ <code>update</code> يقبل <code>version</code>،
 و<code>rollback</code> يقبل <code>to</code> و<code>force</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/store/impact/&lt;نظام&gt;</code></td>
 <td>السجلات التي يحذفها خيار الحذف؛ و<code>update</code> يقبل
 <code>data</code>: <code>keep</code> أو <code>delete</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/store/versions/&lt;نظام&gt;</code>،
 <code>GET /api/store/platform</code></td>
 <td>إصدارات نظام، وإصدار المنصة المعروض</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/store/isolation</code></td>
 <td>طريقة عزل الأنظمة وما يلمسه كل نظام (للمدير، القسم 5.7)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/admin/state</code>،
 <code>POST /api/admin/reveal</code></td>
 <td>اللوحة الأم (المدير)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET/POST /api/users</code>،
 <code>PUT /api/users/&lt;id&gt;</code></td>
 <td>الحسابات والأنظمة الممنوحة (المدير)</td>
@@ -4241,6 +4362,26 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 (<code>tone</code>: red, navy, teal, sky, purple, amber, green, slate)،
 القوائم (<code>[[menu]]</code>)، والأيقونة في
 <code>static/icon.svg</code>.</p></li>
+<li><p><strong>الترجمة:</strong> كل نص يظهر من النظام (اسم النموذج،
+الحقول وشرحها، الاختيارات، الأزرار وأسئلتها، القوائم والملخص) يُكتب
+بالعربية في <code>models.py</code>، وترجمته في <code>i18n.json</code>
+بجانبه: <code>{&quot;النفق&quot;: {&quot;fr&quot;: &quot;Tunnel&quot;, &quot;en&quot;: &quot;Tunnel&quot;}}</code>. تجمع
+المنصة ملفات الأنظمة المثبتة وتعطي كل شاشة نصوصها بلغة الواجهة (الترويسة
+<code>X-Lang</code>: <code>fr</code> أو <code>en</code>)؛ النص الذي لا
+ترجمة له يبقى بالعربية. <code>tests/test_i18n.py</code> يرفض أي نص جديد
+دون فرنسيته وإنجليزيته (منذ 1.11.0). البيانات نفسها (أسماء الولايات
+والوحدات، نصوص البلاغات) تبقى كما كُتبت. <strong>رسائل الرفض</strong>
+(<code>UserError</code> وما شابهها، وما تعيده دوال الفحص
+<code>*_error</code> و<code>check_*</code>) و<strong>أسطر
+التاريخ</strong> التي يكتبها النظام (<code>env.post</code>)
+و<strong>الإعدادات والمهام الدورية</strong> في البيان تُترجم في الملف
+نفسه، وتُكتب القيم المتغيرة بأرقامها:
+<code>&quot;لا يمكن الانتقال من «{0}» إلى «{1}»&quot;: {&quot;fr&quot;: &quot;Impossible de passer de «{0}» à «{1}»&quot;, ...}</code>.
+تجد المنصة القالب الذي صُنعت منه الرسالة، وتترجم القيم التي فيها إن كانت
+من كلمات الجدول (حالة، حقل)، وتبقي غيرها (اسم، رقم). رسائل النواة في
+<code>ehimaya/i18n.json</code>. <code>tests/test_messages.py</code> يسمي
+كل رسالة جديدة دون ترجمتها (منذ 1.13.0). ملاحظات الأشخاص لا
+تُترجم.</p></li>
 <li><p><strong>الفحص والاختبار:</strong>
 <code>./eh check &amp;&amp; .venv/bin/python -m pytest -q</code>.</p></li>
 <li><p><strong>النشر:</strong>
@@ -4255,6 +4396,10 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <p>ولتحويل بيانات قديمة، أضف <code>migrations/1.1.0.py</code> فيه دالة
 <code>migrate(connection)</code>. ثم انشر. على المنصة يظهر التحديث في
 المتجر بملاحظاته، ولا يُطبَّق قبل موافقة المدير.</p></li>
+<li><p><strong>ما يأتي بعد التغيير:</strong> إن احتاج نظامك أن يفعل شيئا
+حين يتغير سجل في نظام يعتمد عليه ويمكن أن يتأخر لحظة، فاشترك في حدثه
+(<code>[[subscribe]]</code>، القسم 5.10) بدل مستمع متزامن: لا يتعطل
+النظام الآخر إن أخطأت دالتك.</p></li>
 <li><p><strong>ربط نظامين:</strong> لا تضف إلى نظام حقلا يشير إلى نظام
 لا يعتمد عليه، بل أنشئ <strong>جسرا</strong>
 (<code>auto_install = true</code>، <code>menu_parent</code>) كما في
@@ -4263,7 +4408,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <h1 id="الاختبارات">14. الاختبارات</h1>
 <div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-06: <strong>301 اختبارا و1371 حالة فرعية، ناجحة
+<p>النتيجة في 2026-12-06: <strong>320 اختبارا و5191 حالة فرعية، ناجحة
 على SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -4465,6 +4610,19 @@ PostgreSQL</td>
 SQLite وPostgreSQL</td>
 </tr>
 <tr class="odd">
+<td><code>tests/test_events.py</code></td>
+<td>الحدث يُكتب مع التغيير ويُسلَّم بعده (مسودة الدروس مرة واحدة ولو أُعيد
+فتح الحادث)؛ التغيير الملغى لا يترك حدثا؛ المشترك المتعثر يُعاد ثم يُعزل
+ثم يعيد المدير إرساله ويُسجَّل؛ الاشتراك داخل الاعتماديات فقط؛ النظام يعلن
+أحداثه لا أحداث غيره؛ التنظيف؛ على SQLite وPostgreSQL</td>
+</tr>
+<tr class="even">
+<td><code>tests/test_messages.py</code></td>
+<td>كل رسالة رفض وكل سطر تاريخ يكتبه نظام أو النواة (قرابة 700) له
+فرنسيته وإنجليزيته بالقيم نفسها؛ القوالب تُستخرج من الشيفرة؛ القيم تتبع
+اللغة حين تكون من الجدول؛ الشاشات تتلقى الرفض بلغتها</td>
+</tr>
+<tr class="odd">
 <td><code>tests/test_audit.py</code></td>
 <td>الإنشاء والتعديل والحذف بالقيم قبل وبعد والحساب والعنوان؛ الحقول
 المشفّرة لا تصل السجل؛ التغيير الملغى لا يُسجَّل؛ الكتابة باسم النواة داخل
@@ -4503,18 +4661,24 @@ SQLite وPostgreSQL</td>
 بإعادة تهيئة المدير؛ على SQLite وPostgreSQL</td>
 </tr>
 <tr class="even">
+<td><code>tests/test_i18n.py</code></td>
+<td>كل نص يظهر من كل نظام من الأنظمة الـ26 (2362 نصا) له فرنسيته
+وإنجليزيته في <code>i18n.json</code> النظام؛ الوصف بالعربية لا يتغير،
+والنص بلا ترجمة يبقى بالعربية؛ الشاشات تتلقى نصوص لغتها</td>
+</tr>
+<tr class="odd">
 <td><code>tests/test_workers.py</code></td>
 <td>عدة عمليات خادم على قاعدة واحدة: النظام الذي تثبّته واحدة يصل الأخرى،
 وكذلك حذفه؛ على SQLite وPostgreSQL</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>tests/test_coastal.py</code></td>
 <td>القواعد المعلنة وعواملها ورياح البحر دون رياح البر؛ الخطر المحسوب
 وتنبيه اليوم مرة واحدة وإعادة فتحه بالأحمر؛ الراية وسببها؛ موسم الحراسة
 وإعادة الحساب؛ الإنقاذ والغرق في الحالات السابقة؛ القواعد للمركزية
 وفحصها وإعادة الحساب؛ حدود الولاية؛ التحديث من 1.0.0</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>tests/test_geo.py</code></td>
 <td>24 ولاية و279 معتمدية و2083 عمادة؛ أماكن معروفة في ولاياتها؛ النقطة
 المرجعية لكل معتمدية داخلها؛ البحر خارج كل عمادة؛ الملء الآلي للبلاغ؛
@@ -4786,6 +4950,36 @@ PostgreSQL.</p>
 <td>لم يُلمس المفتاح خلال دقيقة، أو أُغلقت نافذة المتصفح</td>
 <td>أعد «استعمل مفتاح الأمان» والمس المفتاح حين يومض</td>
 </tr>
+<tr class="even">
+<td>رسالة خطأ أو سطر في تاريخ السجل يبقى بالعربية والواجهة بالفرنسية أو
+الإنجليزية</td>
+<td>النظام إصدار قبل 1.13.0، أو رسالة جديدة لم تُترجم، أو سطر كتبه شخص
+(الملاحظات لا تُترجم)</td>
+<td>حدّث النظام من المتجر؛ وفي التطوير:
+<code>tests/test_messages.py</code> يسمي الرسالة الناقصة</td>
+</tr>
+<tr class="odd">
+<td>أُغلق حادث كبير ولم تظهر مسودة «دروس الحادث»</td>
+<td>تسليم الأحداث متوقف (<code>EH_CRON=0</code> في الإعدادات، أو الخادم
+لم يُعد تشغيله)، أو التسليم متعثر</td>
+<td>الإعدادات › طابور الأحداث: إن كان «في الانتظار» يكبر فاحذف
+<code>EH_CRON=0</code> وأعد تشغيل الخدمة، أو اضغط «تسليم الآن»؛ إن كان
+«متعثرا» فاقرأ الخطأ، أصلح سببه (أو حدّث النظام المشترك) ثم «إعادة
+الإرسال»</td>
+</tr>
+<tr class="even">
+<td>تسليمات كثيرة «متعثرة» لنظام واحد بعد تحديثه</td>
+<td>دالة المشترك في الإصدار الجديد تخطئ</td>
+<td>ارجع بالنظام إلى إصداره السابق (القسم 9.1 ب) ثم أعد إرسال المتعثر؛
+التغييرات الأصلية لم تتأثر</td>
+</tr>
+<tr class="odd">
+<td>أسماء الحقول تبقى بالعربية والواجهة بالفرنسية أو الإنجليزية</td>
+<td>النظام المثبت إصدار قديم بلا <code>i18n.json</code>، أو نص جديد لم
+يُترجم</td>
+<td>حدّث النظام من المتجر (الإصدارات منذ 1.11.0 تحمل الترجمة)؛ وفي
+التطوير: <code>tests/test_i18n.py</code> يسمي النص الناقص</td>
+</tr>
 </tbody>
 </table>
 <h1 id="ما-جرب-وما-بقي">17. ما جُرّب وما بقي</h1>
@@ -4804,8 +4998,7 @@ PostgreSQL.</p>
 حاوية واحدة، لا على خادم الإنتاج.</p>
 <p><strong>ما بقي للتطوير:</strong> نقل عمق كل نظام من المنظومة الحالية
 (القسم 4)؛ صلاحيات على مستوى السجل (وحدة لا ترى إلا بلاغات ولايتها)؛
-ترجمة تسميات الحقول إلى الفرنسية والإنجليزية؛ تطبيق الهاتف؛ طابور أحداث
-بين الأنظمة (عدة عمال على قاعدة واحدة ممكنون منذ 1.9.0، القسم 14.1).</p>
+تطبيق الهاتف؛ مشتركون آخرون في طابور الأحداث (القسم 5.10).</p>
 <h1 id="اللقطات">18. اللقطات</h1>
 <p>في <code>docs/screens/</code> (من تشغيل حقيقي للمنصة في هذه الجلسة،
 والبلاغات فيها تجريبية [SIM]):</p>
@@ -5154,23 +5347,44 @@ PostgreSQL.</p>
 «الأمن والدخول»</td>
 </tr>
 <tr class="even">
+<td><code>154-labels-fr-list.png</code>،
+<code>155-labels-fr-form.png</code>،
+<code>156-labels-en-board.png</code></td>
+<td>أسماء الحقول والحالات والأزرار بالفرنسية (لوحة الوسائل واستمارة
+وسيلة) وبالإنجليزية (لوحة البلاغات) [SIM]؛ البيانات (أسماء الوحدات
+والولايات) كما كُتبت</td>
+</tr>
+<tr class="odd">
+<td><code>157-events-pending.png</code>،
+<code>158-events-delivered.png</code>،
+<code>159-events-knowledge-draft.png</code></td>
+<td>طابور الأحداث [SIM]: حادث مغلق ينتظر التسليم، ثم بعد «تسليم الآن»،
+ومسودات «دروس الحادث» التي فتحها نظام المعرفة في الذاكرة الوطنية</td>
+</tr>
+<tr class="even">
+<td><code>160-refusal-fr.png</code>،
+<code>161-timeline-en.png</code></td>
+<td>رسالة رفض من نظام الأسطول بالفرنسية، وأسطر تاريخ حادث بالإنجليزية
+(القيم من الجدول تتبع اللغة، والملاحظة كما كُتبت) [SIM]</td>
+</tr>
+<tr class="odd">
 <td><code>21-report-form-located.png</code></td>
 <td>بلاغ بولايته ومعتمديته وعمادته المحددة آليا</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>26-store-versions.png</code>،
 <code>27-versions-dialog.png</code>،
 <code>28-purge-dialog.png</code></td>
 <td>زر «الإصدارات» لكل نظام، نافذة الرجوع إلى إصدار بعينه، حذف النسخ
 القديمة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>29-update-data-choice.png</code>،
 <code>30-update-delete-data.png</code></td>
 <td>نافذة التحديث: الإبقاء على البيانات أو حذفها، مع عدد السجلات
 والتأكيد</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>22</code> إلى <code>25</code></td>
 <td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
 التحديث، الوسيلة بحقلها الجديد وبياناتها كما هي</td>

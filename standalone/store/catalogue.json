@@ -2,11 +2,11 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 35,
- "issued": "2026-12-07T01:18:22+00:00",
- "expires": "2027-01-06T01:18:22+00:00",
+ "sequence": 43,
+ "issued": "2026-12-07T07:07:17+00:00",
+ "expires": "2027-01-06T07:07:17+00:00",
  "platform": {
-  "version": "1.10.0",
+  "version": "1.13.0",
   "releases": [
    {
     "version": "1.1.0",
@@ -73,6 +73,24 @@
     "file": "platform/ehimaya-platform-1.10.0.tar.gz",
     "sha256": "11ee782894cfae7494346b70203b258293960cf0534dfbcd521ec583a1a74adf",
     "size": 43300339
+   },
+   {
+    "version": "1.11.0",
+    "file": "platform/ehimaya-platform-1.11.0.tar.gz",
+    "sha256": "eebb0bb7dcaf201cfee719add545dfab14e2c2eff5d5aba16cfcd522fd7d1dc1",
+    "size": 44165551
+   },
+   {
+    "version": "1.12.0",
+    "file": "platform/ehimaya-platform-1.12.0.tar.gz",
+    "sha256": "c5574834ba060260922caba20f3621016d32ef107ccfc03837dff930774c2f09",
+    "size": 44170582
+   },
+   {
+    "version": "1.13.0",
+    "file": "platform/ehimaya-platform-1.13.0.tar.gz",
+    "sha256": "bb4a201121bfe22fe5da0c62835df16704c962b3e4a6c562db091670054934c4",
+    "size": 45253588
    }
   ]
  },
@@ -86,6 +104,19 @@
      "size": 2956050,
      "depends": [],
      "notes": {},
+     "min_platform": null
+    },
+    {
+     "version": "1.0.1",
+     "file": "packages/base-1.0.1.zip",
+     "sha256": "d655aa01bfa4dabb74d036dc8e76d787979e396dc51559d61d57ed9caf3878ac",
+     "size": 2957171,
+     "depends": [],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
      "min_platform": null
     }
    ],
@@ -106,7 +137,7 @@
    "application": false,
    "auto_install": null,
    "menu_parent": null,
-   "version": "1.0.0",
+   "version": "1.0.1",
    "depends": []
   },
   {
@@ -136,6 +167,36 @@
       "en": "Depth of reports: nine categories and status workflow, random tracking code, encrypted text and phone, territorial jurisdiction and room claims, claim deadlines, escalation and referral, location verification, guided call cards, checked attachments, encrypted medical file. Existing data is carried over."
      },
      "min_platform": "1.1.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/reports-2.0.1.zip",
+     "sha256": "9160f534d1a1eb3d8b7adc21842bc70e69fc0284e4361b56f1c470f34b5f0995",
+     "size": 21374,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.1.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/reports-2.0.2.zip",
+     "sha256": "3223f04f9dd00e7155c094089ea3d12d64e96af072651b5d3915f142f665f68f",
+     "size": 22924,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.1.0"
     }
    ],
    "key": "reports",
@@ -155,7 +216,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -202,6 +263,36 @@
       "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
      },
      "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/opscentres-2.0.2.zip",
+     "sha256": "60b46256347740a208775a029ea78d8a605932d93aa485a2fd9781c0bcca6811",
+     "size": 17295,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.3",
+     "file": "packages/opscentres-2.0.3.zip",
+     "sha256": "c01f17f15ec0dbc65f5c8d9cf1079885810757fcb59fed82cf2d75ca182ee390",
+     "size": 19745,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "opscentres",
@@ -221,7 +312,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.3",
    "depends": [
     "base"
    ]
@@ -273,6 +364,40 @@
       "en": "System isolation: the system declares in its manifest what it reads or changes beyond its own tables ([access]); needs platform 1.4.0"
      },
      "min_platform": "1.4.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/par-2.0.2.zip",
+     "sha256": "b5b0f59362de84f446d368a0adf6ad64e5418690aa37cfd152b0117e0540a965",
+     "size": 16568,
+     "depends": [
+      "base",
+      "hr",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
+    },
+    {
+     "version": "2.0.3",
+     "file": "packages/par-2.0.3.zip",
+     "sha256": "d503ef69e15d1e07fc003f4889166e632922cfc0cff4f48cb0aadbc1de28513c",
+     "size": 18057,
+     "depends": [
+      "base",
+      "hr",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
     }
    ],
    "key": "par",
@@ -292,7 +417,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.3",
    "depends": [
     "base",
     "hr",
@@ -326,6 +451,36 @@
       "en": "Depth of the field survey and the rooms' places: layers (hotels, blue points, hospitals, schools or a card of its own) with merge distance, accepted accuracy and card fields, open, closed or published by version, shown or not on the map; a field capture checked against its card, set aside when its accuracy is weak, merged into the nearest point by an accuracy-weighted mean or opening a point; a point proposed, confirmed by two agents, then approved or rejected, its governorate, delegation and sector from its place; the conflicts table (two layers at one place, borderline distance, differing values) and a settled conflict never returns; rooms' places within the country; hazard zones per governorate. Existing campaigns and points carried over, approved."
      },
      "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/gis-2.0.1.zip",
+     "sha256": "fa109fb7636f774273e453129e71709f2852e55ac4a36a8ffc62953d42830ca6",
+     "size": 16045,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/gis-2.0.2.zip",
+     "sha256": "a2ff6ba501920bf0298e6deca4d3417140148713b92d253a205f7324023f7ce2",
+     "size": 17482,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "gis",
@@ -345,7 +500,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -378,6 +533,38 @@
       "en": "Depth of forecasting: daily station readings (temperature, humidity, wind, gust and direction, rain of 24 h and strongest hour) carrying the Canadian Fire Weather Index System (FFMC, DMC, DC, ISI, BUI, FWI) from the station's previous day, the EFFIS danger class and the heavy-rain level; a changed reading recomputes the days after it. National alert rules, a governorate's own in their place; a reading that meets a rule raises a suggested alert with its text and evidence, one per metric, governorate and day, accepted (text reviewed) or dismissed with a reason, a forgotten one expires. Daily fire readiness of each governorate 1 to 5 from the FWI against the station's history in the month (percentiles 50, 75, 90, 97), a moderate day never above 2, the EFFIS class without history; a proposal accepted, edited or refused with a reason, superseded by a new value. Bulletins prefilled from the readings, published with a number, never changed. Fire spread estimate for an incident (Rothermel, the 13 Anderson models, wind and slope, elliptical shape) at several horizons, and a flood advisory, with their assumptions, on the incident's timeline. Old stations and bulletins kept, the bulletins published."
      },
      "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/forecast-2.0.1.zip",
+     "sha256": "6dd0597da4a1ac7d72851e2fa0109a4f22535d904968b6ebee937761f550f7d0",
+     "size": 26583,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/forecast-2.0.2.zip",
+     "sha256": "790f7795d80e45612bbf0297822922925f1358914da8a3c35b7a9756dad87578",
+     "size": 28242,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "forecast",
@@ -397,7 +584,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base",
     "opscentres"
@@ -430,6 +617,36 @@
       "en": "Depth of beaches: a beach with its place, the bearing of the open sea, its crowd, its guard (lifeguards and summer dates) and its flag raised by the room (a flag below the computed risk needs a reason). The day's conditions (worst of the bathing hours): waves, current, sea and air temperature, wind and its direction, giving the drowning risk by declared rules: wave bands, onshore wind within its angle, strong current, season or heat, crowd, an unguarded beach in season, past drownings; each rule that gives points is a factor, a score 0 to 100, green, yellow or red. The rules are one record the central room changes, recomputed from today. Today's yellow or red opens the beach's alert, one a day, a rise to red reopens it, the room acknowledges it. Rescues with age, cause, outcome and guard; a drowning (hospital or death) counts in the beach's past drownings. Old beaches and rescues kept."
      },
      "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/coastal-2.0.1.zip",
+     "sha256": "20f1a37cd279069faa2f929d1cd2fa2f9eca5fbc4402156fcf8b6e1f8824ca65",
+     "size": 13440,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/coastal-2.0.2.zip",
+     "sha256": "5b724e87cb30999d79d4295132bffe1e28272573690cedca5f29dd84eb83e5bd",
+     "size": 14838,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "coastal",
@@ -449,7 +666,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -481,6 +698,36 @@
       "en": "Depth of image analysis: the camera (fixed, watch tower, drone, phone) with its code, place, bearing, field of view and range, and the key of its edge computer stored encrypted apart, read and renewed by the system administrator only. The analysed frame with its label (flame, smoke, person, person lying, person in water, body part) and confidence; under the minimum it is not kept; a tower's event is signed HMAC-SHA256 by its computer and carries its confirmation (at least 3 of 5 frames), a wrong or missing signature or a time far from the server's clock is refused; a plain frame is confirmed by the server when the label shows at alert confidence in 3 of the camera's last 5 frames. A confirmed frame becomes a detection for the room, one open per camera: smoke then flame raises it, a second flame does not repeat it; a person is a suggestion for the operator, never an alert. The room confirms it or marks a false alarm with a reason, no camera sends anything to the public; a job expires what is not decided in six hours. Old cameras and detections kept."
      },
      "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/vision-2.0.1.zip",
+     "sha256": "9d741fcc0c68fdc9c63b1334f9315e59d3b38c97456a141d084080d8085fe786",
+     "size": 13718,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/vision-2.0.2.zip",
+     "sha256": "2b7b1b1fd6f2953552b2d5295cc0869ec9b58c3e0be855c9640ed2fd76995ad4",
+     "size": 14832,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "vision",
@@ -500,7 +747,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -534,6 +781,40 @@
       "en": "Depth of decision support: declared rules of what each incident category calls for (first response, then classification and severity), each with its reason, tuned by the central room. For each open incident, one proposal per missing resource kind: what the rules ask minus what is engaged, its reasons, the ready vehicles (the governorate's first, another's through a support request) and the commanders' memory. The proposal follows the incident: an assignment drops it, a higher severity asks for more. The commander adopts, adopts with another count or rejects with a reason; adopting executes nothing; each decision goes to the incident's timeline. At closing, each decision is linked to what followed; a rejection followed by the same resources is a lesson. Indicators computed hourly per governorate and nationally, and boards. Old indicators and boards kept."
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/decision-2.0.1.zip",
+     "sha256": "c21e16c29bcc35ca165fd2ea7b34ab7ec6b2a10dd94e4178b330b06c4d06ba8d",
+     "size": 16827,
+     "depends": [
+      "base",
+      "opscentres",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/decision-2.0.2.zip",
+     "sha256": "a465f2fd06ed9b23c9eac94409c4ccc0f12ed3fbd70a386f9abd285759c7f9fe",
+     "size": 17503,
+     "depends": [
+      "base",
+      "opscentres",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "decision",
@@ -553,7 +834,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base",
     "opscentres",
@@ -587,6 +868,36 @@
       "en": "Depth of strategies, programmes and securings: strategies menu added by the administrator (page or link, by audience, ordered). Seasonal programmes with validity dates and points (governorate, position in Tunisia, staff and lifeguards, supervisor with encrypted phone, status); duplicate references and positions abroad refused, points without position or with more lifeguards deployed than planned flagged; totals summed and compared with the file's. The central room approves; the programme runs between its dates and ends by itself; each change to an approved programme's points is a new version, field by field. Actions with deadline and progress, late by themselves. Securings: preventive presence (raised to a large event with reasons), drill, seminar; log and cases while running; closing with a report frozen with a verifiable SHA-256 digest. Old programmes and actions kept."
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/strategies-2.0.1.zip",
+     "sha256": "c13eeb65c6476906ace4a6d05fc48efe8dad2a323258ac76d0b0348c8ae2415a",
+     "size": 16102,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/strategies-2.0.2.zip",
+     "sha256": "fa224d4d1756e16cc4513acf37b49dd4235f21c678961074012715ce14031cfc",
+     "size": 17976,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "strategies",
@@ -606,7 +917,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -639,6 +950,38 @@
       "en": "Depth of the crisis axis: number AX-year-n, kind and level 1 to 4 (3 and 4 for the central room), national or regional scope and sub-axes of a national axis; the regional room asks for an axis and the central room approves or refuses; incidents of the operations rooms are attached to the axis and detached with a reason, those outside the axis's categories attached and flagged; shelters (occupants never beyond capacity), evacuations and needs; figures computed, never typed; directives numbered and signed by the server so a changed directive no longer verifies, moved by the executing room (received, in progress, done, failed) and a central directive may override another; a job every five minutes reminds an hour before the deadline, marks the late directives and the late situation report, once; situation reports with their figures and the next one by level (24, 12, 6, 2 hours); closing an axis with its sub-axes and its record; exercises: draft, ready, running, ended or stopped, injects at their minutes, the rooms' responses and their delay, evaluation and report. Crises and exercises of the first version stay, with their new kinds and levels."
      },
      "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/disasters-2.0.1.zip",
+     "sha256": "6ec33ef2ef93d0d0cf38b127fe4990c070d201c618d1f848fe5480a0c31b8fee",
+     "size": 20243,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/disasters-2.0.2.zip",
+     "sha256": "cf9130262b9777711739e717e38bb5c12bbdbab6945758ea4397b051cbb8829d",
+     "size": 22655,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.0"
     }
    ],
    "key": "disasters",
@@ -658,7 +1001,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base",
     "opscentres"
@@ -692,6 +1035,38 @@
       "en": "Depth of partner bodies: directory of bodies (SAMU, police, national guard, STEG, SONEDE, forests, ANPE...) regional or national, with officials in calling order and encrypted phones; each body kept by its room, archived never deleted, restored as it was. For each new incident the rules suggest bodies by category and classification (the governorate's, else national, else 'missing' with its public number); the room confirms or adds; names are copied. Each call is recorded (result, asked, promised, expected arrival, follow-up) and goes to the incident's timeline. Automatic link: a body with a signed agreement gets a channel; sharing is the agent's decision, limited to the agreement's profile, signed HMAC-SHA256; without acknowledgement after the attempts, the room is asked to call. Old bodies and agreements kept."
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/partners-2.0.1.zip",
+     "sha256": "0682904124f2fed1aa7631dce0d468475d5f8aafff4134edef354d3bab17f25e",
+     "size": 16571,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/partners-2.0.2.zip",
+     "sha256": "6040d37cee28e308274bfb749b14cf4ff2d2415ff84dc25c9c2b5e1a07a0b26e",
+     "size": 18310,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "partners",
@@ -711,7 +1086,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base",
     "opscentres"
@@ -744,6 +1119,36 @@
       "en": "Depth of human resources: a matricule never given twice, name and phone encrypted and searchable by whole words, agent category (intervention, room, administration), administrative file of dated entries (promotion, appointment, transfer, sanction, reward) that alone changes rank, post and unit, an older decision recorded late enters the file without changing the current state, transfers between governorates are central and the file follows the agent, dated absences that never overlap, each agent's state today and the daily general strength of each unit, skills. Existing data is carried over, name and phone encrypted."
      },
      "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/hr-2.0.1.zip",
+     "sha256": "627bf51082bd832897e125e567c9ee7e61d4bdcb9a0d95c3d20408e78629d353",
+     "size": 12807,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/hr-2.0.2.zip",
+     "sha256": "b657ba18facb0fd822dee1b87541e4455949c4f0599327ccaa45073b286949d2",
+     "size": 14019,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "hr",
@@ -763,7 +1168,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -825,6 +1230,36 @@
       "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
      },
      "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/fleet-2.0.2.zip",
+     "sha256": "d4db2876700933bd327bd2e8a90aeceb30f8c939131fc2b3f76f9f053765b691",
+     "size": 11000,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
+    },
+    {
+     "version": "2.0.3",
+     "file": "packages/fleet-2.0.3.zip",
+     "sha256": "129e03649107c5cad6524960ae713b4487e08e05eccf34cd8d987ce98c716e68",
+     "size": 12077,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.2.0"
     }
    ],
    "key": "fleet",
@@ -844,7 +1279,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.3",
    "depends": [
     "base"
    ]
@@ -876,6 +1311,36 @@
       "en": "Depth of inspections: versioned calculation model (weighted axes and items, answer values, weights of items, presence and exit drill, levels), the active model never edited; inspector accounts (internal, external with an end date) activated, rejected, suspended when the phone is lost, closed; mission orders OM-year-number (one inspector, date and time, places: a unit of the register or a central or regional operations room, with sections), cancelled with a reason before starting, notice the day before and reminder; a report per place: items, presence, exit drill, score and verdict as in the existing system, detailed recommendations with priority or general; signed and sent with a receipt T-date-number, sealed SHA-256, with the place's previous score; rooms read nothing of the units' inspections and, of a room's inspection, what the inspectorate discloses and the recommendations addressed to them; bin with a reason and restore. First-version establishments and visits kept read only."
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/inspections-2.0.1.zip",
+     "sha256": "fae537e1a50e756d02a5ec2b21222d72b1e8e7f778f2ac3d3c67580e8c72116a",
+     "size": 23403,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/inspections-2.0.2.zip",
+     "sha256": "f3556485f6802108098c5a870e245976975eb41d5b691d73a8ca06c0b1df2593",
+     "size": 26388,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "inspections",
@@ -895,7 +1360,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -928,6 +1393,54 @@
       "en": "Depth of the national memory: the event (kind, dates, governorate or national, incident) with five sections (summary, strengths, weaknesses, lessons, recommendations) and its sources; started from an incident, it is prefilled with the facts (figures, times, resources, timeline) without personal data. Review: draft → in review → published by a second person (neither the author nor the last editor) or sent back with a note; archived with a reason, restored as a draft; every save and move is a version with what changed. Readers read the published version by its access (every room, the central and the governorate's room, or the central room only). The central room writes any event, a regional room those of its governorate; a draft never published is deleted by its author. Library of procedures and references kept by the central room, archived and restored. First-version lessons become published events."
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/knowledge-2.0.1.zip",
+     "sha256": "bc48fcbebe70504e879a26150172f9812891bcdfa67fb8081eff77b94099dc98",
+     "size": 13559,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.1.0",
+     "file": "packages/knowledge-2.1.0.zip",
+     "sha256": "fdd5b2268ffd46a7d27f998bdeee71d784a21d9a23c4bfad62660aa2c05b9059",
+     "size": 12518,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "الحادث الخطير (خطورة 4 فأكثر أو قيادة مركزية) يفتح عند إغلاقه مسودة في الذاكرة الوطنية بوقائعه، عبر طابور الأحداث، مرة واحدة لكل حادث",
+      "fr": "Un incident grave (gravité 4 ou plus, ou commandement central) ouvre à sa clôture un brouillon de la mémoire nationale avec ses faits, par la file d'événements, une fois par incident",
+      "en": "A serious incident (severity 4 or more, or central command) opens, when closed, a draft in the national memory with its facts, through the event queue, once per incident"
+     },
+     "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.1.1",
+     "file": "packages/knowledge-2.1.1.zip",
+     "sha256": "8ab83919b83c2b2ad001646ffcec1db59b330a23ce4e28e3785871d6d28de9dc",
+     "size": 13928,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "knowledge",
@@ -947,7 +1460,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.1.1",
    "depends": [
     "base",
     "opscentres"
@@ -980,6 +1493,36 @@
       "en": "Depth of institutions: registration with a checked, unique tax or register identifier, activity, building (capacity, floors, height, open to the public) and position; reviewed by the governorate's room: approved, rejected, suspended, reinstated. Classification as in the existing system (high rise above 28 m, industrial, open to the public with a category by capacity, workplace) sets the requirements; missing items and readiness from the registers (safety team and trainings, hazardous materials and data sheets, fire equipment and maintenance, evacuation points, safety file and plan); site sensitivity. Safety certificate: requested with a snapshot, approved (5 years at most, SHA-256 fingerprint) or refused, supersedes the previous one, revocable, reminders at 90 and 30 days, daily comparison. Prevention visit: requested or scheduled, grid from the declaration and site checks, findings, suggested decision, decision (approved, with reservations and deadlines, refused), reservations answered and lifted. First-version institutions kept."
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/orgs-2.0.1.zip",
+     "sha256": "ea2a6692fe9726aa606940ea7c609c8929c01a3abf59a94e69bff65cf363a82a",
+     "size": 23945,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/orgs-2.0.2.zip",
+     "sha256": "df4b4746e86ca9568ec690dde0052f0c157a1af9b85bd2a66c0409048c527e8c",
+     "size": 26086,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "orgs",
@@ -999,7 +1542,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -1032,6 +1575,38 @@
       "en": "Depth of volunteers and doctors: the citizen declares skills, availability and period (2 years at most), reviewed by his governorate's room (approved, rejected, suspended, reinstated), every decision logged; changing skills after approval sends him back to review. «Ready» with an explicit location consent, within the period; the exact position is his alone, rooms see a point rounded to ~100 m and a rounded distance; withdrawing the consent drops the position. Volunteer call-out around an open incident (regional rooms only): ready volunteers with the skill within the radius and not engaged, nearest first; accept with minutes to arrive or decline, arrival marked by the room, filled, reopened, cancelled, closed, all on the incident timeline. Doctor, volunteer or Civil Protection: specialties, licence, workplace, review, reviewed again when what was checked changes, availability, withdrawal clears his numbers. National medical committee appointed by the administrator (never himself, within the seats), renewed, revoked, ending on its own. First-version records kept."
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/citizens-2.0.1.zip",
+     "sha256": "7ca0e855fe848a9e5e760cf0404d23210c429381b8d493e0bffda25baea838f3",
+     "size": 22712,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/citizens-2.0.2.zip",
+     "sha256": "bfded26a1abd305b51897aa7cc02b1ab21238865d7f596297d4229d0cf1950fa",
+     "size": 25399,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "citizens",
@@ -1051,7 +1626,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base",
     "opscentres"
@@ -1101,6 +1676,38 @@
       "en": "System isolation: the system declares in its manifest what it reads or changes beyond its own tables ([access]); needs platform 1.4.0"
      },
      "min_platform": "1.4.0"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/alerts-2.0.2.zip",
+     "sha256": "37e22f8f63f90f2a8bbd3cedb777e1c30ab1fd6bc11645eec2fe9d3cd6338768",
+     "size": 19724,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
+    },
+    {
+     "version": "2.0.3",
+     "file": "packages/alerts-2.0.3.zip",
+     "sha256": "84a8f6cef804c74dd24e6959583203ea8b320c5bb733974cf7bf41c5bb5deb21",
+     "size": 21376,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
     }
    ],
    "key": "alerts",
@@ -1120,7 +1727,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.1",
+   "version": "2.0.3",
    "depends": [
     "base",
     "opscentres"
@@ -1153,6 +1760,36 @@
       "en": "Depth of the mother panel: administrator announcements to everyone, the central room, a regional room or one system's users, within their window, draft, published, archived (automatically after the end), one read acknowledgement per user. Periodic account review: a picture of every account, each line kept or disabled with a reason; disabling stops the account and its sessions and is journaled; never the administrator's own account nor the last active administrator; closed when every line is decided. First-version announcements kept."
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/admin-2.0.1.zip",
+     "sha256": "7a2d9551636eda1665cae2f70c64f64bafc3fda49340c2c12884e7a3959bc210",
+     "size": 9640,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/admin-2.0.2.zip",
+     "sha256": "339dd99cd51be2983354f17481a0665a64be09945cbe1eb4fc577cc1135dbc58",
+     "size": 10654,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "admin",
@@ -1172,7 +1809,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -1204,6 +1841,36 @@
       "en": "Depth of settings: the national thresholds the administrator tunes without a release, each with its system, unit, default and bounds; the catalogue is built from the installed systems' integer settings and kept up to date. Changed by the administrator only, with a reason, within bounds; reset with a reason; full history; applied to its system at once. A value changed elsewhere is noticed every ten minutes: adopted within bounds, else restored. First-version parameters stay, not applied."
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.1",
+     "file": "packages/settings-2.0.1.zip",
+     "sha256": "cbb52425b666a263407710be2444abb256f9117b948bcb65791a85c877ea58f8",
+     "size": 9344,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
+    },
+    {
+     "version": "2.0.2",
+     "file": "packages/settings-2.0.2.zip",
+     "sha256": "6eeb86f5e44891467a9d0f7c58955d768fb7b6e737a9abe18cecc4ede54a91fe",
+     "size": 9935,
+     "depends": [
+      "base"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.3.1"
     }
    ],
    "key": "settings",
@@ -1223,7 +1890,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.0",
+   "version": "2.0.2",
    "depends": [
     "base"
    ]
@@ -1257,6 +1924,22 @@
       "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
      },
      "min_platform": null
+    },
+    {
+     "version": "1.0.2",
+     "file": "packages/fleet_hr-1.0.2.zip",
+     "sha256": "0b0e6c21061036fe2379aa0606ca47cdcb86b61dc32ed476dc362bbb7182ebb9",
+     "size": 2770,
+     "depends": [
+      "fleet",
+      "hr"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": null
     }
    ],
    "key": "fleet_hr",
@@ -1276,7 +1959,7 @@
    "application": false,
    "auto_install": true,
    "menu_parent": "fleet",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "depends": [
     "fleet",
     "hr"
@@ -1311,6 +1994,22 @@
       "en": "Label 'means' instead of 'vehicle' on every screen and message, data unchanged"
      },
      "min_platform": null
+    },
+    {
+     "version": "1.0.2",
+     "file": "packages/reports_fleet-1.0.2.zip",
+     "sha256": "a40524f21cc911fc5d7327c816e6ace35e6972f1b4a4c82c5fe807d195ae1400",
+     "size": 2967,
+     "depends": [
+      "reports",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": null
     }
    ],
    "key": "reports_fleet",
@@ -1330,7 +2029,7 @@
    "application": false,
    "auto_install": true,
    "menu_parent": "reports",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "depends": [
     "reports",
     "fleet"
@@ -1348,6 +2047,22 @@
       "hr"
      ],
      "notes": {},
+     "min_platform": null
+    },
+    {
+     "version": "1.0.1",
+     "file": "packages/reports_hr-1.0.1.zip",
+     "sha256": "15f59876dcf7836beea36f84b1d3d2b9a4050cfa512039f24372ee713c6990d2",
+     "size": 2640,
+     "depends": [
+      "reports",
+      "hr"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
      "min_platform": null
     }
    ],
@@ -1368,7 +2083,7 @@
    "application": false,
    "auto_install": true,
    "menu_parent": "reports",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "depends": [
     "reports",
     "hr"
@@ -1419,6 +2134,38 @@
       "en": "System isolation: the system declares in its manifest what it reads or changes beyond its own tables ([access]); needs platform 1.4.0"
      },
      "min_platform": "1.4.0"
+    },
+    {
+     "version": "1.0.3",
+     "file": "packages/opscentres_fleet-1.0.3.zip",
+     "sha256": "83097607508e129576eb0f4132d6e80e359dd0ad110e724e0f401c104fb94191",
+     "size": 5581,
+     "depends": [
+      "opscentres",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
+    },
+    {
+     "version": "1.0.4",
+     "file": "packages/opscentres_fleet-1.0.4.zip",
+     "sha256": "76738c3ea7767bca019daa3309bb3bb240480572db89ef2c87be34bf06f0d41e",
+     "size": 6000,
+     "depends": [
+      "opscentres",
+      "fleet"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
     }
    ],
    "key": "opscentres_fleet",
@@ -1438,7 +2185,7 @@
    "application": false,
    "auto_install": true,
    "menu_parent": "opscentres",
-   "version": "1.0.2",
+   "version": "1.0.4",
    "depends": [
     "opscentres",
     "fleet"
@@ -1477,6 +2224,38 @@
       "en": "System isolation: the system declares in its manifest what it reads or changes beyond its own tables ([access]); needs platform 1.4.0"
      },
      "min_platform": "1.4.0"
+    },
+    {
+     "version": "1.0.2",
+     "file": "packages/opscentres_hr-1.0.2.zip",
+     "sha256": "7c3fbfa17795fd19b45a8e6db41386a6bf1fc782348c12cb8cce5a13f6baff04",
+     "size": 6177,
+     "depends": [
+      "opscentres",
+      "hr"
+     ],
+     "notes": {
+      "ar": "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données",
+      "en": "Field, choice and button labels in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
+    },
+    {
+     "version": "1.0.3",
+     "file": "packages/opscentres_hr-1.0.3.zip",
+     "sha256": "34828435b32cab89ab7085b442efda2c09c445a9fa375db1fdaf96a52e235b3a",
+     "size": 6730,
+     "depends": [
+      "opscentres",
+      "hr"
+     ],
+     "notes": {
+      "ar": "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات",
+      "fr": "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données",
+      "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+     },
+     "min_platform": "1.4.0"
     }
    ],
    "key": "opscentres_hr",
@@ -1496,7 +2275,7 @@
    "application": false,
    "auto_install": true,
    "menu_parent": "opscentres",
-   "version": "1.0.1",
+   "version": "1.0.3",
    "depends": [
     "opscentres",
     "hr"

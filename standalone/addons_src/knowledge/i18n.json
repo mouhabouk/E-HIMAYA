@@ -1,0 +1,402 @@
+{
+ "https:// أو صفحة في المنظومة تبدأ بـ /": {
+  "en": "https:// or a platform page starting with /",
+  "fr": "https:// ou une page de la plateforme commençant par /"
+ },
+ "{0} قبل المراجعة": {
+  "en": "{0} before the review",
+  "fr": "{0} avant la revue"
+ },
+ "آخر من حدّثه": {
+  "en": "Last updated by",
+  "fr": "Dernière mise à jour par"
+ },
+ "آخر من عدّل": {
+  "en": "Last edited by",
+  "fr": "Dernière modification par"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أرشفة": {
+  "en": "Archive",
+  "fr": "Archiver"
+ },
+ "أُرجع كما كان": {
+  "en": "Restored as it was",
+  "fr": "Restauré tel qu'il était"
+ },
+ "أُرشف: لا تراه الغرف": {
+  "en": "Archived: the rooms no longer see it",
+  "fr": "Archivé : les salles ne le voient plus"
+ },
+ "إجراء أو مرجع": {
+  "en": "Procedure or reference",
+  "fr": "Procédure ou référence"
+ },
+ "إرجاع إلى المكتبة": {
+  "en": "Back to the library",
+  "fr": "Remettre dans la bibliothèque"
+ },
+ "إرسال للمراجعة": {
+  "en": "Send for review",
+  "fr": "Envoyer en revue"
+ },
+ "إنشاء": {
+  "en": "Creation",
+  "fr": "Création"
+ },
+ "اختياري: يملأ الوقائع آليا عند الإنشاء": {
+  "en": "Optional: fills the facts automatically at creation",
+  "fr": "Facultatif : remplit les faits automatiquement à la création"
+ },
+ "استرجاع": {
+  "en": "Restore",
+  "fr": "Restaurer"
+ },
+ "الباب": {
+  "en": "Section",
+  "fr": "Rubrique"
+ },
+ "البداية": {
+  "en": "Start",
+  "fr": "Début"
+ },
+ "التغيير": {
+  "en": "Change",
+  "fr": "Changement"
+ },
+ "التوصيات": {
+  "en": "Recommendations",
+  "fr": "Recommandations"
+ },
+ "الحادث": {
+  "en": "Incident",
+  "fr": "L'incident"
+ },
+ "الحادث غير موجود": {
+  "en": "Incident not found",
+  "fr": "Incident introuvable"
+ },
+ "الحادث يُختار عند الإنشاء": {
+  "en": "The incident is chosen on creation",
+  "fr": "L'incident se choisit à la création"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحدث": {
+  "en": "Event",
+  "fr": "L'événement"
+ },
+ "الخلاصة والوقائع": {
+  "en": "Summary and facts",
+  "fr": "Synthèse et faits"
+ },
+ "الدروس المستخلصة": {
+  "en": "Lessons learned",
+  "fr": "Leçons tirées"
+ },
+ "الذاكرة الوطنية (المنشور)": {
+  "en": "National memory (published)",
+  "fr": "Mémoire nationale (publiée)"
+ },
+ "الذاكرة الوطنية للأحداث بمراجعة شخص ثانٍ ونسخها، ومكتبة الإجراءات والمراجع": {
+  "en": "The national memory of events with second-person review and versions, and the library of procedures and references",
+  "fr": "La mémoire nationale des événements avec revue par une seconde personne et ses versions, et la bibliothèque des procédures et références"
+ },
+ "الرابط: https:// أو صفحة تبدأ بـ /": {
+  "en": "The link: https:// or a page starting with /",
+  "fr": "Le lien : https:// ou une page commençant par /"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "العنوان": {
+  "en": "Address",
+  "fr": "Adresse"
+ },
+ "الغرفة المركزية": {
+  "en": "Central room",
+  "fr": "Salle centrale"
+ },
+ "الغرفة المركزية وحدها": {
+  "en": "The central room only",
+  "fr": "La salle centrale seule"
+ },
+ "الكاتب": {
+  "en": "Author",
+  "fr": "Rédacteur"
+ },
+ "المحتوى": {
+  "en": "Content",
+  "fr": "Contenu"
+ },
+ "المراجعات": {
+  "en": "Reviews",
+  "fr": "Revues"
+ },
+ "المركزية وغرفة الولاية": {
+  "en": "Central and the governorate's room",
+  "fr": "La centrale et la salle du gouvernorat"
+ },
+ "المصادر": {
+  "en": "Sources",
+  "fr": "Sources"
+ },
+ "المكتبة تحفظها الغرفة المركزية": {
+  "en": "The library is kept by the central room",
+  "fr": "La bibliothèque est tenue par la salle centrale"
+ },
+ "الملاحظة": {
+  "en": "Note",
+  "fr": "La note"
+ },
+ "الملاحظة مطلوبة": {
+  "en": "The note is required",
+  "fr": "La note est requise"
+ },
+ "المنشور كما نُشر: يُعدَّل الحدث ويُعاد نشره": {
+  "en": "Published as published: edit the event and publish it again",
+  "fr": "Le publié tel que publié : modifiez l'événement et republiez-le"
+ },
+ "النسخ تُكتب عند كل حفظ وكل انتقال": {
+  "en": "Versions are written on every save and every transition",
+  "fr": "Les versions s'écrivent à chaque enregistrement et à chaque transition"
+ },
+ "النسخة": {
+  "en": "Version",
+  "fr": "Version"
+ },
+ "النسخة المنشورة": {
+  "en": "Published version",
+  "fr": "Version publiée"
+ },
+ "النسخة كما كانت": {
+  "en": "The version as it was",
+  "fr": "La version telle qu'elle était"
+ },
+ "النشر": {
+  "en": "Publish",
+  "fr": "Publier"
+ },
+ "النهاية": {
+  "en": "End",
+  "fr": "Fin"
+ },
+ "النهاية بعد البداية": {
+  "en": "The end must come after the start",
+  "fr": "La fin doit suivre le début"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "انزلاق أرضي": {
+  "en": "Landslide",
+  "fr": "Glissement de terrain"
+ },
+ "انهيار بناية": {
+  "en": "Building collapse",
+  "fr": "Effondrement de bâtiment"
+ },
+ "بواسطة": {
+  "en": "By",
+  "fr": "Par"
+ },
+ "تظاهرة كبرى": {
+  "en": "Major event",
+  "fr": "Grand événement"
+ },
+ "تعديل": {
+  "en": "Edit",
+  "fr": "Modification"
+ },
+ "تمرين": {
+  "en": "Exercise",
+  "fr": "Exercice"
+ },
+ "تُحذف المسودة ونسخها نهائيا؟": {
+  "en": "Delete the draft and its versions for good?",
+  "fr": "Supprimer définitivement le brouillon et ses versions ?"
+ },
+ "حادث كيميائي": {
+  "en": "Chemical accident",
+  "fr": "Accident chimique"
+ },
+ "حادث مدمج: اكتب الحدث على الحادث الذي أُدمج فيه": {
+  "en": "Merged incident: write the event on the incident it was merged into",
+  "fr": "Incident fusionné : écrivez l'événement sur l'incident dans lequel il a été fusionné"
+ },
+ "حادث مرور": {
+  "en": "Road accident",
+  "fr": "Accident de la route"
+ },
+ "حدث في الذاكرة الوطنية": {
+  "en": "National memory event",
+  "fr": "Événement de la mémoire nationale"
+ },
+ "حدث ولاية أخرى": {
+  "en": "Event of another governorate",
+  "fr": "Événement d'un autre gouvernorat"
+ },
+ "حذف المسودة": {
+  "en": "Delete the draft",
+  "fr": "Supprimer le brouillon"
+ },
+ "حريق": {
+  "en": "Fire",
+  "fr": "Incendie"
+ },
+ "حريق غابات": {
+  "en": "Forest fire",
+  "fr": "Feu de forêt"
+ },
+ "رابط": {
+  "en": "Link",
+  "fr": "Lien"
+ },
+ "رابط المصدر يبدأ بـ https://": {
+  "en": "The source link starts with https://",
+  "fr": "Le lien de la source commence par https://"
+ },
+ "رقم آخر من عدّل": {
+  "en": "Last editor number",
+  "fr": "N° du dernier modificateur"
+ },
+ "رقم الكاتب": {
+  "en": "Author number",
+  "fr": "N° du rédacteur"
+ },
+ "زلزال": {
+  "en": "Earthquake",
+  "fr": "Séisme"
+ },
+ "طلب تعديلات": {
+  "en": "Ask for changes",
+  "fr": "Demander des modifications"
+ },
+ "عاصفة": {
+  "en": "Storm",
+  "fr": "Tempête"
+ },
+ "غرق": {
+  "en": "Drowning",
+  "fr": "Noyade"
+ },
+ "فارغة: حدث وطني تكتبه الغرفة المركزية": {
+  "en": "Empty: a national event written by the central room",
+  "fr": "Vide : événement national rédigé par la salle centrale"
+ },
+ "في المراجعة": {
+  "en": "Under review",
+  "fr": "En revue"
+ },
+ "في المراجعة أو مؤرشف: لا يُعدَّل": {
+  "en": "In review or archived: cannot be changed",
+  "fr": "En revue ou archivé : non modifiable"
+ },
+ "في المكتبة": {
+  "en": "In the library",
+  "fr": "Dans la bibliothèque"
+ },
+ "فيضان": {
+  "en": "Flood",
+  "fr": "Inondation"
+ },
+ "كل الغرف": {
+  "en": "Every room",
+  "fr": "Toutes les salles"
+ },
+ "كل مصدر بعنوانه": {
+  "en": "Each source with its title",
+  "fr": "Chaque source avec son titre"
+ },
+ "لا تغيير منذ النشر": {
+  "en": "No change since publication",
+  "fr": "Aucun changement depuis la publication"
+ },
+ "مؤرشف": {
+  "en": "Archived",
+  "fr": "Archivée"
+ },
+ "مؤرشف: أرجعه أولا": {
+  "en": "Archived: restore it first",
+  "fr": "Archivé : restaurez-le d'abord"
+ },
+ "ما تغيّر": {
+  "en": "What changed",
+  "fr": "Ce qui a changé"
+ },
+ "ما يجب تعديله": {
+  "en": "What must change",
+  "fr": "Ce qu'il faut modifier"
+ },
+ "مسودة": {
+  "en": "Draft",
+  "fr": "Brouillon"
+ },
+ "مصدر في كل سطر: العنوان | https://...": {
+  "en": "One source per line: title | https://...",
+  "fr": "Une source par ligne : titre | https://..."
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "من يقرؤه بعد النشر": {
+  "en": "Who reads it once published",
+  "fr": "Qui le lit après publication"
+ },
+ "منشور": {
+  "en": "Published",
+  "fr": "Publiée"
+ },
+ "نسخة حدث": {
+  "en": "Event version",
+  "fr": "Version d'un événement"
+ },
+ "نشر": {
+  "en": "Publish",
+  "fr": "Publier"
+ },
+ "نقاط الضعف": {
+  "en": "Weaknesses",
+  "fr": "Points faibles"
+ },
+ "نقاط القوة": {
+  "en": "Strengths",
+  "fr": "Points forts"
+ },
+ "نوع الحدث": {
+  "en": "Event type",
+  "fr": "Type d'événement"
+ },
+ "نُشر مرة: يُؤرشف ولا يُحذف": {
+  "en": "Published once: archived, never deleted",
+  "fr": "Publié une fois : archivé, jamais supprimé"
+ },
+ "يحذفها كاتبها": {
+  "en": "Deleted by its author",
+  "fr": "Supprimée par son auteur"
+ },
+ "يراجعه شخص ثانٍ": {
+  "en": "Reviewed by a second person",
+  "fr": "Relu par une seconde personne"
+ },
+ "يقرؤه": {
+  "en": "Readers",
+  "fr": "Lecteurs"
+ },
+ "ينشره شخص ثانٍ: لا الكاتب ولا آخر من عدّل": {
+  "en": "Published by a second person: neither the author nor the last editor",
+  "fr": "Publié par une seconde personne : ni l'auteur ni le dernier à avoir modifié"
+ },
+ "يُنشر الحدث من الذاكرة بزر «نشر»": {
+  "en": "The event is published from the memory with the «Publish» button",
+  "fr": "L'événement se publie depuis la mémoire avec le bouton «Publier»"
+ }
+}

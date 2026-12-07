@@ -180,7 +180,7 @@ class HrTest(unittest.TestCase):
         self.assertEqual(self.c.get("/api/m/hr.strength").json()["records"], [])
 
     def test_bridge_crew_of_an_assignment(self):
-        self.assertEqual(self.P.installed().get("opscentres_hr"), "1.0.1")  # the bridge came with both systems
+        self.assertEqual(self.P.installed().get("opscentres_hr"), "1.0.3")  # the bridge came with both systems
         lead, drv, sick, clerk = self.agent("PC-1"), self.agent("PC-2", name="سامي الطرابلسي"), self.agent("PC-3"), \
             self.agent("PC-4", category="admin")
         self.absence(sick, "sick", 0, 1)
@@ -228,7 +228,7 @@ class HrTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("hr", "2.0.0", "Yamen")
+        P.approve("hr", "2.0.2", "Yamen")
         P.update("hr", "t")
         rows = self.raw("SELECT matricule, governorate_id, category, today FROM hr_agent ORDER BY id")
         ids = [r[0] for r in self.raw("SELECT id FROM hr_agent ORDER BY id")]

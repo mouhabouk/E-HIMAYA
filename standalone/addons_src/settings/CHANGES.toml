@@ -1,3 +1,13 @@
+["2.0.2"]
+ar = "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données"
+en = "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+
+["2.0.1"]
+ar = "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données"
+en = "Field, choice and button labels in French and English (i18n.json), data unchanged"
+
 ["2.0.0"]
 ar = "عمق الإعدادات: العتبات الوطنية التي يضبطها مدير النظام دون إصدار جديد، لكل منها منظومتها ووحدتها وقيمتها الافتراضية وحداها اللذان ترفض المنصة تجاوزهما؛ الفهرس يُبنى من الإعدادات العددية للمنظومات المنصبة ويُحدَّث بعد كل تنصيب وتحديث. التغيير لمدير النظام وحده، بسبب، داخل الحدود، والرجوع إلى الافتراضي بسبب؛ كل تغيير في سجله (قبل، بعد، من، متى، لماذا) ويصل إلى منظومته فورا. القيمة التي تتغير من خارج الإعدادات تُلاحظ كل عشر دقائق: تُعتمد داخل حدودها أو تُعاد. معايير الإصدار الأول تبقى عتبات لا تطبقها منظومة."
 fr = "Profondeur des paramètres : les seuils nationaux réglés par l'administrateur sans nouvelle version, chacun avec son système, son unité, sa valeur par défaut et ses bornes ; catalogue construit à partir des paramètres entiers des systèmes installés et tenu à jour. Modification par l'administrateur seul, motivée, dans les bornes ; retour au défaut motivé ; historique complet ; application immédiate au système. Une valeur changée ailleurs est détectée toutes les dix minutes : adoptée dans les bornes, sinon rétablie. Les paramètres de la 1.0.0 restent, non appliqués."

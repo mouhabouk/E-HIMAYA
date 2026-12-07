@@ -83,6 +83,7 @@
 | 14 | الأسماء | منطقة DNS مستقلة على خادم AD (مثل `onpc.himaya`، لا `.local`)، وموجّه (forwarder) إن لم يكن له إنترنت | NXDOMAIN و SERVFAIL | 11.1 |
 | 15 | التحديث | قبل النشر: `git pull --ff-only` ثم `up -d --build` ثم اختبار الدخان (`12-upgrade.sh` لخادم الإنتاج فقط)؛ لا يُعدَّل على الخادم إلا `.env` | خادم لا يطابق المستودع | 13.3 |
 | 16 | عند أي عطل | الطبقات بالترتيب (§19.0): الطرفية، الشبكة، الأسماء، المنفذ، الحاويات، الواجهة البرمجية، المتصفح؛ تُصلَح أول طبقة تفشل | إعادة أوامر عشوائيا، و `restart` بدل `up -d` بعد تغيير `.env` | 19 |
+| 17 | تطبيقات الهاتف | تُبنى على GitHub (Actions ← APK ← Run workflow بعناوين الخادم، و`trust_user_ca` للشهادة الداخلية) بعد أسرار Firebase، وتُنزَّل من «Artifacts» بمتصفح حاسوب مسجَّل الدخول | تنصيب أدوات Android على حاسوب، ورابط تنزيل «لا يعمل» | 14.4 |
 
 ## 1. العتاد
 
@@ -1000,6 +1001,7 @@ KEYCLOAK_ADMIN_ALLOW=10.20.0.0/16             # الشبكات التي تفتح
 STREAM_SIM_TOKEN=                             # المحاكاة ممنوعة في الإنتاج
 TELEPHONY_SIM_PASSWORD=
 TELEPHONY_SIM_TOKEN=
+TELEPHONY_EXTERNAL_HOST=<IPv4 العام للخادم>   # Asterisk يرفض الاسم (ICE)
 ENVIRONMENT_BANNER=auto                       # لا شريط في الإنتاج؛ pilot لخادم التجربة، training للتدريب
 ```
 
@@ -1033,6 +1035,15 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml up
 
 ترتيب الإقلاع: `postgres` ثم `db-roles` ثم `migrate` ثم `api` و `worker` ثم `caddy`. الواجهة البرمجية ترفض الإقلاع إذا
 بقي أي سر قيمة مثال أو أقصر من 16 حرفا، وتسمّي الإعداد المعني دون أن تطبع قيمته.
+
+#### دعم تقني (القسم 11)
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| `Container ehimaya-caddy-1 Error ... no configured subnet contains IP address 172.31.250.10` | الشبكة `ehimaya_default` أنشأها التشغيل التطويري (القسم 7) دون نطاق الإنتاج، وDocker لا يغيّر شبكة موجودة | السكربت 09 يكتشفها ويعيد إنشاءها (الأحجام تبقى). يدويا: `down --remove-orphans` بكل الملفات الشخصية (دون `-v`)، ثم `docker network ls \| grep ehimaya` فارغ، ثم 09 من جديد، ثم `up -d` للملفات `ai` و `vision` و `routing` |
+| `dependency failed to start: container ehimaya-telephony-1 is unhealthy`، وفي سجله `TELEPHONY_EXTERNAL_HOST must be an IPv4 address (ICE candidates)` | الحقل فارغ في `.env`، فيضع ملف الإنتاج اسم `API_HOST` مكانه، وAsterisk يشترط عنوانا | `TELEPHONY_EXTERNAL_HOST=<عنوان IPv4 للخادم>` في `.env` (السكربت 09 يضعه من `API_HOST`)، ثم 09 من جديد |
+| الخطوة 7/7 تتوقف بـ «/health/ready لا يجيب 200» مع `CADDY_TLS=internal` | `curl` على الخادم لا يثق بشهادة Caddy الداخلية | السكربت 09 الحالي يفحص بجذر Caddy؛ يدويا: `docker compose ... exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > /tmp/caddy-root.crt` ثم `curl --cacert /tmp/caddy-root.crt https://<API_HOST>/health/ready` |
+| الشاشة مجمّدة أثناء البناء، وساعة شريط `tmux` واقفة | اتصال SSH انقطع؛ البناء مستمر داخل `tmux` | `ssh` من جديد ثم `tmux attach -t <الجلسة>` (لا `tmux new`: يجيب `duplicate session`) |
 
 ### 11.5 فحوص بعد النشر
 
@@ -1335,6 +1346,53 @@ flutter build apk --release --flavor partners -t lib/main_partners.dart \
 الدوران يرى المناوبة وزرا إلى الزيارات. الزيارات المنزّلة ومسوداتها وصورها تُحفظ في مجلد التطبيق الخاص مشفّرة
 (AES-256-GCM بمفتاح في مخزن الهاتف الآمن)، وتُمحى مع المسح عن بعد أو الخروج. المفقّد على المستوى الوطني (دون ولاية)
 لا يسجّل هاتفا في هذه المرحلة.
+
+### 14.4 البناء على GitHub دون أدوات، والتنزيل والتثبيت على الهاتف
+
+الطريقة الموصى بها (منذ 2026-12-07): التطبيقات الثلاثة تُبنى على خوادم GitHub بسير العمل `.github/workflows/apk.yml`،
+فلا حاجة إلى Flutter ولا Android SDK ولا Java على أي حاسوب.
+
+| التطبيق | المعرّف (اسم الحزمة) | الاسم تحت الأيقونة (عربي · فرنسي) |
+|---|---|---|
+| المواطن | `tn.ehimaya.citoyen` | ء-حماية مواطن · e-Himaya Citoyen |
+| التدخل الميداني (مع التفقّد) | `tn.ehimaya.staff` | ء-حماية التدخل الميداني · e-Himaya Intervention |
+| الشريك | `tn.ehimaya.partners` | ء-حماية شريك · e-Himaya Partenaire |
+
+**1. Firebase (مرة واحدة):** في المشروع، إعدادات المشروع ← «Général» ← «Ajouter une application» ← Android، يُسجَّل كل معرّف
+من الجدول بحرفه (اسم «Pseudo» حر، ولا حاجة إلى `google-services.json` ولا إلى بصمة SHA للإشعارات). لكل تطبيق App ID بصيغة
+`1:<رقم المشروع>:android:<رمز>`. مفتاح API (يبدأ بـ `AIza`) في سطر «Clé API Web» من الصفحة نفسها، أو في Google Cloud ←
+«Identifiants» ← «Android key (auto created by Firebase)».
+
+**2. أسرار المستودع (مرة واحدة):** GitHub ← Settings ← Secrets and variables ← Actions ← «New repository secret»:
+
+| Name | القيمة |
+|---|---|
+| `FIREBASE_APP_ID` | App ID تطبيق المواطن |
+| `FIREBASE_STAFF_APP_ID` | App ID تطبيق التدخل الميداني |
+| `FIREBASE_PARTNERS_APP_ID` | App ID تطبيق الشريك |
+| `FIREBASE_MESSAGING_SENDER_ID` | رقم مشروع Firebase |
+| `FIREBASE_PROJECT_ID` | معرّف مشروع Firebase |
+| `FIREBASE_API_KEY` | مفتاح API (`AIza...`)، يُلصق في GitHub مباشرة ولا يُرسل في أي محادثة |
+| `ANDROID_KEYSTORE_BASE64`، `ANDROID_KEYSTORE_PASSWORD`، `ANDROID_KEY_ALIAS`، `ANDROID_KEY_PASSWORD` | مفتاح التوقيع (14.1)؛ بدونها تُوقَّع بمفتاح التجربة ويُضاف `-test` إلى الأسماء |
+
+معرّفات App ID ورقم المشروع ليست أسرارا (تُقرأ من أي APK)؛ الأسرار الحقيقية هي مفتاح التوقيع وكلمات سره، وملف حساب الخدمة
+(`FCM_SERVICE_ACCOUNT` في `.env` الخادم).
+
+**3. البناء:** GitHub ← Actions ← APK ← «Run workflow» (الفرع `main`):
+`api_base_url` = `https://<API_HOST>`، `auth_base_url` = `https://<AUTH_HOST>`، `sms_number` اختياري، ويُؤشَّر
+`trust_user_ca` إن كان الخادم بشهادة داخلية (`CADDY_TLS=internal`). يستغرق 20 إلى 40 دقيقة. لا يُطلق تشغيل ثانٍ أثناءه (يلغي الأول).
+
+**4. التنزيل:** من متصفح حاسوب **مسجَّل الدخول في GitHub**: صفحة التشغيل (علامة ✓ خضراء) ← أسفلها «Artifacts» ←
+`e-himaya-apk`، فيُنزَّل ملف مضغوط (حوالي 170 ميغا) فيه ملفات APK الثلاثة. يبقى الملف 30 يوما ثم يحذفه GitHub؛ تُحفظ نسخة
+على الحاسوب أو في Drive، والتطبيقات المثبتة لا تنتهي صلاحيتها.
+
+**5. التثبيت على أندرويد:**
+1. شهادة الخادم إن كان بشهادة داخلية (مرة واحدة لكل هاتف): §19.6، «تثبيت شهادة» ← «شهادة CA».
+2. الهاتف على شبكة تحلّ أسماء الخادم (Wi-Fi المكتب مع DNS الداخلي، §19.4).
+3. نقل ملفات APK إلى الهاتف (كابل USB أو Drive)، ثم فتح كل ملف ← السماح بـ «تثبيت التطبيقات غير المعروفة» للتطبيق الذي فُتح
+   منه ← «Installer». إن نبّه Play Protect: «Installer quand même».
+
+**دعم تقني (القسم 14.4):** أعطال التنزيل والتثبيت في §19.10.
 
 ### 14.3 لوحة التحكم والبوابة
 
@@ -1992,6 +2050,18 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 |---|---|---|---|
 | اختبارات الواجهة البرمجية محليا (دون Docker) تفشل في الحجب: `test_buildings` يجيب `200` بدل `403` أو `404` | `psql "$DATABASE_URL" -c "select current_user"` | `ehimaya` (مالك القاعدة، يتجاوز أمان مستوى الصفوف) | `DATABASE_URL` على الدور `ehimaya_app`، و `MIGRATION_DATABASE_URL` على المالك `ehimaya`، كما في `.github/workflows/ci.yml`. القاعدة المحلية: `postgresql-16` و `postgresql-16-postgis-3` و `postgresql-16-pgvector`، ثم `initdb` و `infra/postgres/initdb/20-ehimaya.sh` |
 | عطل في المنظومة المستقلة (`./eh`، المتجر، الحزم، سجل التدقيق) | — | — | `standalone/docs/الدليل.md` §16 (نفس الصيغة) |
+
+### 19.10 تطبيقات الهاتف: التنزيل والتثبيت
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| رابط التنزيل أو صفحة التشغيل «لا يعمل» (404 أو طلب الدخول) | GitHub لا يعطي «Artifacts» إلا لمن سجّل الدخول، حتى في مستودع عام | سجّل الدخول في متصفح الحاسوب، ثم المستودع ← Actions ← APK ← آخر تشغيل بعلامة ✓ ← «Artifacts» |
+| لا يظهر قسم «Artifacts» | الصفحة مفتوحة في تطبيق GitHub على الهاتف، أو التشغيل لم ينته أو فشل | افتحها في متصفح الحاسوب؛ دائرة صفراء: انتظر؛ ✗ حمراء: افتح الخطوة الفاشلة وانقل آخر أسطرها |
+| `e-himaya-apk` منتهي (expired) | مرّت 30 يوما على التشغيل | أعد «Run workflow» بنفس العناوين (14.4) |
+| أسماء الملفات تنتهي بـ `-test` | أسرار مفتاح التوقيع غير موجودة: موقّعة بمفتاح التجربة | تصلح للتجربة؛ قبل تثبيت نسخة موقّعة لاحقا احذف نسخة `-test` من الهاتف |
+| «التطبيق غير مثبَّت» أو «تعارض الحزمة» | نسخة بنفس المعرّف موقّعة بمفتاح آخر مثبتة على الهاتف | احذف القديمة ثم ثبّت؛ بعدها ابق على مفتاح واحد (14.1) |
+| التطبيق يفتح ولا يدخل، «Failed host lookup» أو خطأ شهادة | الهاتف لا يحلّ اسم الخادم أو لا يثق بجذره | §19.4 (Wi-Fi المكتب) و§19.6 (شهادة CA)، وبناء بـ `trust_user_ca` |
+| `Invalid parameter: redirect_uri` عند الدخول من تطبيق المواطن | عميل Keycloak بالرابط القديم | §19.5.4 |
 
 ### 19.9 دعم تقني (القسم 19): كيف يُغذّى هذا القسم
 

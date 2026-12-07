@@ -215,8 +215,14 @@ class Record(Model):
     governorate_id = Many2one("base.governorate", "الولاية")
     notes = Text("ملاحظات")
 ''')
+    # the French and English of every string the system shows (1.11.0); the system's own name is the developer's to
+    # translate: tests/test_i18n.py names it until it is here
+    words = {"سجل": ("Fiche", "Record"), "الاسم": ("Nom", "Name"), "التاريخ": ("Date", "Date"),
+             "الولاية": ("Gouvernorat", "Governorate"), "ملاحظات": ("Remarques", "Remarks")}
+    (d / "i18n.json").write_text(json.dumps({k: {"fr": f, "en": e} for k, (f, e) in words.items()}, ensure_ascii=False, indent=1) + "\n",
+                                 encoding="utf-8")
     shutil.copy(ROOT / "addons_src" / "knowledge" / "static" / "icon.svg", d / "static" / "icon.svg")
-    return {"created": str(d), "next": "edit models.py and manifest.toml, then: python -m ehimaya check && python -m ehimaya publish"}
+    return {"created": str(d), "next": "edit models.py, manifest.toml and i18n.json, then: python -m ehimaya check && python -m ehimaya publish"}
 
 
 def check_sources() -> dict:

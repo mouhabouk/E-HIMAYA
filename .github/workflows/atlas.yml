@@ -1,0 +1,111 @@
+name: Atlas
+
+# The flowchart atlas (scripts/atlas/run.sh, Yamen 2026-11-13) built on GitHub's runners, since a full run takes about
+# two hours: the dashboard with its tabs and windows, the portal, and the citizen, field-response and partner apps
+# (their widget tests), then the printed book (atlas/atlas.pdf) and the two decks (atlas.pptx, atlas-day.pptx).
+# Started by hand (Actions → Atlas → Run workflow); the result is left to download from the run's page (Artifacts →
+# e-himaya-atlas). SIMULATION: an empty local database and a throw-away signing key, as in run.sh; nothing here talks
+# to a real server, and no secret is used.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  atlas:
+    name: Atlas · dashboard, portal and the three apps
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 330
+    env:
+      DATABASE_URL: postgresql+asyncpg://ehimaya:ehimaya-ci@localhost:5432/ehimaya
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://ehimaya:ehimaya-ci@localhost:5432/ehimaya
+      DB_RUNTIME_ROLE: ehimaya_app
+      ANON_PSEUDONYM_SECRET: ci-only-secret-ci-only-secret-ci-only-01
+      FIELD_ENCRYPTION_KEY: Y2ktb25seS1rZXktY2ktb25seS1rZXktY2ktb25seTE=
+      # scripts/atlas/*.mjs load Playwright from the dashboard's own install.
+      NODE_PATH: ${{ github.workspace }}/apps/dashboard/node_modules
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Free runner disk space
+        if: runner.environment == 'github-hosted'
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+
+      - name: Build database image (PostgreSQL + PostGIS + pgvector)
+        working-directory: infra/postgres
+        run: docker build -t ehimaya/postgres:ci .
+
+      - name: Start database
+        run: |
+          docker run -d --name pg -p 5432:5432 \
+            -e POSTGRES_PASSWORD=postgres-ci \
+            -e EHIMAYA_DB_NAME=ehimaya -e EHIMAYA_DB_USER=ehimaya -e EHIMAYA_DB_PASSWORD=ehimaya-ci \
+            -e EHIMAYA_DB_RUNTIME_USER=ehimaya_app -e EHIMAYA_DB_RUNTIME_PASSWORD=ehimaya-app-ci \
+            -e KEYCLOAK_DB_NAME=keycloak -e KEYCLOAK_DB_USER=keycloak -e KEYCLOAK_DB_PASSWORD=keycloak-ci \
+            ehimaya/postgres:ci
+          for i in $(seq 1 60); do
+            if docker exec pg psql -U ehimaya -d ehimaya -tAc "SELECT extname FROM pg_extension WHERE extname='vector'" 2>/dev/null | grep -q vector; then
+              echo "database ready"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs pg; exit 1
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+
+      - name: API and migrations
+        working-directory: services/api
+        run: |
+          uv sync --locked
+          uv run alembic upgrade head
+
+      - name: Tools (Graphviz, Arabic fonts, openpyxl)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q graphviz fonts-noto-core fonts-noto-ui-core
+          python3 -m pip install --quiet openpyxl
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Web dependencies and Chromium
+        run: |
+          (cd apps/dashboard && npm ci --no-audit --no-fund)
+          (cd apps/portal && npm ci --no-audit --no-fund)
+          (cd docs/deliverables && npm install --no-audit --no-fund)
+          (cd apps/dashboard && npx playwright install --with-deps chromium)
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+
+      - name: Mobile dependencies
+        working-directory: apps/mobile
+        run: flutter pub get
+
+      - name: Atlas
+        run: scripts/atlas/run.sh "$RUNNER_TEMP/out/atlas"
+
+      - name: Atlas decks (night and day, and the day set alone)
+        run: |
+          node scripts/atlas/atlas-pptx.mjs "$RUNNER_TEMP/out/atlas" "$RUNNER_TEMP/out/atlas.pptx"
+          DECK_SETS=day node scripts/atlas/atlas-pptx.mjs "$RUNNER_TEMP/out/atlas" "$RUNNER_TEMP/out/atlas-day.pptx"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: e-himaya-atlas
+          path: ${{ runner.temp }}/out/
+          retention-days: 30
+          if-no-files-found: warn

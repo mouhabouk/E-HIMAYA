@@ -1,5 +1,5 @@
 key = "alerts"
-version = "2.0.1"
+version = "2.0.3"
 min_platform = "1.4.0"
 sequence = 18
 block = "partnerSpaces"

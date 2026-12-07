@@ -1,3 +1,13 @@
+["2.0.2"]
+ar = "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données"
+en = "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+
+["2.0.1"]
+ar = "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données"
+en = "Field, choice and button labels in French and English (i18n.json), data unchanged"
+
 ["2.0.0"]
 ar = "عمق الجهات المتداخلة: دليل الجهات (الإسعاف، الأمن، الحرس، الكهرباء والغاز، المياه، الغابات، المحيط...) لولاية أو وطنية، بمسؤوليها بترتيب الاتصال وهواتفهم مشفرة؛ تحفظ الجهة غرفتها (الجهوية لولايتها والمركزية للوطنية)، وتُؤرشف ولا تُحذف وتعود كما كانت. لكل حادث جديد تقترح القواعد الجهات بصنفه وتصنيفه، من دليل ولايته وإلا الوطنية وإلا «غير موجودة» برقمها العمومي؛ تؤكد الغرفة أو تضيف، والأسماء تُنسخ فيبقى التاريخ كما كان. كل مكالمة تُسجَّل: نتيجتها وما طُلب وما وُعد به والوصول المتوقع وتذكير متابعة، وتُكتب في الخط الزمني للحادث. الربط الآلي: جهة اتفاقيتها ممضاة تأخذ قناة (إعلام، اتجاهين، تجربة مع شريك محاكى [SIM])؛ المشاركة قرار العون، بما يسمح به ملف الاتفاقية فقط (بيانات المبلّغ بسبب مكتوب)، موقّعة HMAC-SHA256 بمفتاح الجهة؛ وما لم تُقرّ به الجهة بعد محاولاتها يطلب الاتصال بها. الجهات والاتفاقيات القديمة تبقى."
 fr = "Profondeur des partenaires : annuaire des organismes (SAMU, police, garde nationale, STEG, SONEDE, forêts, ANPE...) régionaux ou nationaux, avec leurs responsables dans l'ordre d'appel et téléphones chiffrés ; chaque organisme gardé par sa salle, archivé et non supprimé, restauré tel quel. Pour chaque nouvel incident, les règles proposent les organismes selon la catégorie et la classification (du gouvernorat, sinon national, sinon « absent » avec son numéro public) ; la salle confirme ou ajoute ; les noms sont copiés. Chaque appel est enregistré (résultat, demandes, promesses, arrivée prévue, rappel) et va au fil de l'incident. Liaison automatique : un organisme à convention signée reçoit un canal ; le partage est la décision de l'agent, limité au profil de la convention, signé HMAC-SHA256 ; sans accusé après les tentatives, la salle est invitée à appeler. Organismes et conventions anciens conservés."
