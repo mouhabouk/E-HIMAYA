@@ -262,7 +262,8 @@ services:
 
   telephony:
     environment:
-      # Address announced to the trunk and to browsers (SDP, ICE): the public IP or a name resolving to it.
+      # Address announced to the trunk and to browsers (SDP, ICE): an IPv4 address (Asterisk refuses a name and stops).
+      # Empty in .env, API_HOST is used and refused: 09-production-deploy.sh sets it from API_HOST before starting.
       TELEPHONY_EXTERNAL_HOST: ${TELEPHONY_EXTERNAL_HOST:-${API_HOST}}
       # No simulator endpoint in production.
       TELEPHONY_SIM_PASSWORD: ""
