@@ -101,11 +101,21 @@ fi
 
 step "7/7 فحوص ما بعد النشر"
 api=https://$(env_value API_HOST)
-code() { curl -s -o /dev/null -w '%{http_code}' "$1"; }
+# CADDY_TLS=internal: Caddy signs with its own CA, which this server does not trust yet; the checks use that root
+# (curl --cacert, and SSL_CERT_FILE for the smoke test) instead of failing with 000.
+tls=()
+if [ "$(env_value CADDY_TLS)" = internal ]; then
+  ca=$(mktemp)
+  "${cmd[@]}" exec -T caddy cat /data/caddy/pki/authorities/local/root.crt >"$ca" || die "جذر شهادات Caddy غير متاح"
+  tls=(--cacert "$ca")
+  export SSL_CERT_FILE=$ca
+  ok "الفحوص بجذر Caddy الداخلي (الدليل §11.1، الشهادات)"
+fi
+code() { curl -s "${tls[@]}" -o /dev/null -w '%{http_code}' "$1"; }
 [ "$(code "$api/health/ready")" = 200 ] && ok "/health/ready = 200" || die "/health/ready لا يجيب 200"
 [ "$(code "$api/docs")" = 404 ] && ok "/docs مخفية" || warn "/docs ظاهرة في الإنتاج"
 [ "$(code "$api/metrics")" = 404 ] && ok "/metrics مغلقة من الخارج" || warn "/metrics مفتوحة من الخارج"
-headers=$(curl -sI "https://$(env_value DASHBOARD_HOST)/")
+headers=$(curl -sI "${tls[@]}" "https://$(env_value DASHBOARD_HOST)/")
 grep -qi strict-transport <<<"$headers" && grep -qi content-security <<<"$headers" && ok "HSTS و CSP حاضران" ||
   warn "رأس HSTS أو CSP غائب"
 API_URL=$api TUS_URL=$api/api/v1/uploads/ NOTIFY_SIM_URL='' python3 "$ROOT/infra/smoke/smoke_test.py"
