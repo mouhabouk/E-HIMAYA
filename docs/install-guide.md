@@ -1255,7 +1255,7 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --
 
 | العَرَض | السبب | الحل |
 |---|---|---|
-| بعد `git pull` ثم `up -d`: `postgres` و `backup` في حالة `restarting`، و api و keycloak و caddy لا تُقلع؛ في سجل postgres ملف `ehimaya_hba.conf` غير موجود | الإعداد الجديد يقرأ ملفا يُنسخ إلى صورة postgres عند بنائها، والصورة لم تُبنَ من جديد | `scripts/install/10-monitoring.sh` (يبني postgres واللوحة ويشغّل)، أو `... up -d --build`؛ البيانات في الحجم سليمة، ولا `down -v` |
+| بعد `git pull` ثم `up -d`: `postgres` و `backup` في حالة `restarting`، و api و keycloak و caddy لا تُقلع؛ في سجل postgres ملف `ehimaya_hba.conf` غير موجود | الإعداد الجديد يقرأ ملفا يُنسخ إلى صورة postgres عند بنائها، والصورة لم تُبنَ من جديد | `... build postgres` ثم `... up -d --wait postgres` (حتى `healthy`)، ثم `scripts/install/10-monitoring.sh` (الإصدار الحالي يبني قبل مزامنة Keycloak)، أو `... up -d --build`؛ البيانات في الحجم سليمة، ولا `down -v` |
 | `[+] up 1/12` لا يتحرك دقائق بعد التحديث | تنزيل صور جديدة كبيرة (opensearch، seaweedfs، grafana)؛ العدّاد يتقدم حين تكتمل الصورة | جلسة ثانية: `docker system df` (حجم Images يكبر) و `df -h /data`؛ نافذة Windows عنوانها «Select»: Esc |
 
 Loki يحفظ سجلات كل الحاويات 30 يوما على الشبكة الداخلية فقط (لا منفذ منشور)، وAlloy يقرؤها عبر مقبس Docker للقراءة
