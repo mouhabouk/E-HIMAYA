@@ -92,6 +92,7 @@ from app.modules.liaison.models import IncidentLevel as LiaisonIncidentLevel
 from app.modules.liaison.models import Official as LiaisonOfficial
 from app.modules.liaison.models import Party as LiaisonParty
 from app.modules.medical.models import FileKey, FileOpening, LockedFile
+from app.modules.monitoring.models import GrafanaViewer
 from app.modules.notify.models import Device, Dispatch, Message, OrgDigest, Outbox
 from app.modules.ops.models import (
     Assignment,
@@ -336,6 +337,7 @@ __all__ = [
     "FileOpening",
     "ForecastRun",
     "Gouvernorat",
+    "GrafanaViewer",
     "GridPoint",
     "GuideItem",
     "GuideTopic",

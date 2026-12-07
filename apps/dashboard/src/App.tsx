@@ -593,6 +593,11 @@ export function AppRoutes() {
           path="system-logs"
           element={scoped(canReadSystemTrail, <SystemLogsPage />)}
         />
+        {/* The catalogue page «grafana» (what each dashboard shows): its tab of the system logs page. */}
+        <Route
+          path="system-logs/grafana"
+          element={<Navigate to="/system-logs?tab=grafana" replace />}
+        />
         <Route
           path="changes"
           element={scoped(canReadSystemTrail, <ChangesPage />)}

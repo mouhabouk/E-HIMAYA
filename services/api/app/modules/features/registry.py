@@ -34,6 +34,8 @@ _PUBLIC_SKIP = (
     "/api/v1/inspect/",
     "/api/v1/verify/om/",
     "/api/v1/admin/",
+    # Grafana asks who signs in (app/modules/monitoring): staff only, answered from the catalogue's three places.
+    "/api/v1/monitoring/",
     # The camera bridges: machines signing with their camera's key, no person to grant or deny a button.
     "/api/v1/camera-events",
     # The partner bodies' systems (OS20-1): machines signing with their agreement's key, answered 503 while the

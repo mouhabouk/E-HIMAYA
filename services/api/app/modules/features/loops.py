@@ -9,6 +9,7 @@ from typing import Any
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core import metrics
 from app.modules.features import service
 from app.modules.features.ideas import IDEA_PREFIX, idea_of_loop
 
@@ -22,6 +23,7 @@ def gated(name: str, loop: Loop, check_s: float = CHECK_S) -> Loop:
     """``loop`` as it runs under its axis; a loop of the base of the platform is returned as it is."""
     idea = idea_of_loop(name)
     if idea is None:
+        metrics.WORKER_LOOP_RUNNING.labels(loop=name).set(1)
         return loop
     key = IDEA_PREFIX + idea
 
@@ -39,14 +41,17 @@ def gated(name: str, loop: Loop, check_s: float = CHECK_S) -> Loop:
                     with contextlib.suppress(asyncio.CancelledError):
                         await task
                     task = None
+                    metrics.WORKER_LOOP_RUNNING.labels(loop=name).set(0)
                     log.info("idea_loop.stopped", loop=name, idea=idea)
                 elif not stopped and task is None:
                     task = asyncio.create_task(loop(sessionmaker), name=name)
+                    metrics.WORKER_LOOP_RUNNING.labels(loop=name).set(1)
                     log.info("idea_loop.started", loop=name, idea=idea)
                 if task is not None and task.done():
                     # The loop ended on its own: as before the axes, its error reaches the worker.
                     task.result()
                     task = None
+                    metrics.WORKER_LOOP_RUNNING.labels(loop=name).set(0)
                 await asyncio.sleep(check_s)
         finally:
             if task is not None:

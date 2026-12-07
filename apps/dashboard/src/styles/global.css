@@ -17792,3 +17792,62 @@ body::after {
   justify-content: space-between;
   gap: 12px;
 }
+
+/* The monitoring dashboards (Grafana) framed in the system logs page, the command screen and the room's wall. */
+.grafana-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  margin-block: 12px;
+}
+.grafana-frame__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.grafana-frame__title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.grafana-frame__boards {
+  flex: 1 1 auto;
+  margin: 0;
+}
+.grafana-frame__actions,
+.grafana-frame__theme {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.grafana-frame__theme {
+  margin-inline-start: 0;
+}
+.grafana-frame__frame {
+  inline-size: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.grafana-frame__note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.ops-room__grafana {
+  pointer-events: auto;
+  flex: none;
+}
+.ops-room__grafana .grafana-frame {
+  background: var(--or-card);
+  border-color: var(--or-line);
+  color: var(--or-ink);
+  margin: 0;
+}
+.ops-room:has(.ops-room__grafana .grafana-frame) {
+  block-size: auto;
+  overflow: visible;
+}

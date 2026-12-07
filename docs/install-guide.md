@@ -87,6 +87,7 @@
 | 17 | تطبيقات الهاتف | تُبنى على GitHub (Actions ← APK ← Run workflow بعناوين الخادم، و`trust_user_ca` للشهادة الداخلية) بعد أسرار Firebase، وتُنزَّل من «Artifacts» بمتصفح حاسوب مسجَّل الدخول | تنصيب أدوات Android على حاسوب، ورابط تنزيل «لا يعمل» | 14.4 |
 | 18 | أجهزة المستعملين (الإنتاج الداخلي) | تأخذ DNS خادم AD من DHCP (أو سطر `hosts` مؤقتا)، وتثق بجذر Caddy (`Cert:\LocalMachine\Root`)، ثم 09 كاملا حتى «6/7» قبل فتح اللوحة | `Non-existent domain`، تحذير الشهادة، `redirect_uri` غير صالح | 11 |
 | 19 | التحقق الثنائي بالبريد أو SMS | `OTP_SMS_SECRET` و `SMTP_*` في `.env`، ثم `up -d --build keycloak api` و `run --rm keycloak-sync` حتى سطر `flow «ehimaya second factor»` | «تعذّر إرسال الرمز الآن»، ومسار دخول قديم بلا خيار | 8 |
+| 20 | المراقبة | `grafana.<النطاق>` تحت نطاق اللوحة نفسه، ثم `scripts/install/10-monitoring.sh` (يكتب أسرار Grafana إن غابت ويعيد بناء اللوحة) | إطار Grafana فارغ في اللوحة، ونسخ ليلية مرفوضة دون أن يُرى | 11.6.1 |
 
 ## 1. العتاد
 
@@ -753,7 +754,7 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml ru
 | `routing` | Valhalla 3.9.1 + خريطة تونس (Geofabrik) | حساب المسارات والوقت إلى الموقع | تنزيل الخريطة وبناؤها مرة واحدة |
 | `terrain` | نموذج التضاريس Copernicus GLO-90 | انتشار الحرائق واتجاه الجريان | نحو 115 MB |
 | `sim` **[SIM]** | محاكيات البث والمكالمات | العروض والتجارب فقط | — |
-| `monitoring` | Prometheus و Alertmanager و `backup-metrics` (node-exporter لمقاييس النسخ الاحتياطي) | الإنتاج (القسم 11.6) | خفيف |
+| `monitoring` | Prometheus 3.16 و Alertmanager 0.35 و Grafana 13.2 و node-exporter 1.13 و cAdvisor 0.55 و `backup-metrics` (node-exporter لمقاييس النسخ الاحتياطي) | الإنتاج (القسم 11.6) | نحو 600 MB ذاكرة |
 
 ```bash
 docker compose --env-file .env -f infra/compose.yml --profile ai up -d
@@ -1181,6 +1182,58 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --
 
 قواعد التنبيه في `infra/monitoring/alerts.yml` (منها `WalArchiveLag` و `BaseBackupMissing`)، ووجهة الإشعار في
 `infra/monitoring/alertmanager.yml`.
+
+#### 11.6.1 لوحات المراقبة Grafana (`docs/monitoring/grafana.md`)
+
+Grafana في ملف `monitoring` نفسه، يقرأ Prometheus (وLoki إن شُغّل ملف `logs`)، ولوحاته العشر كرمز في
+`infra/grafana/dashboards` (مجلدا `tech` و `ops`). يصل إليه الناس عبر Caddy على اسم خاص به، ويدخلون بحسابات المنظومة (Keycloak مع المصادقة
+الثنائية)، ولا يُفتح أي منفذ جديد.
+
+1. **DNS:** سجل `grafana.<النطاق>` يشير إلى الخادم، **تحت النطاق نفسه للوحة القيادة** (مثلا `dashboard.himaya.tn` و
+   `grafana.himaya.tn`) حتى تبقى الجلسة داخل الإطار في اللوحة.
+2. **`.env`:** ثلاثة أسطر (السكربت يكتبها إن غابت):
+
+   ```bash
+   GRAFANA_HOST=grafana.himaya.tn
+   GRAFANA_OAUTH_SECRET=$(openssl rand -hex 32)
+   GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 24)
+   ```
+
+3. **التشغيل:** `scripts/install/10-monitoring.sh`. يكتب `GRAFANA_PUBLIC_URL=https://$GRAFANA_HOST`، يشغّل
+   `keycloak-sync` (ينشئ العميل `ehimaya-grafana`)، يعيد بناء اللوحة (سياسة CSP تسمح بإطار Grafana)، ويشغّل الملف.
+4. **التحقق:** افتح `https://grafana.<النطاق>`: يحوّلك إلى صفحة دخول المنظومة، ثم مجلدان: «ء-حماية · تقني» (سبع لوحات)
+   و«ء-حماية · العمليات واللجان» (ثلاث). الخدمة `grafana-init` تضبط من يفتح كل مجلد ثم تتوقف:
+   `$DC --profile monitoring logs grafana-init` يقول `ehimaya-tech in place` و `ehimaya-ops in place`. في اللوحة: «سجلات
+   المنظومة» ← تبويب «لوحات المراقبة»، و«لوحة القيادة» (حوصلة اللجنة حسب الولاية والعمليات) و«قاعة العمليات».
+
+من يرى ماذا: مدير النظام (Admin في Grafana) يرى كل اللوحات؛ مسؤول الأمن (Editor) شاشة مدير النظام في الخدمات والحسابات
+والدخول والتنبيهات، ولوحة الهوية؛ الوالي حوصلة اللجنة الجهوية لولايته والعمليات؛ الوزير حوصلة اللجنة الوطنية؛ القاعات
+لوحة العمليات بولاياتها، ولا لوحة تقنية لهم. مدير النظام يحجب أي لوحة أو إحصائية لدور أو حساب أو ولاية من صفحة
+الصلاحيات («محتويات لوحات Grafana»). يحجب مدير النظام أيّا من الأماكن الثلاثة من صفحة الصلاحيات (الفكرة «لوحات
+المراقبة Grafana»)، فيُرفض الدخول إلى Grafana نفسه لمن لم يبق له أي مكان. حساب `admin` المحلي لـ Grafana للطوارئ فقط
+(نموذج الدخول بكلمة السر مغلق، و basic auth لا يقبله Caddy من الخارج: يخدم `grafana-init` داخل الشبكة فقط).
+
+**الشاشات الحائطية:** متصفح الشاشة يفتح `https://grafana.<النطاق>/d/ehimaya-operations?kiosk` بعد الدخول مرة بحساب
+المنظومة. الخلفية النهارية بإضافة `&theme=light`، والداكنة `&theme=dark`.
+
+**Grafana المكتب القائم:** نفس ملفات `infra/grafana/dashboards/*.json` تُستورد فيه (Dashboards ← New ← Import)، ويختار
+عند الاستيراد مصدر Prometheus الذي يجمع مقاييس المنظومة (متغير `datasource`).
+
+#### دعم تقني
+
+- **الإطار في اللوحة يعرض صفحة دخول فارغة أو «refused to connect»:** صفحة دخول Keycloak لا تُعرض داخل إطار (حماية).
+  اضغط «الدخول إلى Grafana» فوق الإطار مرة واحدة، ثم ارجع: يعيد الإطار التحميل بجلستك.
+- **«Login failed: user not found / no role»:** حساب بلا أي مكان من الثلاثة (أو حجبه مدير النظام). تحقق من دور الحساب ومن
+  صفحة الصلاحيات (الفكرة «لوحات المراقبة Grafana»).
+- **لوحة لجنة أو قاعة تقول «محجوب أو لا معطى» في كل خاناتها:** الإذن يُنشر بعد أول دخول بنحو 30 ثانية (الحلقة
+  `statistics`)؛ أعد التحميل. إن بقي: الحلقة موقوفة (صفحة الصلاحيات، الفكرة «لوحات المراقبة Grafana») أو الإحصائية
+  محجوبة عن الحساب («محتويات لوحات Grafana»).
+- **`grafana-init` يتوقف بـ `folder ehimaya-tech not provisioned`:** Grafana لم يقرأ `provisioning/dashboards`؛ تحقق من
+  تركيب `infra/grafana/dashboards` في الحاوية ثم `$DC --profile monitoring up -d grafana grafana-init`.
+- **`keycloak-sync` يقول `GRAFANA_OAUTH_SECRET must be at least 16`:** أعد توليده بـ `openssl rand -hex 32` في `.env` ثم
+  `docker compose ... up -d keycloak-sync grafana`.
+- **لوحة «الخادم والحاويات» دون حاويات:** cAdvisor يقرأ `/sys` و `/var/lib/docker`؛ تحقّق من
+  `docker compose ... logs cadvisor`. على Docker بـ cgroup v2 يكفي التركيب الموجود.
 
 ### 11.7 السجلات وسجل التغييرات (`docs/phase-h/design-h5.md`)
 
@@ -2161,6 +2214,15 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 | خدمة `ai` لا تبدأ | `$DC --profile ai logs --tail 50 ai` | تنزيل النماذج جارٍ | انتظر (عدة GB أول مرة، القسم 9) |
 | بطاقة «مهلة الخمول» تقول إن Keycloak لم يقبل التغيير | `$DC logs api 2>&1` وابحث عن `keycloak.session_idle_refused` | `reason: http_403` | حساب الخدمة دون `manage-realm`: امنحه كما في القسم 8، ثم احفظ المدة من جديد |
 | | | `token_401` أو `ConnectError` | سر `KEYCLOAK_ADMIN_CLIENT_SECRET` أو `KEYCLOAK_ADMIN_URL` (القسم 6.1)، ثم `$DC up -d api` |
+| لوحة «النسخ الاحتياطي» في Grafana: «آخر نسخة أساسية منذ» يتجاوز 26 ساعة (التنبيه `BaseBackupMissing`) | `$DC logs --tail 30 backup` | `no pg_hba.conf entry for replication connection` | خادم أقدم من 2026-12-07: صورة PostgreSQL دون سطر `replication`. حدّث (13.3) ثم `$DC build postgres && $DC up -d postgres backup`، وجرّب `$DC exec -u postgres backup sh /backup/backup.sh once` |
+| | | `could not connect` أو `password authentication failed` | `POSTGRES_PASSWORD` في `.env` يختلف عن كلمة سر `postgres` في القاعدة (القسم 13) |
+| إطار «لوحات المراقبة» في اللوحة فارغ أو «refused to connect» | `curl -sI https://<GRAFANA_HOST>/login` | `200` أو `302` | صفحة دخول Keycloak لا تُعرض في إطار: «الدخول إلى Grafana» فوق الإطار مرة واحدة (11.6.1) |
+| | | `502` | Grafana متوقف: `$DC --profile monitoring up -d grafana` ثم `$DC --profile monitoring logs --tail 30 grafana` |
+| | | لا جواب أو اسم غير معروف | سجل DNS لـ `GRAFANA_HOST` (11.6.1، و19.4) |
+| لوحات Grafana للقاعة أو اللجنة فارغة («محجوب أو لا معطى») | `$DC exec prometheus wget -qO- 'http://localhost:9090/api/v1/query?query=count(ehimaya_grafana_allow)'` | `0` أو لا نتيجة | لا حساب دخل Grafana خلال يومين، أو الحلقة `statistics` موقوفة: ادخل مرة ثم انتظر 30 ثانية؛ تحقق من الفكرة في صفحة الصلاحيات |
+| | | عدد موجب | الإحصائية أو اللوحة محجوبة عن هذا الحساب أو دوره («محتويات لوحات Grafana» في صفحة الصلاحيات) |
+| Grafana يرفض الدخول «Login failed» | `$DC logs --tail 20 api 2>&1` وابحث عن `grafana-user` | `403` | الحساب بلا مكان من الأماكن الثلاثة أو حُجبت عنه الفكرة «لوحات المراقبة Grafana» في صفحة الصلاحيات |
+| | | `401 mfa_required` | الحساب دون مصادقة ثنائية: فعّلها (القسم 8) |
 
 ### 19.7.1 هاتف أندرويد بوابةً للرسائل القصيرة (عرض فقط)
 

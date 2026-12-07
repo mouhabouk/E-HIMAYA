@@ -101,6 +101,25 @@
 	reverse_proxy dashboard:8080
 }
 
+# Grafana (profile "monitoring", docs/monitoring/grafana.md): the monitoring dashboards. Grafana signs in through
+# Keycloak and sets its own security headers; only the dashboard may frame it (its frame-ancestors). /metrics stays
+# internal (scraped by Prometheus on the internal network).
+{$GRAFANA_HOST} {
+	import edge
+	@metrics path /metrics /metrics/*
+	handle @metrics {
+		respond 404
+	}
+	# Basic auth is for grafana-init inside the network only (folder permissions); from outside, Keycloak alone.
+	@basic header Authorization "Basic *"
+	handle @basic {
+		respond 403
+	}
+	handle {
+		reverse_proxy grafana:3000
+	}
+}
+
 {$PORTAL_HOST} {
 	import edge
 	reverse_proxy portal:8080

@@ -37,3 +37,26 @@ scrape_configs:
   - job_name: backup
     static_configs:
       - targets: ["backup-metrics:9100"]
+  # The server and its containers (node-exporter, cAdvisor) and the monitoring services themselves, for the Grafana
+  # dashboards (infra/grafana, docs/monitoring/grafana.md).
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+  - job_name: cadvisor
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["cadvisor:8080"]
+    metric_relabel_configs:
+      # Only the containers of a compose service (not cAdvisor's cgroup tree of the host).
+      - source_labels: [container_label_com_docker_compose_service]
+        regex: ""
+        action: drop
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
+  - job_name: grafana
+    static_configs:
+      - targets: ["grafana:3000"]

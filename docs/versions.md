@@ -28,6 +28,7 @@
 | اختبار الحمل (خارج المنظومة) | `grafana/k6:2.3.0` | AGPL-3.0 |
 | فحص الثغرات في CI | `aquasecurity/trivy-action` 0.36.0 | Apache-2.0 |
 | المراقبة (المرحلة 10، ملف `monitoring` في الإنتاج) | `prom/prometheus:v3.5.0` و `prom/alertmanager:v0.28.1` و `prom/node-exporter:v1.9.1` (مقاييس النسخ الاحتياطي)، مثبتة بالبصمة | Apache-2.0 |
+| لوحات المراقبة (ملف `monitoring` في الإنتاج، `docs/monitoring/grafana.md`): Grafana يقرأ Prometheus و Loki، الخادم والحاويات؛ عشر لوحات في مجلدين (تقني، العمليات واللجان) تضبط صلاحياتهما الخدمة `grafana-init` بالصورة نفسها | `grafana/grafana:13.2.7` و `prom/node-exporter:v1.13.1` و `gcr.io/cadvisor/cadvisor:v0.55.1`، مثبتة بالبصمة | AGPL-3.0 (Grafana، دون تعديل، عملية مستقلة) / Apache-2.0 |
 | تجميع السجلات (ملف `logs` في الإنتاج والعرض، `docs/phase-h/design-h5.md`) | `grafana/loki:3.5.7` و `grafana/alloy:v1.11.3` | AGPL-3.0 (Loki، دون تعديل) / Apache-2.0 |
 | الإصدار والنشر (`.github/workflows/release.yml`، `docs/cicd.md`) | `docker/build-push-action` v6، `sigstore/cosign-installer` v3، `actions/attest-build-provenance` v3 | Apache-2.0 / MIT |
 | فحص الأمان الديناميكي (المرحلة 10، يدوي قبل الإصدار) | `ghcr.io/zaproxy/zaproxy:2.16.1` (يمكن تغييرها بـ `ZAP_IMAGE`، انظر `infra/security/zap/run.sh`) | Apache-2.0 |

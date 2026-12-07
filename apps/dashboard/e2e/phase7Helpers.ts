@@ -149,6 +149,9 @@ export function commonAnswer(
     });
   // Environment strip (backlog G3): production-like, no strip.
   if (method === "GET" && pathname === "/api/v1/app/environment") return json(route, { banner: null });
+  // Grafana frames (GRAF): no Grafana on the test stack, so the frames say it is off.
+  if (method === "GET" && /^\/api\/v1\/staff\/monitoring\/(technical|command|room)$/.test(pathname))
+    return json(route, { url: null, boards: [] });
   // The «Strategies» menu group (phase S): no item added by the system administrator.
   if (method === "GET" && pathname === "/api/v1/staff/strategies")
     return json(route, { items: [], can_manage: false });

@@ -367,15 +367,16 @@
 | `maps` | خادم خرائط محلي (بلاطات وخطوط وقمر صناعي) لتعمل الخريطة دون إنترنت (`docs/offline-maps.md`) |
 | إن تعطّلت | المسارات تقريبية، والخرائط من المصادر العامة إن وُجد إنترنت |
 
-### 4.16 المراقبة: Prometheus و Alertmanager و `backup-metrics`
+### 4.16 المراقبة: Prometheus و Alertmanager و Grafana
 
 | البند | الوصف |
 |---|---|
-| الخدمات | `prometheus` و `alertmanager` و `backup-metrics` |
-| ماذا تفعل | Prometheus يجمع المقاييس من `api` و `worker` و `mediamtx` و `backup-metrics` كل دقيقة؛ Alertmanager يرسل التنبيهات |
+| الخدمات | `prometheus` و `alertmanager` و `backup-metrics` و `grafana` و `grafana-init` و `node-exporter` و `cadvisor` |
+| ماذا تفعل | Prometheus يجمع المقاييس من `api` و `worker` و `mediamtx` و `backup-metrics` و Keycloak، ومن `node-exporter` (الخادم: المعالج والذاكرة والقرص والشبكة) و `cadvisor` (كل حاوية) كل دقيقة؛ Alertmanager يرسل التنبيهات؛ `grafana` يعرض عشر لوحات بخلفيتين داكنة ونهارية (تقنية، وحوصلة اللجنتين الجهوية والوطنية، والعمليات)؛ `grafana-init` يضبط عند كل تشغيل من يفتح كل مجلد ثم يتوقف |
+| أين تُرى | تبويب «لوحات المراقبة» في سجلات المنظومة، نافذة القائد في `/command`، والشاشة الكبيرة في `/map/room`؛ وكل لوحة على `https://GRAFANA_HOST` (الدخول بحساب المنظومة عبر Keycloak فقط)، وكلها قابلة للحجب من صفحة الصلاحيات |
 | القواعد | `infra/monitoring/alerts.yml` (منها `WalArchiveLag` و `BaseBackupMissing`)؛ الوجهة في `alertmanager.yml` (البريد) |
-| أين | ملف `monitoring` في `compose.prod.yml`؛ لا منفذ منشور |
-| الإعداد | الأسرار في `infra/monitoring/secrets/` (ملكية 65534، صلاحية 0400)، من `METRICS_TOKEN` و `MEDIAMTX_API_PASSWORD` |
+| أين | ملف `monitoring` في `compose.prod.yml`؛ لا منفذ منشور، و Grafana خلف Caddy على اسمه الخاص (§11.6.1) |
+| الإعداد | الأسرار في `infra/monitoring/secrets/` (ملكية 65534، صلاحية 0400)، من `METRICS_TOKEN` و `MEDIAMTX_API_PASSWORD`؛ و `GRAFANA_HOST` و `GRAFANA_OAUTH_SECRET` و `GRAFANA_ADMIN_PASSWORD` يكتبها `10-monitoring.sh` |
 | التحقق | كل الأهداف `up` (الدليل 3، المرحلة 11) |
 | إن تعطّلت | المنظومة تعمل، لكن لا أحد يُنبَّه إن توقفت النسخ |
 

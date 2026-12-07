@@ -204,6 +204,9 @@ services:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:?set KEYCLOAK_ADMIN_CLIENT_SECRET}
+      # The Grafana client (profile "monitoring" of compose.prod.yml): created once both are set.
+      GRAFANA_HOST: ${GRAFANA_HOST:-}
+      GRAFANA_OAUTH_SECRET: ${GRAFANA_OAUTH_SECRET:-}
       # The staff realm's SMTP server (password reset, e-mail verification), the same as the API's (2026-12-07).
       SMTP_HOST: ${SMTP_HOST:-mailpit}
       SMTP_PORT: ${SMTP_PORT:-1025}

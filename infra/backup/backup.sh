@@ -30,6 +30,9 @@ metrics() {
   if [ -n "$wal" ]; then
     last_wal=$(stat -c %Y "$WAL_DIR/$wal")
   fi
+  # The monitoring dashboards (infra/grafana): how many base backups are kept and the size of the archive.
+  bases=$(ls -1 "$BASE_DIR" 2>/dev/null | grep -vc '^\.' || true)
+  archive_bytes=$(du -sb "$ARCHIVE_DIR" 2>/dev/null | cut -f1 || echo 0)
   tmp="$METRICS_DIR/.ehimaya_backup.prom.$$"
   {
     echo "# HELP ehimaya_backup_last_base_timestamp_seconds End of the newest complete base backup."
@@ -38,6 +41,12 @@ metrics() {
     echo "# HELP ehimaya_backup_last_wal_timestamp_seconds Time the newest WAL segment reached the archive."
     echo "# TYPE ehimaya_backup_last_wal_timestamp_seconds gauge"
     echo "ehimaya_backup_last_wal_timestamp_seconds $last_wal"
+    echo "# HELP ehimaya_backup_base_count Base backups kept in the archive."
+    echo "# TYPE ehimaya_backup_base_count gauge"
+    echo "ehimaya_backup_base_count ${bases:-0}"
+    echo "# HELP ehimaya_backup_archive_bytes Size of the archive (base backups and WAL)."
+    echo "# TYPE ehimaya_backup_archive_bytes gauge"
+    echo "ehimaya_backup_archive_bytes ${archive_bytes:-0}"
   } > "$tmp"
   mv "$tmp" "$METRICS_DIR/ehimaya_backup.prom"
 }

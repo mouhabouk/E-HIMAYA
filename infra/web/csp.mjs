@@ -13,6 +13,7 @@
 //                  media itself is not governed by the CSP, only the WHEP/HLS HTTP requests are
 //   CSP_TELEPHONY_SRC space-separated origins of the SIP-over-WebSocket server of the softphone (phase 7, e.g.
 //                  wss://sip.example.tn); the RTP media itself is not governed by the CSP
+//   CSP_FRAME_SRC   space-separated origins the app may frame (the Grafana monitoring dashboards of the dashboard)
 //   CSP_MICROPHONE  "self" lets the app's own pages use the microphone (dashboard softphone); empty = denied
 // The output also carries the Permissions-Policy header (no camera, geolocation, payment or USB in any case).
 import { createHash } from "node:crypto";
@@ -62,6 +63,7 @@ const media = list("CSP_MEDIA_SRC");
 const streams = list("CSP_STREAM_SRC");
 // SIP WebSocket (ws:/wss:): origin() keeps the scheme.
 const telephony = list("CSP_TELEPHONY_SRC");
+const frames = list("CSP_FRAME_SRC");
 const microphone = env("CSP_MICROPHONE");
 if (microphone && microphone !== "self") {
   console.error(`csp: CSP_MICROPHONE must be empty or "self", not ${microphone}`);
@@ -89,7 +91,7 @@ const directives = {
   "connect-src": unique(["'self'", api, ws, issuer, tus, ...map, ...media, ...streams, ...telephony]),
   // MapLibre's worker is a same-origin chunk (src/lib/maplibre.ts).
   "worker-src": "'self'",
-  "frame-src": "'none'",
+  "frame-src": frames.length ? unique(frames) : "'none'",
   "frame-ancestors": "'none'",
   "object-src": "'none'",
   "base-uri": "'self'",
