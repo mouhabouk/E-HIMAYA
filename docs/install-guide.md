@@ -1635,6 +1635,8 @@ ssh -L 8000:localhost:8000 -L 8080:localhost:8080 -L 8090:localhost:8090 ehimaya
 | `permission denied while trying to connect to the Docker daemon socket` | المستخدم ليس في مجموعة `docker` بعد، أو لم يُعِد الدخول (المجموعة تُقرأ عند الدخول فقط) | `sudo usermod -aG docker $USER` ثم `exit` وادخل من جديد؛ `groups` يُظهر `docker`. على WSL: `wsl --shutdown` من PowerShell ثم افتح Ubuntu من جديد، أو `newgrp docker` للنافذة الحالية وحدها |
 | `Permission denied` على سكربت في `scripts/install/` | صلاحية التنفيذ غائبة | `bash scripts/install/<السكربت>.sh`، أو `chmod +x scripts/install/*.sh` |
 | `findmnt /data /var/lib/docker` لا يطبع شيئا رغم أن كليهما مركّب | `findmnt` بمعاملين يبحث عن **مصدر وهدف** معا، لا عن مجلدين | مجلد واحد في كل أمر: `findmnt /data` ثم `findmnt /var/lib/docker` (القسم 0.2، السطر 6) |
+| `command not found` لأمر Windows (`Import-Certificate`، `ipconfig`، `Resolve-DnsName`) | أمر Windows كُتب داخل جلسة SSH على الخادم (العكس) | نافذة PowerShell محلية جديدة، والسطر يبدأ بـ `PS C:\>` |
+| `09-production-deploy.sh` يتوقف عند `3/7` بـ `sed: unknown option to s` | نسخة قديمة من `00-common.sh` تكتب `.env` بـ `sed` والفاصل `\|`، وقيمة `TUSD_CORS_ORIGIN_REGEX` تحوي هذا الرمز | حدّث (`git pull --ff-only`)، أو احذف سطر `TUSD_CORS_ORIGIN_REGEX` من `.env` ثم أعد السكربت (القسم 11، «دعم تقني») |
 | بعد لصق عدة أسطر لم يُنفَّذ إلا الأول | السطر الأول فتح شاشة جديدة (`tmux`، `ssh`) | سطر واحد ثم Enter (القسم 0.1) |
 
 ### 19.3 Docker و compose
@@ -1756,7 +1758,7 @@ ipconfig /flushdns                                       # بعد كل تصحي�
 | النتيجة | المعنى | ما تفعله |
 |---|---|---|
 | `NXDOMAIN` أو `Non-existent domain` | الخادم المسؤول يقول إن الاسم غير موجود | السجل A غائب في منطقة `site.himaya`، أو السؤال ذهب إلى خادم عام (`8.8.8.8`) لا يعرف المنطقة: احذف الخوادم العامة من netplan (القسم 11.1، الخطوة 4) |
-| ينجح مع `<AD_IP>` ويفشل دونه | الجهاز لا يسأل خادم AD | الخادم: netplan (القسم 11.1). الحاسوب عبر VPN: DNS الذي يدفعه VPN، أو سطر في ملف `hosts` (القسم 11.1، الخطوة 5) |
+| ينجح مع `<AD_IP>` ويفشل دونه (سطر `Server:` يُظهر الموجّه لا خادم AD) | الجهاز لا يسأل خادم AD: DHCP يوزّع عنوان الموجّه | الخادم: netplan (القسم 11.1). الحاسوب: أن يوزّع DHCP عنوان خادم AD، أو أن يمرّر الموجّه المنطقة إليه؛ مؤقتا سطر في ملف `hosts` (PowerShell كمسؤول، القسم 11.1، الخطوة 5) ثم `ping -n 1 dashboard.site.himaya` |
 | `SERVFAIL` أو `timed out` لأسماء خارجية (`github.com`) | خادم AD بلا مخرج إلى الإنترنت ولا موجّه | `Set-DnsServerForwarder` على خادم AD (القسم 11.1، الخطوة 2) |
 | يجيب بعنوان قديم | ذاكرة مؤقتة | `ipconfig /flushdns` على الحاسوب، `Clear-DnsServerCache -Force` على AD، `sudo resolvectl flush-caches` على الخادم |
 | يجيب بالعنوان الصحيح والمتصفح لا يفتح | الأسماء سليمة، المشكلة بعدها | الحالة 19.4.3 ثم 19.5 |
@@ -1871,7 +1873,8 @@ curl -sSIL http://api.site.himaya/health/ready | grep -iE '^(HTTP|location)'
 
 | النتيجة | المعنى | ما تفعله |
 |---|---|---|
-| `Invalid parameter: redirect_uri` | عنوان اللوحة أو البوابة غير مسجّل في عميل Keycloak | Keycloak، الفضاء `ehimaya-staff` (والبوابة `ehimaya-public`)، Clients، عميل اللوحة: Valid redirect URIs = `https://<DASHBOARD_HOST>/*` و Web origins = `https://<DASHBOARD_HOST>` (`docs/deploy-production.md`) |
+| `Invalid parameter: redirect_uri` بعد `09-production-deploy.sh` | السكربت توقف قبل الخطوة `6/7` التي تسجّل العناوين في Keycloak | أعد `scripts/install/09-production-deploy.sh` حتى يظهر `✔ ehimaya-dashboard → https://...` |
+| `Invalid parameter: redirect_uri` (يدويا) | عنوان اللوحة أو البوابة غير مسجّل في عميل Keycloak | Keycloak، الفضاء `ehimaya-staff` (والبوابة `ehimaya-public`)، Clients، عميل اللوحة: Valid redirect URIs = `https://<DASHBOARD_HOST>/*` و Web origins = `https://<DASHBOARD_HOST>` (`docs/deploy-production.md`) |
 | `Invalid parameter: redirect_uri` عند الدخول من تطبيق المواطن على الهاتف | عميل `ehimaya-mobile` ما زال يحمل رابط العودة القديم `tn.ehimaya.app:/oauth2redirect` (تثبيت سابق لـ 2026-12-07، حين صار معرّف التطبيق `tn.ehimaya.citoyen`) | أعد `scripts/install/09-production-deploy.sh` (الخطوة 6/7 تضبطه)، أو يدويًا: Keycloak، الفضاء `ehimaya-public`، Clients، `ehimaya-mobile`: Valid redirect URIs = `tn.ehimaya.citoyen:/oauth2redirect` |
 | `400` من الواجهة البرمجية مع `detail` | معطيات ناقصة أو بصيغة خاطئة | اقرأ `detail`: يسمّي الحقل |
 
@@ -2025,7 +2028,7 @@ scp ehimaya@<عنوان الخادم>:/opt/ehimaya/caddy-root.crt .
 Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMachine\Root     # PowerShell كمسؤول
 ```
 
-ثم أعد فتح المتصفح. الملف شهادة عامة لا سر فيها، لكنه يمنح الثقة لكل ما توقّعه هذه السلطة: لا يُثبَّت إلا على أجهزة
+ثم أغلق المتصفح كليا (كل نوافذه) وأعد فتحه. الملف شهادة عامة لا سر فيها، لكنه يمنح الثقة لكل ما توقّعه هذه السلطة: لا يُثبَّت إلا على أجهزة
 التجربة، ويُحذف بعدها.
 
 على هاتف أندرويد: انقل `caddy-root.crt` إلى الهاتف، ثم الإعدادات ← الأمان ← التشفير وبيانات الاعتماد ← تثبيت شهادة ←
