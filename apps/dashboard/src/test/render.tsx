@@ -1036,6 +1036,7 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     // Phase H5: system logs and the change journal.
     systemLogs: vi.fn(() => Promise.resolve({ items: [], query: "" })),
     systemLogSummary: vi.fn(() => Promise.resolve({ hours: 24, services: [] })),
+    monitoringFrames: vi.fn(() => Promise.resolve({ url: null, boards: [] })),
     changes: vi.fn(() => Promise.resolve({ items: [], next_cursor: null })),
     changeSummary: vi.fn(() =>
       Promise.resolve({

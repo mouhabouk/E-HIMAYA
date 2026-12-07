@@ -3,8 +3,10 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
+import { GrafanaFrame } from "../components/GrafanaFrame";
 import { PageTitle } from "../components/PageTitle";
 import { useServices } from "../context/services";
+import { useMyFeatures } from "../lib/features";
 import { useDebounced, useFormat } from "../lib/hooks";
 import {
   systemKeys,
@@ -44,6 +46,9 @@ export function SystemLogsPage() {
   const fmt = useFormat();
   const base = useId();
   const [params, setParams] = useSearchParams();
+  // The tab «لوحات المراقبة» (Grafana, catalogue key system_logs.grafana): hidden, only the logs stay.
+  const grafanaShown = !useMyFeatures().hidden.has("system_logs.grafana");
+  const view = grafanaShown && params.get("tab") === "grafana" ? "grafana" : "logs";
   const [filters, setFilters] = useState<LogFilters>({
     service: params.get("service") ?? "",
     level: (params.get("level") as LogLevel | null) ?? "",
@@ -92,6 +97,26 @@ export function SystemLogsPage() {
         </PageTitle>
       </div>
       <p className="muted">{t("systemLogs.intro")}</p>
+      {grafanaShown && (
+        <div role="tablist" aria-label={t("systemLogs.title")} className="tabs">
+          {(["logs", "grafana"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={view === k}
+              data-feature={k === "grafana" ? "system_logs.grafana" : undefined}
+              className={`tabs__tab${view === k ? " tabs__tab--active" : ""}`}
+              onClick={() => setParams(k === "grafana" ? { tab: "grafana" } : {}, { replace: true })}
+            >
+              {k === "grafana" ? t("grafana.tab") : t("grafana.logsTab")}
+            </button>
+          ))}
+        </div>
+      )}
+      {view === "grafana" && <GrafanaFrame place="technical" height={860} />}
+      {view === "logs" && (
+        <>
       {off && <p className="alert alert--warning">{t("systemLogs.off")}</p>}
 
       {summary.isSuccess && (
@@ -272,6 +297,8 @@ export function SystemLogsPage() {
             </tbody>
           </table>
         </div>
+      )}
+        </>
       )}
     </div>
   );

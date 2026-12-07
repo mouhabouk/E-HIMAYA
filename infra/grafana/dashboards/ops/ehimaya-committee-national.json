@@ -1,0 +1,5257 @@
+{
+  "uid": "ehimaya-committee-national",
+  "title": "ء-حماية · حوصلة اللجنة الوطنية",
+  "description": "ما يساعد اللجنة الوطنية على أخذ القرار حسب مستوى الأزمة: الولايات بأعلى مستوى فيها، ترتيبها حسب الثقل، الحصيلة الوطنية وتطوّرها، الإجلاء والإيواء، الوسائل والنقائص ووسائل الهياكل الشريكة، القرارات وآجالها، التعليمات غير المؤكَّدة، مقارنة الولايات، تطوّر المستوى في كل ولاية والطقس.",
+  "tags": [
+    "e-himaya",
+    "ops",
+    "committee",
+    "national"
+  ],
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "30s",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "timezone": "browser",
+  "fiscalYearStartMonth": 0,
+  "liveNow": false,
+  "weekStart": "monday",
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {
+          "text": "Prometheus",
+          "value": "prometheus"
+        },
+        "hide": 0,
+        "refresh": 1,
+        "options": []
+      },
+      {
+        "name": "loki",
+        "label": "Loki",
+        "type": "datasource",
+        "query": "loki",
+        "current": {
+          "text": "Loki",
+          "value": "loki"
+        },
+        "hide": 2,
+        "refresh": 1,
+        "options": []
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "ء-حماية",
+      "type": "dashboards",
+      "tags": [
+        "e-himaya",
+        "ops"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "الولايات في أزمة",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "أعلى مستوى وطني",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"crisis_level\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#1976D2",
+                "value": 1
+              },
+              {
+                "color": "#F5B400",
+                "value": 2
+              },
+              {
+                "color": "#F08C00",
+                "value": 3
+              },
+              {
+                "color": "#7F1D1D",
+                "value": 4
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "لا أزمة معلنة",
+                  "color": "#188038",
+                  "index": 0
+                },
+                "1": {
+                  "text": "1 · مراقبة",
+                  "color": "#1976D2",
+                  "index": 1
+                },
+                "2": {
+                  "text": "2 · تأهب",
+                  "color": "#F5B400",
+                  "index": 2
+                },
+                "3": {
+                  "text": "3 · تدخل واسع",
+                  "color": "#F08C00",
+                  "index": 3
+                },
+                "4": {
+                  "text": "4 · كارثة كبرى",
+                  "color": "#7F1D1D",
+                  "index": 4
+                }
+              }
+            }
+          ],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "valueSize": 40
+        }
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "type": "stat",
+      "title": "ولايات في أزمة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(count((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"crisis_level\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 1
+              },
+              {
+                "color": "#D7141A",
+                "value": 3
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 5,
+        "y": 1,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "type": "stat",
+      "title": "ولايات في المستوى 3 أو 4",
+      "description": "من اختصاص اللجنة الوطنية: تدخل واسع أو كارثة كبرى.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(count((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) >= 3) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"crisis_level\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#D7141A",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 9,
+        "y": 1,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "type": "stat",
+      "title": "ولايات في حالة كارثة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(count((ehimaya_crisis_op_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) == 2) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"crisis_level\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#7F1D1D",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 13,
+        "y": 1,
+        "w": 4,
+        "h": 5
+      }
+    },
+    {
+      "type": "stat",
+      "title": "المحاور المفتوحة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum ((ehimaya_crisis_axes{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"crisis_level\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 17,
+        "y": 1,
+        "w": 3,
+        "h": 5
+      }
+    },
+    {
+      "type": "stat",
+      "title": "آخر احتساب للأرقام",
+      "description": "تُحتسب الأرقام كل 30 ثانية من محاور الأزمة نفسها التي تقرؤها شاشة القيادة. إن تجاوز 10 دقائق: حلقة statistics موقوفة أو العامل متوقف.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(time() - max(ehimaya_crisis_updated_timestamp_seconds)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"crisis_level\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 120
+              },
+              {
+                "color": "#D7141A",
+                "value": 600
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "الولايات ملوّنة بأعلى مستوى فيها",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((max by (gov) ((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) > 0) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"crisis_level\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{gov}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#1976D2",
+                "value": 1
+              },
+              {
+                "color": "#F5B400",
+                "value": 2
+              },
+              {
+                "color": "#F08C00",
+                "value": 3
+              },
+              {
+                "color": "#7F1D1D",
+                "value": 4
+              }
+            ]
+          },
+          "decimals": 0,
+          "max": 4,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "لا أزمة معلنة",
+                  "color": "#188038",
+                  "index": 0
+                },
+                "1": {
+                  "text": "1 · مراقبة",
+                  "color": "#1976D2",
+                  "index": 1
+                },
+                "2": {
+                  "text": "2 · تأهب",
+                  "color": "#F5B400",
+                  "index": 2
+                },
+                "3": {
+                  "text": "3 · تدخل واسع",
+                  "color": "#F08C00",
+                  "index": 3
+                },
+                "4": {
+                  "text": "4 · كارثة كبرى",
+                  "color": "#7F1D1D",
+                  "index": 4
+                }
+              }
+            }
+          ],
+          "noValue": "لا ولاية في أزمة"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 8,
+        "h": 9
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "ترتيب الولايات حسب الثقل",
+      "description": "التدخلات الجارية في المحاور المفتوحة إلى الوسائل المسخّرة (نفس ترتيب شاشة القيادة).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((topk(10, sum by (gov) ((ehimaya_crisis_figure{figure=\"incidents_open\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) / clamp_min(sum by (gov) ((ehimaya_crisis_figure{figure=\"resources\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))), 1)) > 0) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weight\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{gov}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "continuous-YlRd"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 2,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 8,
+        "y": 6,
+        "w": 8,
+        "h": 9
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "مستوى الأزمة حسب الولاية عبر الزمن",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max by (gov) ((ehimaya_crisis_level{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) > 0) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"crisis_level\"} == 1)",
+          "refId": "A",
+          "legendFormat": "{{gov}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#1976D2",
+                "value": 1
+              },
+              {
+                "color": "#F5B400",
+                "value": 2
+              },
+              {
+                "color": "#F08C00",
+                "value": 3
+              },
+              {
+                "color": "#7F1D1D",
+                "value": 4
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "لا أزمة معلنة",
+                  "color": "#188038",
+                  "index": 0
+                },
+                "1": {
+                  "text": "1 · مراقبة",
+                  "color": "#1976D2",
+                  "index": 1
+                },
+                "2": {
+                  "text": "2 · تأهب",
+                  "color": "#F5B400",
+                  "index": 2
+                },
+                "3": {
+                  "text": "3 · تدخل واسع",
+                  "color": "#F08C00",
+                  "index": 3
+                },
+                "4": {
+                  "text": "4 · كارثة كبرى",
+                  "color": "#7F1D1D",
+                  "index": 4
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0
+          },
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "alignValue": "center",
+        "rowHeight": 0.85,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 16,
+        "y": 6,
+        "w": 8,
+        "h": 9
+      }
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "الحصيلة الوطنية",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "الوفيات",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"deceased\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#7F1D1D",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 12,
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "إصابات خطيرة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"injured_serious\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#D7141A",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 13,
+      "gridPos": {
+        "x": 4,
+        "y": 16,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "نُقلوا إلى المستشفى",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"transported\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#C2185B",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 14,
+      "gridPos": {
+        "x": 8,
+        "y": 16,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "أُنقذوا",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"rescued\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 15,
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "محاصرون",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"trapped\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#7838A0",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 16,
+      "gridPos": {
+        "x": 16,
+        "y": 16,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "كل الإصابات",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"injured\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#F08C00",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 17,
+      "gridPos": {
+        "x": 20,
+        "y": 16,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "تطوّر الحصيلة البشرية",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"deceased\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "A",
+          "legendFormat": "الوفيات"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"injured_serious\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "B",
+          "legendFormat": "إصابات خطيرة"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"injured\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "C",
+          "legendFormat": "كل الإصابات"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"rescued\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "D",
+          "legendFormat": "أُنقذوا"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"trapped\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "E",
+          "legendFormat": "محاصرون"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "smooth",
+            "fillOpacity": 28,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "الوفيات"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7F1D1D"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "إصابات خطيرة"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D7141A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "كل الإصابات"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F08C00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "أُنقذوا"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#188038"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "محاصرون"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7838A0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 18,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "id": 19,
+      "type": "row",
+      "title": "الإجلاء والإيواء",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "المُجلَون",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"evacuated\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"evacuation\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#3D63DD",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 20,
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "المؤوَون",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"sheltered\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"evacuation\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00806A",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 21,
+      "gridPos": {
+        "x": 3,
+        "y": 29,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "مراكز الإيواء",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"shelters\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"evacuation\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1E9BF0",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 22,
+      "gridPos": {
+        "x": 6,
+        "y": 29,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "gauge",
+      "title": "امتلاء مراكز الإيواء",
+      "description": "المؤوَون إلى طاقة استيعاب مراكز الإيواء المفتوحة: برتقالي من 70%، أحمر من 90%.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(100 * (sum((ehimaya_crisis_figure{figure=\"sheltered\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) / clamp_min(sum((ehimaya_crisis_figure{figure=\"shelter_capacity\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0), 1)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"evacuation\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 70
+              },
+              {
+                "color": "#D7141A",
+                "value": 90
+              }
+            ]
+          },
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 23,
+      "gridPos": {
+        "x": 9,
+        "y": 29,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "المُجلَون حسب الولاية",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((topk(10, sum by (gov) ((ehimaya_crisis_figure{figure=\"evacuated\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) > 0) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"evacuation\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{gov}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 24,
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 6,
+        "h": 8
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "امتلاء الإيواء حسب الولاية",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((100 * sum by (gov) ((ehimaya_crisis_figure{figure=\"sheltered\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) / clamp_min(sum by (gov) ((ehimaya_crisis_figure{figure=\"shelter_capacity\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))), 1) > 0) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"evacuation\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{gov}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 70
+              },
+              {
+                "color": "#D7141A",
+                "value": 90
+              }
+            ]
+          },
+          "decimals": 0,
+          "max": 100,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 25,
+      "gridPos": {
+        "x": 18,
+        "y": 29,
+        "w": 6,
+        "h": 8
+      }
+    },
+    {
+      "id": 26,
+      "type": "row",
+      "title": "الوسائل والنقائص",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "الوسائل المسخّرة على المحاور",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"resources\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"means\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 27,
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 4,
+        "h": 8
+      }
+    },
+    {
+      "type": "gauge",
+      "title": "نسبة الوسائل المسخّرة",
+      "description": "وسائل وحدات الولاية المسخّرة إلى كل وسائلها: إن تجاوزت 90% فالاحتياط شبه منعدم.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(100 * (sum ((ehimaya_resources{status=\"assigned\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) / clamp_min(sum ((ehimaya_resources{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))), 1)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"means\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 70
+              },
+              {
+                "color": "#D7141A",
+                "value": 90
+              }
+            ]
+          },
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 28,
+      "gridPos": {
+        "x": 4,
+        "y": 38,
+        "w": 4,
+        "h": 8
+      }
+    },
+    {
+      "type": "piechart",
+      "title": "وسائل الوحدات حسب الحالة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (status) ((ehimaya_resources{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"means\"} == 1)",
+          "refId": "A",
+          "legendFormat": "{{status}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "available"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#188038"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "متاحة"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "assigned"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F5B400"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "مسخّرة"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "out_of_service"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D7141A"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "خارج الخدمة"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 29,
+      "gridPos": {
+        "x": 8,
+        "y": 38,
+        "w": 6,
+        "h": 8
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "الوسائل المسخّرة حسب النوع",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((sum by (kind) ((ehimaya_crisis_means{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"means\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{kind}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fire_engine"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "شاحنة إطفاء"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "water_tanker"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "صهريج مياه"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ambulance"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "سيارة إسعاف"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rescue_vehicle"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "سيارة إنقاذ"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "heavy_equipment"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "معدات ثقيلة"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "drone"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "طائرة مسيّرة"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "large_extinguisher"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "مطفأة كبيرة"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "boat"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "زورق"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "command_vehicle"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "سيارة قيادة"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "water_bomber"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "طائرة إطفاء"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "helicopter"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "مروحية"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "other"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "أخرى"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 30,
+      "gridPos": {
+        "x": 14,
+        "y": 38,
+        "w": 5,
+        "h": 8
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "وسائل الهياكل الشريكة",
+      "description": "ما تسخّره مقاعد الهياكل الشريكة في خلية الأزمة (آخر تحيين لكل مقعد).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((sum by (kind) ((ehimaya_crisis_partner_means{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"means\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{kind}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "personnel"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "أفراد"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "vehicles"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "عربات"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "aircraft"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "طائرات"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "boats"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "زوارق"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "machines"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "آليات"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 31,
+      "gridPos": {
+        "x": 19,
+        "y": 38,
+        "w": 5,
+        "h": 8
+      }
+    },
+    {
+      "type": "stat",
+      "title": "الاحتياجات المفتوحة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"needs_open\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"needs\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 32,
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "طلبات الدعم المفتوحة",
+      "description": "طلبات الدعم من ولايات أخرى أو من المستوى الوطني.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"backup_open\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"needs\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 33,
+      "gridPos": {
+        "x": 3,
+        "y": 46,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "النقائص حسب الولاية: احتياجات وطلبات دعم مفتوحة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((topk(10, sum by (gov) ((ehimaya_crisis_figure{figure=~\"needs_open|backup_open\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) > 0) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"needs\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{gov}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "continuous-YlRd"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 34,
+      "gridPos": {
+        "x": 6,
+        "y": 46,
+        "w": 18,
+        "h": 4
+      }
+    },
+    {
+      "id": 35,
+      "type": "row",
+      "title": "القرارات والتعليمات",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "القرارات الصادرة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"decisions\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"decisions\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 36,
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "القرارات المنفّذة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"decisions_done\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"decisions\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 37,
+      "gridPos": {
+        "x": 3,
+        "y": 51,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "قرارات تجاوزت الأجل",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum ((ehimaya_crisis_directives_overdue{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"decisions\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#D7141A",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 38,
+      "gridPos": {
+        "x": 6,
+        "y": 51,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "متوسط مدة التنفيذ",
+      "description": "من صدور القرار إلى تنفيذه، للقرارات المنفّذة في المحاور المفتوحة.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(avg((ehimaya_crisis_directive_done_seconds{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"decisions\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 21600
+              },
+              {
+                "color": "#D7141A",
+                "value": 86400
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 39,
+      "gridPos": {
+        "x": 9,
+        "y": 51,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "piechart",
+      "title": "القرارات والتوصيات حسب الحالة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (status) ((ehimaya_crisis_directives{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"decisions\"} == 1)",
+          "refId": "A",
+          "legendFormat": "{{status}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "issued"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1976D2"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "صادر"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "received"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1F3FA0"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "مستلم"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "in_progress"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F5B400"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "قيد التنفيذ"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "done"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#188038"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "منفّذ"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D7141A"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "تعذّر"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 40,
+      "gridPos": {
+        "x": 0,
+        "y": 55,
+        "w": 24,
+        "h": 7
+      }
+    },
+    {
+      "type": "stat",
+      "title": "تقارير وضع متأخرة",
+      "description": "تواتر تقرير الوضع حسب المستوى (افتراضيا 1: 24 س، 2: 12 س، 3: 6 س، 4: 2 س).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum ((ehimaya_crisis_sitreps_late{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"sitreps\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#D7141A",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 41,
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "تعليمات اللجنة الوطنية غير المؤكَّدة",
+      "description": "تعليمات اللجان في الأيام السبعة الأخيرة التي لم تؤكّد الولاية استلامها.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum ((ehimaya_committee_directives_pending{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"committee_directives\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 42,
+      "gridPos": {
+        "x": 3,
+        "y": 62,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "التعليمات غير المؤكَّدة حسب الولاية",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((sum by (gov) ((ehimaya_committee_directives_pending{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) > 0) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"committee_directives\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{gov}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#F08C00",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 43,
+      "gridPos": {
+        "x": 6,
+        "y": 62,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 44,
+      "type": "row",
+      "title": "مقارنة الولايات",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "title": "مقارنة الولايات في أزمة: المستوى والحصيلة والمتابعة",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max by (gov) (ehimaya_crisis_level and on (gov) ((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0 or (ehimaya_crisis_op_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"crisis_level\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max by (gov) (ehimaya_crisis_op_level and on (gov) ((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0 or (ehimaya_crisis_op_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"crisis_level\"} == 1)",
+          "refId": "B",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (gov) (ehimaya_crisis_figure{figure=\"incidents_open\"} and on (gov) ((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0 or (ehimaya_crisis_op_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"incidents\"} == 1)",
+          "refId": "C",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (gov) (ehimaya_crisis_figure{figure=\"deceased\"} and on (gov) ((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0 or (ehimaya_crisis_op_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"casualties\"} == 1)",
+          "refId": "D",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (gov) (ehimaya_crisis_figure{figure=\"evacuated\"} and on (gov) ((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0 or (ehimaya_crisis_op_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"evacuation\"} == 1)",
+          "refId": "E",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (gov) (ehimaya_crisis_figure{figure=\"resources\"} and on (gov) ((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0 or (ehimaya_crisis_op_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"means\"} == 1)",
+          "refId": "F",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (gov) (ehimaya_crisis_figure{figure=\"needs_open\"} and on (gov) ((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0 or (ehimaya_crisis_op_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"needs\"} == 1)",
+          "refId": "G",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (gov) (ehimaya_crisis_directives_overdue and on (gov) ((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0 or (ehimaya_crisis_op_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"decisions\"} == 1)",
+          "refId": "H",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (gov) (ehimaya_crisis_sitreps_late and on (gov) ((ehimaya_crisis_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0 or (ehimaya_crisis_op_level and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) > 0))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"sitreps\"} == 1)",
+          "refId": "I",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "gov",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time 7": true,
+              "Time 8": true,
+              "Time 9": true
+            },
+            "renameByName": {
+              "gov": "الولاية",
+              "Value #A": "المستوى",
+              "Value #B": "التشغيل",
+              "Value #C": "تدخلات جارية",
+              "Value #D": "وفيات",
+              "Value #E": "مُجلَون",
+              "Value #F": "وسائل",
+              "Value #G": "احتياجات",
+              "Value #H": "قرارات متأخرة",
+              "Value #I": "تقارير متأخرة"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "المستوى",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "0"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "الولاية"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "المستوى"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "لا أزمة معلنة",
+                        "color": "#188038",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "1 · مراقبة",
+                        "color": "#1976D2",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "2 · تأهب",
+                        "color": "#F5B400",
+                        "index": 2
+                      },
+                      "3": {
+                        "text": "3 · تدخل واسع",
+                        "color": "#F08C00",
+                        "index": 3
+                      },
+                      "4": {
+                        "text": "4 · كارثة كبرى",
+                        "color": "#7F1D1D",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#188038",
+                      "value": null
+                    },
+                    {
+                      "color": "#1976D2",
+                      "value": 1
+                    },
+                    {
+                      "color": "#F5B400",
+                      "value": 2
+                    },
+                    {
+                      "color": "#F08C00",
+                      "value": 3
+                    },
+                    {
+                      "color": "#7F1D1D",
+                      "value": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "التشغيل"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "عادي",
+                        "color": "#188038",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "أزمة",
+                        "color": "#F08C00",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "كارثة",
+                        "color": "#D7141A",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#188038",
+                      "value": null
+                    },
+                    {
+                      "color": "#F08C00",
+                      "value": 1
+                    },
+                    {
+                      "color": "#D7141A",
+                      "value": 2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "تدخلات جارية"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "مُجلَون"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "وسائل"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "gradient",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "وفيات"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "transparent",
+                      "value": null
+                    },
+                    {
+                      "color": "#D7141A",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "قرارات متأخرة"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "transparent",
+                      "value": null
+                    },
+                    {
+                      "color": "#D7141A",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "تقارير متأخرة"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "transparent",
+                      "value": null
+                    },
+                    {
+                      "color": "#D7141A",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "احتياجات"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "transparent",
+                      "value": null
+                    },
+                    {
+                      "color": "#D7141A",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md",
+        "footer": {
+          "show": false
+        }
+      },
+      "id": 45,
+      "gridPos": {
+        "x": 0,
+        "y": 71,
+        "w": 24,
+        "h": 9
+      }
+    },
+    {
+      "id": 46,
+      "type": "row",
+      "title": "المتطوعون والغرق",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "متطوعون جاهزون",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum ((ehimaya_gov_performance{figure=\"volunteers_ready\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"volunteers\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#22B455",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 47,
+      "gridPos": {
+        "x": 0,
+        "y": 81,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "متطوعون معتمدون",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum ((ehimaya_gov_performance{figure=\"volunteers_approved\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"volunteers\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 48,
+      "gridPos": {
+        "x": 4,
+        "y": 81,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "متطوعون على المحاور",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum((ehimaya_crisis_figure{figure=\"volunteers\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"volunteers\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00806A",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 49,
+      "gridPos": {
+        "x": 8,
+        "y": 81,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "حوادث الغرق الجارية",
+      "description": "في الولايات الساحلية فقط (ولاية لها شاطئ في سجل الشواطئ). فارغ: ولاية غير ساحلية أو محجوب.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum(((ehimaya_incidents{category=\"drowning\",state=\"open\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) and on (code) (ehimaya_gov_coastal == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"drownings\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1E9BF0",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "ولاية غير ساحلية"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 50,
+      "gridPos": {
+        "x": 12,
+        "y": 81,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "حوادث الغرق (24 ساعة)",
+      "description": "في الولايات الساحلية فقط (ولاية لها شاطئ في سجل الشواطئ). فارغ: ولاية غير ساحلية أو محجوب.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum(((ehimaya_incidents{category=\"drowning\",state=\"day\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) and on (code) (ehimaya_gov_coastal == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"drownings\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "ولاية غير ساحلية"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 51,
+      "gridPos": {
+        "x": 15,
+        "y": 81,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "الغرق حسب الولاية الساحلية (24 ساعة)",
+      "description": "في الولايات الساحلية فقط (ولاية لها شاطئ في سجل الشواطئ). فارغ: ولاية غير ساحلية أو محجوب.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((sum by (gov) (((ehimaya_incidents{category=\"drowning\",state=\"day\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)) and on (code) (ehimaya_gov_coastal == 1))) > 0) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"drownings\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{gov}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 52,
+      "gridPos": {
+        "x": 18,
+        "y": 81,
+        "w": 6,
+        "h": 8
+      }
+    },
+    {
+      "id": 53,
+      "type": "row",
+      "title": "حالة الطقس",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 89,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "أعلى حرارة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max((ehimaya_weather{metric=\"temperature_c\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1E9BF0",
+                "value": null
+              },
+              {
+                "color": "#F5B400",
+                "value": 30
+              },
+              {
+                "color": "#F08C00",
+                "value": 38
+              },
+              {
+                "color": "#D7141A",
+                "value": 44
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 54,
+      "gridPos": {
+        "x": 0,
+        "y": 90,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "أدنى رطوبة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(min((ehimaya_weather{metric=\"humidity_pct\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#D7141A",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 20
+              },
+              {
+                "color": "#188038",
+                "value": 35
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 55,
+      "gridPos": {
+        "x": 3,
+        "y": 90,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "أقوى هبّة ريح",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max((ehimaya_weather{metric=\"gust_kmh\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitykmh",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F5B400",
+                "value": 60
+              },
+              {
+                "color": "#F08C00",
+                "value": 80
+              },
+              {
+                "color": "#D7141A",
+                "value": 100
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 56,
+      "gridPos": {
+        "x": 6,
+        "y": 90,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "أمطار 24 ساعة",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max((ehimaya_weather{metric=\"rain_24h_mm\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthmm",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F5B400",
+                "value": 20
+              },
+              {
+                "color": "#F08C00",
+                "value": 50
+              },
+              {
+                "color": "#D7141A",
+                "value": 80
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 57,
+      "gridPos": {
+        "x": 9,
+        "y": 90,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "مؤشر خطر الحرائق FWI",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max((ehimaya_weather{metric=\"fwi\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1)))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F5B400",
+                "value": 11
+              },
+              {
+                "color": "#F08C00",
+                "value": 21
+              },
+              {
+                "color": "#D7141A",
+                "value": 33
+              },
+              {
+                "color": "#7F1D1D",
+                "value": 50
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 58,
+      "gridPos": {
+        "x": 12,
+        "y": 90,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "مستوى جاهزية الحرائق",
+      "description": "مستوى الجاهزية اليومي النافذ (1 إلى 5)، أعلى مستوى في مناطق الولاية.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max((ehimaya_weather_fire_readiness{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F5B400",
+                "value": 2
+              },
+              {
+                "color": "#F08C00",
+                "value": 3
+              },
+              {
+                "color": "#D7141A",
+                "value": 4
+              },
+              {
+                "color": "#7F1D1D",
+                "value": 5
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 59,
+      "gridPos": {
+        "x": 15,
+        "y": 90,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "اقتراحات إنذار جوية",
+      "description": "اقتراحات الإنذار التي تنتظر قرارا.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum ((ehimaya_weather_alerts{} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))) or vector(0)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 60,
+      "gridPos": {
+        "x": 18,
+        "y": 90,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "مصدر الطقس",
+      "description": "[SIM]: الطقس يأتي من المحاكي لا من مزوّد الرصد.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max(ehimaya_weather_simulated)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1)",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F5B400",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "رصد حقيقي",
+                  "color": "#188038"
+                },
+                "1": {
+                  "text": "[SIM] محاكاة",
+                  "color": "#F5B400"
+                }
+              }
+            }
+          ],
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 61,
+      "gridPos": {
+        "x": 21,
+        "y": 90,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "مؤشر خطر الحرائق حسب الولاية",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((topk(10, max by (gov) ((ehimaya_weather{metric=\"fwi\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{gov}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F5B400",
+                "value": 11
+              },
+              {
+                "color": "#F08C00",
+                "value": 21
+              },
+              {
+                "color": "#D7141A",
+                "value": 33
+              },
+              {
+                "color": "#7F1D1D",
+                "value": 50
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 62,
+      "gridPos": {
+        "x": 0,
+        "y": 94,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "أقوى هبّة ريح حسب الولاية",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((topk(10, max by (gov) ((ehimaya_weather{metric=\"gust_kmh\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{gov}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitykmh",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F5B400",
+                "value": 60
+              },
+              {
+                "color": "#F08C00",
+                "value": 80
+              },
+              {
+                "color": "#D7141A",
+                "value": 100
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 63,
+      "gridPos": {
+        "x": 8,
+        "y": 94,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "أمطار 24 ساعة حسب الولاية",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "sort_desc((topk(10, max by (gov) ((ehimaya_weather{metric=\"rain_24h_mm\"} and on (code) (ehimaya_grafana_scope{login=\"${__user.login}\"} == 1))))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-committee-national\",stat=\"weather\"} == 1))",
+          "refId": "A",
+          "legendFormat": "{{gov}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthmm",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#188038",
+                "value": null
+              },
+              {
+                "color": "#F5B400",
+                "value": 20
+              },
+              {
+                "color": "#F08C00",
+                "value": 50
+              },
+              {
+                "color": "#D7141A",
+                "value": 80
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 64,
+      "gridPos": {
+        "x": 16,
+        "y": 94,
+        "w": 8,
+        "h": 8
+      }
+    }
+  ],
+  "version": 1
+}

@@ -62,8 +62,16 @@ erDiagram
         uuid profile_assignment_id
         jsonb message
     }
+    access__grafana_viewer {
+        text login PK
+        text subject
+        array roles
+        smallint gouvernorat_code FK
+        datetime signed_in_at
+    }
     access__audience ||--o{ access__audience_member : "audience_id"
     access__feature_profile ||--o{ access__feature_rule : "profile_id"
+    geo__gouvernorat ||--o{ access__grafana_viewer : "gouvernorat_code"
     ops__unit ||--o{ access__audience : "unit_id"
 ```
 

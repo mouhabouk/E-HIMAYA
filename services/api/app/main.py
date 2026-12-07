@@ -129,6 +129,9 @@ from app.modules.life.router import router as life_router
 from app.modules.medical.router import me_router as medical_me_router
 from app.modules.medical.router import router as medical_router
 from app.modules.modelcards.router import router as modelcards_router
+from app.modules.monitoring.router import gate_router as monitoring_gate_router
+from app.modules.monitoring.router import router as monitoring_router
+from app.modules.monitoring.statistics import statistics_forever
 from app.modules.notify.cap_router import public_router as cap_public_router
 from app.modules.notify.cap_router import staff_router as cap_staff_router
 from app.modules.notify.delivery import deliver_forever
@@ -300,6 +303,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("tracking-stops", stops_forever),
     ("liaison-exchange", liaison_exchange_forever),
     ("device-silence", silence_forever),
+    ("statistics", statistics_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
 _WORKER_PATHS = ("/health/", "/metrics")
@@ -414,6 +418,13 @@ def create_app() -> FastAPI:
             if response.status_code >= 500:
                 metrics.HTTP_SERVER_ERRORS.labels(area=area).inc()
             if not request.url.path.startswith(_QUIET_PATHS):
+                # The monitoring dashboards (infra/grafana): rate, errors and duration by area of the API.
+                group = metrics.area_of(_route_of(request))
+                metrics.HTTP_REQUESTS.labels(
+                    area=group, method=metrics.method_of(request.method), code=f"{response.status_code // 100}xx"
+                ).inc()
+                metrics.HTTP_REQUEST_SECONDS.labels(area=group).observe(time.perf_counter() - started)
+            if not request.url.path.startswith(_QUIET_PATHS):
                 # One line per request (the logs window, docs/phase-h/design-h5.md §1): the route template, never
                 # the path itself (it may hold an identifier) nor the query string.
                 status_code = response.status_code
@@ -487,6 +498,8 @@ def create_app() -> FastAPI:
         audit_router,
         journal_router,
         syslogs_router,
+        monitoring_router,
+        monitoring_gate_router,
         sqlconsole_router,
         devtools_router,
         privacy_router,

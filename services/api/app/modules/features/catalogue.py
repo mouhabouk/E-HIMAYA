@@ -95,6 +95,18 @@ R = Role
 _PAR_I = "POST /par/incidents/{incident_id}"
 _PAR_M = "POST /@crew/missions/{assignment_id}/par"
 
+
+def _grafana_cards() -> tuple[Spec, ...]:
+    from app.modules.monitoring.stats import BOARDS, STATS, board_key, stat_key
+
+    boards = tuple(
+        card(board_key(b.uid), (f"لوحة «{b.names[0]}»", f"Tableau « {b.names[1]} »", f"Board «{b.names[2]}»"), b.uid)
+        for b in BOARDS
+    )
+    stats = tuple(card(stat_key(st.key), st.names, st.key) for st in STATS)
+    return boards + stats
+
+
 CATALOGUE: tuple[Spec, ...] = (
     # ------------------------------------------------------------------ operations
     page("home", "home", "/", ("الرئيسية", "Accueil", "Home"), ("GET /kpis",)),
@@ -762,6 +774,17 @@ CATALOGUE: tuple[Spec, ...] = (
             ("حذف مكان محفوظ", "Supprimer un lieu", "Delete a saved place"),
             "DELETE /places/{place_id}",
             act_as=R.OPERATOR,
+        ),
+        # The platform pulse on the operations room wall view (map/room, the room's large screen; Grafana,
+        # app/modules/monitoring).
+        tab(
+            "map.room_grafana",
+            (
+                "نبض المنظومة على شاشة القاعة",
+                "Pouls de la plateforme au mur de la salle",
+                "Platform pulse on the room wall",
+            ),
+            "GET /monitoring/room",
         ),
         # OS5 (Yamen 2026-11-17): the layer «طاقة المستشفيات» of the interactive map (the cards, and the live status
         # inside an activated crisis axis).
@@ -1982,6 +2005,13 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         # Self-audit item 3 (2026-12-04): the search of the one register of directives.
         button("command.search", ("البحث", "Recherche", "Search")),
+        # The platform pulse (Grafana, app/modules/monitoring): the health of reception and of the services for the
+        # commander, in light or dark as the screen is.
+        tab(
+            "command.grafana",
+            ("نبض المنظومة (Grafana)", "Pouls de la plateforme (Grafana)", "Platform pulse (Grafana)"),
+            "GET /monitoring/command",
+        ),
     ),
     page(
         "disasters",
@@ -3957,6 +3987,18 @@ CATALOGUE: tuple[Spec, ...] = (
     ),
     # The technical administrators' windows (Yamen, 2026-11-08): their routes are under /api/v1/admin, outside the
     # staff surface this catalogue guards; the pages are listed so that the administrator can hide them.
+    # What Grafana shows, piece by piece (Yamen, 2026-12-07: «أريد إلحاق محتويات Grafana ضمن الاعدادات مدير النظام يقرر
+    # ما يظهره لكل دور أو حساب»; app/modules/monitoring/stats.py): each dashboard and each statistic, hidden here for a
+    # role, a group or an account, leaves the frames of the platform and the panels of Grafana itself.
+    page(
+        "grafana",
+        "settings",
+        # The Grafana tab of the system logs page, where these dashboards are framed.
+        "/system-logs/grafana",
+        ("محتويات لوحات Grafana", "Contenu des tableaux Grafana", "Grafana dashboards' content"),
+        (),
+        *_grafana_cards(),
+    ),
     page(
         "system_logs",
         "settings",
@@ -3964,6 +4006,13 @@ CATALOGUE: tuple[Spec, ...] = (
         ("سجلات المنظومة", "Journaux système", "System logs"),
         (),
         button("system_logs.search", ("البحث", "Recherche", "Search")),
+        # The monitoring dashboards (Grafana fed by Prometheus, Yamen 2026-12-07; app/modules/monitoring): every
+        # dashboard of the platform, framed in this page. Hidden, the tab leaves and Grafana refuses the sign-in.
+        tab(
+            "system_logs.grafana",
+            ("لوحات المراقبة", "Tableaux de supervision", "Monitoring dashboards"),
+            "GET /monitoring/technical",
+        ),
         flags="national fixed",
     ),
     # The «تطوير النظام» menu (Yamen, 2026-11-09): the SQL window and the repository map.

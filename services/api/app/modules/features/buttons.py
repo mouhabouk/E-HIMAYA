@@ -230,6 +230,8 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     ),
     "audit": ("k:audit.search", _LOG, _LOG, _LOG),
     "system_logs": ("k:system_logs.search", _LOG, _LOG, _LOG),
+    # The pieces of Grafana (dashboards, statistics) are rows of the permissions page, not a page of their own.
+    "grafana": ("na:مفاتيح تُدار من صفحة الصلاحيات", _BOARD, _BOARD, _BOARD),
     "sql_console": (
         "k:sql_console.search",
         "k:sql_console.edit",

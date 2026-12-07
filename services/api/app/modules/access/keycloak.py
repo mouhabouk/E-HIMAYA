@@ -155,6 +155,16 @@ class KeycloakDirectory:
         users = response.json() if response.status_code == 200 else []
         return [await self._account(u) for u in users]
 
+    async def count_accounts(self, *, gouvernorat_code: int | None = None, enabled: bool | None = None) -> int | None:
+        """How many staff accounts (the system administrator's screen on Grafana); None when Keycloak does not say."""
+        params: dict[str, Any] = {}
+        if gouvernorat_code is not None:
+            params["q"] = f"gouvernorat_code:{gouvernorat_code}"
+        if enabled is not None:
+            params["enabled"] = str(enabled).lower()
+        response = await self._call("GET", "/users/count", params=params)
+        return int(response.json()) if response.status_code == 200 else None
+
     async def get_account(self, account_id: str) -> StaffAccount | None:
         response = await self._call("GET", f"/users/{account_id}")
         if response.status_code == 404:

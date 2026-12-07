@@ -6,6 +6,7 @@ import { lazy, Suspense, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ErrorBox, Loading } from "../components/Feedback";
+import { GrafanaFrame } from "../components/GrafanaFrame";
 import type { OpsRoomLayers } from "../components/OpsRoomMap";
 import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../context/auth";
@@ -412,7 +413,10 @@ export function OpsRoomPage() {
           </Panel>
         </div>
       </div>
+      {/* The platform pulse on the room's wall (Grafana, catalogue key map.room_grafana), dark like the room. */}
+      <div className="ops-room__grafana">
+        <GrafanaFrame place="room" height={560} theme="dark" />
+      </div>
     </div>
   );
 }
-
