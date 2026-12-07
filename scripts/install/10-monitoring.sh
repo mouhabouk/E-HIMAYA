@@ -51,12 +51,26 @@ ok "Grafana على https://$host (الأسرار في .env، لا تُطبع)"
 step "3/4 Keycloak واللوحة والقاعدة"
 # The images first: after a pull, postgres reads a file of its new image (hba_file), and keycloak-sync waits for a
 # healthy postgres, so syncing before the build stopped the script («container ehimaya-postgres-1 is unhealthy», §11.7).
-"${COMPOSE_PROD[@]}" build dashboard postgres
+# api too: the route Grafana asks for the role (/api/v1/monitoring/grafana-user) is in the API image («IdP did not
+# return a role attribute» while the old image answered 404).
+"${COMPOSE_PROD[@]}" build dashboard postgres api
 "${COMPOSE_PROD[@]}" up -d --wait postgres
 "${COMPOSE_PROD[@]}" up -d keycloak-sync
 "${COMPOSE_PROD[@]}" up -d dashboard api worker backup caddy
 
 step "4/4 تشغيل المراقبة"
+"${COMPOSE_PROD[@]}" --profile monitoring up -d --wait grafana
+# Grafana keeps the admin password of its first start: one started before this script (an «up» with the monitoring
+# profile) holds the default one, and grafana-init is then refused until Grafana blocks it. The password of .env is
+# set on every run, passed through the environment so it is never printed nor put on a command line.
+gf_ok=0
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  if GF_PW=$(env_value GRAFANA_ADMIN_PASSWORD) "${COMPOSE_PROD[@]}" --profile monitoring exec -T -e GF_PW grafana \
+    sh -c 'grafana cli admin reset-admin-password "$GF_PW"' >/dev/null 2>&1; then gf_ok=1; break; fi
+  sleep 3 # first start: Grafana is still creating its database
+done
+[ "$gf_ok" = 1 ] && ok "كلمة مرور مدير Grafana مطابقة لـ .env" || warn "كلمة مرور مدير Grafana لم تُضبط (§11.6.1)"
+"${COMPOSE_PROD[@]}" --profile monitoring up -d --force-recreate grafana-init
 "${COMPOSE_PROD[@]}" --profile monitoring up -d
 "${COMPOSE_PROD[@]}" --profile monitoring ps --format 'table {{.Service}}\t{{.State}}' | grep -Ei 'prometheus|alertmanager|backup-metrics|grafana|node|cadvisor' || true
 "${COMPOSE_PROD[@]}" logs --tail 5 keycloak-sync 2>&1 | grep -i grafana || warn "keycloak-sync لم يذكر العميل ehimaya-grafana: راجع سجله (logs keycloak-sync)"

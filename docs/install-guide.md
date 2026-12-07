@@ -1250,6 +1250,9 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --
 
 بعد `git pull` يلزم `--build` دائما (§0.2 السطر 15): صور المشروع (postgres، اللوحة، api) تُبنى من المستودع، و `up -d` وحده
 يعيد إنشاء الحاويات بالصورة القديمة مع إعدادات جديدة.
+- **صفحة `/login` فارغة (شعار Grafana فقط)، وفي وحدة تحكم المتصفح `ERR_HTTP2_PING_FAILED` على ملف `.css`، والحاسوب يمر عبر VPN** (`Test-NetConnection` يذكر واجهة الـ VPN): الملفات الكبيرة تضيع في الـ VPN (حجم الحزمة MTU)، والخادم سليم (`curl --resolve <الاسم>:443:127.0.0.1 ...` يجيب 200 في أجزاء من الثانية). من PowerShell بصفة المسؤول: `netsh interface ipv4 set subinterface "<واجهة الـ VPN>" mtu=1350 store=active` (يزول بإعادة التشغيل)، أو من شبكة المكتب مباشرة؛ دائما: يضبط مسؤول الـ VPN MSS/MTU.
+- **«Login failed: IdP did not return a role attribute»، وفي سجل api `404` على `/api/v1/monitoring/grafana-user`:** صورة api قديمة (بُنيت قبل لوحات Grafana). `... build api worker` ثم `... up -d api worker`؛ السكربت 10 الحالي يبنيها.
+- **سجل grafana: `too many consecutive incorrect login attempts` لطلبات `/api/folders/ehimaya-tech`:** Grafana أُقلع قبل أن تُكتب `GRAFANA_ADMIN_PASSWORD` في `.env` فحفظ كلمة المرور الافتراضية، و `grafana-init` يُرفض. السكربت 10 الحالي يضبطها على قيمة `.env` في كل تشغيل؛ يدويا: `... --profile monitoring exec -T grafana grafana cli admin reset-admin-password "$(grep '^GRAFANA_ADMIN_PASSWORD=' .env | cut -d= -f2-)"`، ثم بعد 5 دقائق (رفع الحجب) `... --profile monitoring up -d --force-recreate grafana-init`.
 
 #### دعم تقني (القسم 11.7)
 
