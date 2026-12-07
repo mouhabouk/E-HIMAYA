@@ -5,9 +5,9 @@ description = "ء-حماية / e-Himaya — local AI inference service (speech-t
 requires-python = ">=3.12"
 dependencies = [
   "fastapi==0.165.0",
-  "uvicorn[standard]==0.54.0",
+  "uvicorn[standard]==0.55.0",
   "pydantic-settings==2.16.3",
-  "httpx==0.28.1",
+  "httpx==0.29.0",
   "structlog==26.1.0",
   "faster-whisper==1.2.1",
   "av==17.1.0",  # PyAV 19 dropped the metadata_errors argument that faster-whisper 1.2.1 passes

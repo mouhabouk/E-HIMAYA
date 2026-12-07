@@ -6,10 +6,10 @@ requires-python = ">=3.12"
 # Every dependency and every model is under a permissive licence (README.md, "Licences"): no Ultralytics/AGPL code.
 dependencies = [
   "fastapi==0.165.0",
-  "uvicorn[standard]==0.54.0",
+  "uvicorn[standard]==0.55.0",
   "pydantic-settings==2.16.3",
   "python-multipart==0.0.34",
-  "httpx==0.28.1",
+  "httpx==0.29.0",
   "structlog==26.1.0",
   "numpy==2.5.5",
   "onnxruntime==1.32.0",
