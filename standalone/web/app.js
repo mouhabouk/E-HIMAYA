@@ -71,7 +71,7 @@
     keyOther: 'أو أدخل رمز التطبيق أو رمزا احتياطيا', keyInstead: 'أو سجّل مفتاح أمان بدل التطبيق', noKeySupport: 'هذا المتصفح لا يدعم مفاتيح الأمان', keyCancelled: 'أُلغي طلب المفتاح أو انتهت مهلته', lastUsed: 'آخر استعمال', keyWhen: 'تاريخ التسجيل',
     evT: 'طابور الأحداث', evSub: 'كل حدث يُكتب مع التغيير نفسه، ويُسلَّم بعده بثوان إلى الأنظمة المشتركة فيه. المشترك الذي يتعطل لا يمسّ التغيير ولا غيره: يُعاد بعد 30 ثانية ثم دقيقة ثم 2 و4 و8، ثم يُعزل هنا لتعيد إرساله.',
     evSubs: 'الاشتراكات', evTopic: 'الموضوع', evFn: 'الدالة', evFailing: 'تسليمات متعثرة', evLatest: 'آخر الأحداث', evRetry: 'إعادة الإرسال', evNow: 'تسليم الآن', evAttempts: 'المحاولات', evError: 'الخطأ',
-    ev_pending: 'في الانتظار', ev_done: 'سُلّم', ev_failed: 'متعثر', evRecord: 'السجل', evSys: 'النظام',
+    ev_pending: 'في الانتظار', ev_done: 'سُلّم', ev_failed: 'متعثر', evRecord: 'السجل', evSys: 'النظام', band_critical: 'حرج', band_high: 'عالٍ', band_normal: 'عادي', band_low: 'منخفض',
     reset2Q: 'يعود الحساب إلى الرمز بالبريد أو الرسائل، ثم يُفعّل تطبيقا جديدا إن كان إلزاميا. تُحذف مفاتيح أمانه وتُغلق جلساته.', logins: 'سجل الدخول', step: 'المرحلة', result: 'النتيجة', ip: 'العنوان', method: 'الطريقة' });
   Object.assign(W.fr, { appCode: "Saisissez le code affiché par l'application d'authentification", useRecovery: 'Utiliser un code de secours', recoveryCode: 'Code de secours (ex. ABCD-EF23)',
     sso: 'Se connecter via', or: 'ou', enrollT: "Activer l'application d'authentification", enrollSub: "Votre compte exige un code d'une application sur le téléphone (Google Authenticator, Microsoft Authenticator, FreeOTP). Scannez le code, puis saisissez le nombre affiché.",
@@ -86,7 +86,7 @@
     keyOther: "Ou saisir le code de l'application ou un code de secours", keyInstead: "Ou enregistrer une clé de sécurité à la place de l'application", noKeySupport: 'Ce navigateur ne prend pas en charge les clés de sécurité', keyCancelled: 'Demande de clé annulée ou expirée', lastUsed: 'Dernière utilisation', keyWhen: 'Enregistrée le',
     evT: "File d'événements", evSub: "Chaque événement s'écrit avec le changement même et se livre quelques secondes après aux systèmes abonnés. Un abonné en panne ne touche ni le changement ni les autres : il est réessayé après 30 s, puis 1, 2, 4 et 8 min, puis mis de côté ici pour que vous le renvoyiez.",
     evSubs: 'Abonnements', evTopic: 'Sujet', evFn: 'Fonction', evFailing: 'Livraisons en échec', evLatest: 'Derniers événements', evRetry: 'Renvoyer', evNow: 'Livrer maintenant', evAttempts: 'Essais', evError: 'Erreur',
-    ev_pending: 'En attente', ev_done: 'Livré', ev_failed: 'En échec', evRecord: 'Fiche', evSys: 'Système',
+    ev_pending: 'En attente', ev_done: 'Livré', ev_failed: 'En échec', evRecord: 'Fiche', evSys: 'Système', band_critical: 'Critique', band_high: 'Élevé', band_normal: 'Normal', band_low: 'Faible',
     reset2Q: "Le compte revient au code par e-mail ou SMS, puis active une nouvelle application si elle est obligatoire. Ses clés de sécurité sont supprimées et ses sessions fermées.", logins: 'Journal des connexions', step: 'Étape', result: 'Résultat', ip: 'Adresse', method: 'Méthode' });
   Object.assign(W.en, { appCode: 'Enter the code shown now in your authenticator app', useRecovery: 'Use a recovery code', recoveryCode: 'Recovery code (e.g. ABCD-EF23)',
     sso: 'Sign in with', or: 'or', enrollT: 'Set up the authenticator app', enrollSub: 'Your account needs a code from an app on your phone (Google Authenticator, Microsoft Authenticator, FreeOTP). Scan the code with the app, then enter the number it shows.',
@@ -101,7 +101,7 @@
     keyOther: 'Or enter the app code or a recovery code', keyInstead: 'Or register a security key instead of the app', noKeySupport: 'This browser does not support security keys', keyCancelled: 'The key request was cancelled or timed out', lastUsed: 'Last used', keyWhen: 'Registered',
     evT: 'Event queue', evSub: 'Each event is written with the change itself and delivered a few seconds later to the systems that subscribe. A failing subscriber touches neither the change nor the others: it is retried after 30 s, then 1, 2, 4 and 8 minutes, then set aside here for you to send again.',
     evSubs: 'Subscriptions', evTopic: 'Topic', evFn: 'Function', evFailing: 'Failing deliveries', evLatest: 'Latest events', evRetry: 'Send again', evNow: 'Deliver now', evAttempts: 'Attempts', evError: 'Error',
-    ev_pending: 'Pending', ev_done: 'Delivered', ev_failed: 'Failed', evRecord: 'Record', evSys: 'System',
+    ev_pending: 'Pending', ev_done: 'Delivered', ev_failed: 'Failed', evRecord: 'Record', evSys: 'System', band_critical: 'Critical', band_high: 'High', band_normal: 'Normal', band_low: 'Low',
     reset2Q: 'The account goes back to the code by e-mail or SMS, then sets up a new app if it must. Its security keys are removed and its sessions closed.', logins: 'Sign-in log', step: 'Step', result: 'Result', ip: 'Address', method: 'Method' });
   Object.assign(W.ar, { audit: 'سجل التدقيق', auditSub: 'كل إنشاء وتعديل وحذف في كل نظام: من، متى، من أين، والقيمة قبل وبعد. الحقول المشفرة تظهر «•••» فقط.',
     verify: 'التحقق من السلسلة', chainOk: 'السلسلة سليمة', grants: 'الدخول الاستثنائي المؤقت', grantsSub: 'أنظمة (وغرفة) لحساب لبضع ساعات، بسبب مكتوب: تُفتح فورا وتنتهي وحدها، وكل خطوة في سجل التدقيق', grantWho: 'الحساب', grantApps: 'الأنظمة', grantRoom: 'الغرفة', grantHours: 'المدة (ساعات، حتى 72)', grantReason: 'السبب', grantGive: 'منح', revoke: 'سحب', revokeQ: 'يُغلق هذا الدخول فورا.', g_active: 'جارٍ', g_ended: 'انتهى', g_revoked: 'سُحب', grantUntil: 'حتى', grantBy: 'منحه', grantBanner: 'دخول استثنائي مؤقت', noRoom: 'غرفته', linkedRO: 'نسخة من المنصة المندمجة: تتغير هناك وتصل هنا بالتزامن. الملاحظات والمرفقات محلية', chainBad: 'السلسلة مكسورة عند السطر', lines: 'سطر', head: 'رأس السلسلة', allSystems: 'كل الأنظمة',
@@ -151,6 +151,7 @@
       m.onclick = (e) => { const a = e.target.closest('[data-a]'); if (a || e.target === m) { m.hidden = true; res(a?.dataset.a === '1'); } };
     });
   }
+  const arw = () => (S.lang === 'ar' ? '←' : '→');  // from › to, in the direction of the language
   const busy = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; } };
   // security keys (WebAuthn): the server sends the binary fields in base64url, the browser wants bytes, and back
   const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -394,7 +395,7 @@
     const acts = [];
     if (!s.installed) acts.push(`<button class="btn primary" data-act="install" data-key="${s.key}">${t('install')}</button>`);
     if (s.update && !s.approved_by) acts.push(`<button class="btn gold" data-act="approve" data-key="${s.key}">${t('approve')} ${esc(s.version)}</button>`);
-    if (s.update && s.approved_by) acts.push(`<button class="btn primary" data-act="update" data-key="${s.key}">${t('update')} ${esc(s.installed)} ← ${esc(s.version)}</button>`);
+    if (s.update && s.approved_by) acts.push(`<button class="btn primary" data-act="update" data-key="${s.key}">${t('update')} ${esc(s.installed)} ${arw()} ${esc(s.version)}</button>`);
     if (s.installed && s.rollback_to) acts.push(`<button class="btn" data-act="rollback" data-key="${s.key}">${t('rollback')} ${esc(s.rollback_to)}</button>`);
     if (s.installed) acts.push(`<button class="btn" data-act="versions" data-key="${s.key}">${t('versions')}</button>`);
     if (s.installed && !s.fixed) acts.push(`<button class="btn danger" data-act="remove" data-key="${s.key}">${t('remove')}</button>`);
@@ -424,7 +425,7 @@
         ${s.fixed ? '' : `<label class="choice danger"><input type="radio" name="dmode" value="delete"><span><b>${t('delD')}</b> · ${total} ${t('records')}<br><small>${t('delDs')}</small>
           ${linked ? `<br><small>${t('linkedD')}</small><ul class="list-plain">${linked}</ul>` : ''}</span></label>
         <label class="check"><input type="checkbox" id="delOk"> ${t('confirmDel')}</label>`}`;
-      if (!(await ask(`${t('update')} · ${nm(s.name)} ${s.installed} ← ${s.version}`, body, t('update')))) return;
+      if (!(await ask(`${t('update')} · ${nm(s.name)} ${s.installed} ${arw()} ${s.version}`, body, t('update')))) return;
       const m = $('#modal'); const mode = $('input[name=dmode]:checked', m).value;
       if (mode === 'delete' && !$('#delOk', m).checked) { toast(t('mustConfirm'), true); return; }
       const r = await api('/api/store/update', { method: 'POST', body: { key: s.key, data: mode } });
@@ -547,10 +548,9 @@
     }
     return out;
   }
-  const BANDL = { critical: 'حرج', high: 'عالٍ', normal: 'عادي', low: 'منخفض' };
   function showOutcome(o) {
     const m = $('#modal');
-    m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><h2>${t('outcome')}: <span class="kf band-${esc(o.band)}">${esc(BANDL[o.band] || o.band)}</span></h2>
+    m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><h2>${t('outcome')}: <span class="kf band-${esc(o.band)}">${esc(W[S.lang]['band_' + o.band] ? t('band_' + o.band) : o.band)}</span></h2>
       ${o.flags.length ? `<p><b>${t('flags')}:</b> ${o.flags.map((x) => `<span class="pill warnp">${esc(x)}</span>`).join(' ')}</p>` : ''}
       ${o.means.length ? `<p><b>${t('means')}:</b> ${o.means.map(esc).join('، ')}</p>` : ''}
       <ul class="list-plain sub">${o.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
@@ -560,7 +560,7 @@
   }
   function lineOf(x) {
     const d = x.data || {};
-    if (x.kind === 'state') return `<b>${esc(d.from_label || '—')} ← ${esc(d.to_label)}</b>${x.body ? `<br>${esc(x.body)}` : ''}`;
+    if (x.kind === 'state') return `<b>${esc(d.from_label || '—')} ${arw()} ${esc(d.to_label)}</b>${x.body ? `<br>${esc(x.body)}` : ''}`;
     if (x.kind === 'action') return `<b>${esc(d.string)}</b>${Object.entries(d).filter(([k]) => !['action', 'string', 'answers'].includes(k)).map(([, v]) => `<br>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join('')}`;
     if (x.kind === 'file') return `📎 ${esc(d.name)} ${d.status === 'ok' ? '' : `<span class="pill warnp">${t('quarantined')}</span>`}`;
     if (x.kind === 'create') return `<b>${t('created')}</b>`;

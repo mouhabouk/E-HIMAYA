@@ -227,7 +227,7 @@ class ReportsTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("reports", "2.0.1", "Yamen")
+        P.approve("reports", "2.0.2", "Yamen")
         P.update("reports", "t")
         r = self.raw("SELECT status, kind, priority_score, tracking_code, description, text_original, caller_phone, sla_band "
                      "FROM reports_report")[0]

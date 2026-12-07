@@ -295,7 +295,7 @@ class OrgsTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("orgs", "2.0.1", "Yamen")
+        P.approve("orgs", "2.0.2", "Yamen")
         P.update("orgs", "t")
         r = {x["name"]: x for x in self.records("org")}
         self.assertEqual((r["مستشفى شارل نيكول"]["kind"], r["مستشفى شارل نيكول"]["status"], r["مستشفى شارل نيكول"]["contact_phone"]), ("health", "active", "+21671578000"))

@@ -1,3 +1,8 @@
+["2.1.1"]
+ar = "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données"
+en = "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+
 ["2.1.0"]
 ar = "الحادث الخطير (خطورة 4 فأكثر أو قيادة مركزية) يفتح عند إغلاقه مسودة في الذاكرة الوطنية بوقائعه، عبر طابور الأحداث، مرة واحدة لكل حادث"
 fr = "Un incident grave (gravité 4 ou plus, ou commandement central) ouvre à sa clôture un brouillon de la mémoire nationale avec ses faits, par la file d'événements, une fois par incident"

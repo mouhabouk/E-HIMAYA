@@ -1,5 +1,5 @@
 key = "opscentres_fleet"
-version = "1.0.3"
+version = "1.0.4"
 min_platform = "1.4.0"
 sequence = 91
 block = "bridge"

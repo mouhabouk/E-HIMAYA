@@ -3,6 +3,14 @@
   "en": "HH:MM",
   "fr": "HH:MM"
  },
+ "{0}: من 0 إلى {1}": {
+  "en": "{0}: from 0 to {1}",
+  "fr": "{0} : de 0 à {1}"
+ },
+ "أجب عن بند واحد على الأقل": {
+  "en": "Answer at least one item",
+  "fr": "Répondez au moins à un point"
+ },
  "أعدّه": {
   "en": "Prepared by",
   "fr": "Préparé par"
@@ -10,6 +18,10 @@
  "أمر المهمة": {
   "en": "Mission order",
   "fr": "L'ordre de mission"
+ },
+ "أمر المهمة غير موجود": {
+  "en": "Mission order not found",
+  "fr": "Ordre de mission introuvable"
  },
  "أمر مهمة": {
   "en": "Mission order",
@@ -27,6 +39,14 @@
   "en": "Reactivate",
   "fr": "Réactiver"
  },
+ "إعلام المتفقد: مهمة {0} غدا": {
+  "en": "Notice to the inspector: mission {0} tomorrow",
+  "fr": "Avis à l'inspecteur : mission {0} demain"
+ },
+ "إعلام المتفقدين بمهامهم وإغلاق الحسابات المنتهية": {
+  "en": "Notifying inspectors of their missions and closing expired accounts",
+  "fr": "Avis aux inspecteurs de leurs missions et fermeture des comptes expirés"
+ },
  "إغلاق الحساب": {
   "en": "Close the account",
   "fr": "Fermer le compte"
@@ -43,6 +63,10 @@
   "en": "To central",
   "fr": "Vers la centrale"
  },
+ "اختر الوحدة من السجل": {
+  "en": "Choose the unit from the register",
+  "fr": "Choisissez l'unité dans le registre"
+ },
  "استرجاع": {
   "en": "Restore",
   "fr": "Restaurer"
@@ -50,6 +74,10 @@
  "اسم دخول المستخدم الذي يباشر به المتفقد مهامه": {
   "en": "Sign-in name the inspector works with",
   "fr": "Identifiant de connexion avec lequel l'inspecteur exerce ses missions"
+ },
+ "اسم مسؤول الوحدة الموقِّع": {
+  "en": "The name of the signing unit head",
+  "fr": "Le nom du responsable de l'unité signataire"
  },
  "الأقسام": {
   "en": "Sections",
@@ -83,21 +111,49 @@
   "en": "E-mail",
   "fr": "E-mail"
  },
+ "البريد غير صحيح": {
+  "en": "Incorrect email",
+  "fr": "Courriel incorrect"
+ },
  "البصمة SHA-256": {
   "en": "SHA-256 fingerprint",
   "fr": "Empreinte SHA-256"
+ },
+ "البصمة لا تطابق": {
+  "en": "The fingerprint does not match",
+  "fr": "L'empreinte ne correspond pas"
  },
  "البند": {
   "en": "Item",
   "fr": "L'item"
  },
+ "البند كما في النموذج": {
+  "en": "The item as in the model",
+  "fr": "Le point tel que dans le modèle"
+ },
  "البنود المجابة": {
   "en": "Items answered",
   "fr": "Items répondus"
  },
+ "البنود من نموذج الحساب": {
+  "en": "Items come from the scoring model",
+  "fr": "Les points viennent du modèle de calcul"
+ },
+ "البنود والحضور وتمرين الخروج لا تساوي 100": {
+  "en": "Items, attendance and the evacuation drill do not add up to 100",
+  "fr": "Les points, la présence et l'exercice d'évacuation n'égalent pas 100"
+ },
+ "البنود: مفاتيح فريدة ومحور معروف": {
+  "en": "Items: unique keys and a known axis",
+  "fr": "Les points : des clés uniques et un axe connu"
+ },
  "التاريخ": {
   "en": "Date",
   "fr": "Date"
+ },
+ "التاريخ بعد نهاية حساب المتفقد": {
+  "en": "The date is after the inspector's account end",
+  "fr": "La date est après la fin du compte de l'inspecteur"
  },
  "التحقق من البصمة": {
   "en": "Check the fingerprint",
@@ -118,6 +174,10 @@
  "التقرير": {
   "en": "Report",
   "fr": "Le rapport"
+ },
+ "التقرير غير موجود": {
+  "en": "Report not found",
+  "fr": "Rapport introuvable"
  },
  "التوصيات العالية إلى": {
   "en": "High recommendations to",
@@ -142,6 +202,10 @@
  "التوصية": {
   "en": "Recommendation",
   "fr": "La recommandation"
+ },
+ "التوصية المفصّلة بأولويتها": {
+  "en": "The detailed recommendation with its priority",
+  "fr": "La recommandation détaillée avec sa priorité"
  },
  "التوقيع": {
   "en": "Signature",
@@ -187,6 +251,10 @@
   "en": "Time",
   "fr": "Heure"
  },
+ "الساعة HH:MM": {
+  "en": "Time HH:MM",
+  "fr": "L'heure HH:MM"
+ },
  "السبب": {
   "en": "Reason",
   "fr": "Motif"
@@ -210,6 +278,10 @@
  "الغرفة": {
   "en": "Room",
   "fr": "Salle"
+ },
+ "الغرفة {0}: التفقد {1}، الحكم {2}، النقطة {3}": {
+  "en": "Room {0}: inspection {1}, verdict {2}, score {3}",
+  "fr": "Salle {0} : inspection {1}, verdict {2}, note {3}"
  },
  "الغرفة الجهوية": {
   "en": "Regional room",
@@ -251,13 +323,33 @@
   "en": "Room",
   "fr": "La salle"
  },
+ "القاعة: المركزية أو جهوية": {
+  "en": "The room: central or regional",
+  "fr": "La salle : centrale ou régionale"
+ },
  "المتفقد": {
   "en": "Inspector",
   "fr": "L'inspecteur"
  },
+ "المتفقد الخارجي: نهاية الحساب": {
+  "en": "External inspector: account end",
+  "fr": "Inspecteur externe : fin du compte"
+ },
+ "المتفقد غير نشط": {
+  "en": "The inspector is not active",
+  "fr": "L'inspecteur n'est pas actif"
+ },
+ "المحاور لا تساوي وزن البنود": {
+  "en": "The axes do not add up to the items' weight",
+  "fr": "Les axes n'égalent pas le poids des points"
+ },
  "المحاور والبنود والأوزان والمستويات (JSON)": {
   "en": "Axes, items, weights and levels (JSON)",
   "fr": "Axes, items, poids et niveaux (JSON)"
+ },
+ "المحاور: مفاتيح فريدة": {
+  "en": "Axes: unique keys",
+  "fr": "Les axes : des clés uniques"
  },
  "المحور": {
   "en": "Axis",
@@ -283,6 +375,10 @@
   "en": "Central: the score",
   "fr": "Centrale : la note"
  },
+ "المستويات من الأعلى إلى 0": {
+  "en": "Levels from the highest down to 0",
+  "fr": "Les niveaux du plus haut à 0"
+ },
  "المعرف": {
   "en": "Staff number",
   "fr": "Matricule"
@@ -294,6 +390,14 @@
  "المقر": {
   "en": "Site",
   "fr": "Le site"
+ },
+ "المقر كما في أمر المهمة": {
+  "en": "The site as in the mission order",
+  "fr": "Le site tel que dans l'ordre de mission"
+ },
+ "المقر مذكور في أمر المهمة": {
+  "en": "The site is in the mission order",
+  "fr": "Le site figure dans l'ordre de mission"
  },
  "المقرات": {
   "en": "Sites",
@@ -319,6 +423,10 @@
   "en": "Establishment",
   "fr": "L'établissement"
  },
+ "المهمة ليست اليوم": {
+  "en": "The mission is not today",
+  "fr": "La mission n'est pas aujourd'hui"
+ },
  "النتيجة": {
   "en": "Result",
   "fr": "Résultat"
@@ -339,6 +447,22 @@
   "en": "Model",
   "fr": "Le modèle"
  },
+ "النموذج المفعّل لا يُعدَّل: اصنع نسخة جديدة": {
+  "en": "The activated model cannot be changed: make a new version",
+  "fr": "Le modèle activé n'est pas modifiable : faites-en une nouvelle version"
+ },
+ "النموذج ناقص": {
+  "en": "The model is incomplete",
+  "fr": "Le modèle est incomplet"
+ },
+ "النموذج: JSON غير صحيح": {
+  "en": "Model: invalid JSON",
+  "fr": "Modèle : JSON incorrect"
+ },
+ "النموذج: {0}": {
+  "en": "Model: {0}",
+  "fr": "Modèle : {0}"
+ },
  "النوع": {
   "en": "Kind",
   "fr": "Nature"
@@ -346,6 +470,10 @@
  "الهاتف": {
   "en": "Phone",
   "fr": "Téléphone"
+ },
+ "الهاتف: أرقام فقط": {
+  "en": "Phone: digits only",
+  "fr": "Téléphone : chiffres uniquement"
  },
  "الهيكل": {
   "en": "Organisation",
@@ -367,6 +495,10 @@
   "en": "Arrival",
   "fr": "Arrivée"
  },
+ "الوصول قبل المغادرة": {
+  "en": "Arrival is before departure",
+  "fr": "L'arrivée précède le départ"
+ },
  "الولاية": {
   "en": "Governorate",
   "fr": "Le gouvernorat"
@@ -374,6 +506,10 @@
  "بدء التفقد": {
   "en": "Start the inspection",
   "fr": "Commencer l'inspection"
+ },
+ "بدأ تفقد أحد المقرات: لا تُلغى": {
+  "en": "A site's inspection has started: cannot be cancelled",
+  "fr": "L'inspection d'un site a commencé : non annulable"
  },
  "برمجه": {
   "en": "Scheduled by",
@@ -383,9 +519,25 @@
   "en": "Inspection item",
   "fr": "Item d'inspection"
  },
+ "بند غير موجود في النموذج": {
+  "en": "Item missing from the model",
+  "fr": "Point absent du modèle"
+ },
+ "بنود المحور «{0}» لا تساوي وزنه {1}": {
+  "en": "The items of axis «{0}» do not add up to its weight {1}",
+  "fr": "Les points de l'axe «{0}» n'égalent pas son poids {1}"
+ },
  "تاريخ التفقد": {
   "en": "Inspection date",
   "fr": "Date de l'inspection"
+ },
+ "تاريخ المهمة اليوم أو بعده": {
+  "en": "The mission date is today or later",
+  "fr": "La date de mission est aujourd'hui ou après"
+ },
+ "تذكير: مهمة {0} اليوم": {
+  "en": "Reminder: mission {0} today",
+  "fr": "Rappel : mission {0} aujourd'hui"
  },
  "تطبيق على كل التقارير": {
   "en": "Apply to every report",
@@ -399,9 +551,25 @@
   "en": "Inspection report",
   "fr": "Rapport d'inspection"
  },
+ "تقرير مختوم: لا يتغير": {
+  "en": "Sealed report: it does not change",
+  "fr": "Rapport scellé : il ne change pas"
+ },
+ "تقرير هذا المقر في سلة المحذوفات": {
+  "en": "This site's report is in the bin",
+  "fr": "Le rapport de ce site est dans la corbeille"
+ },
  "تمرين الخروج (ثانية)": {
   "en": "Turnout drill (seconds)",
   "fr": "Exercice d'évacuation (secondes)"
+ },
+ "تنطبق على التقارير الجديدة؛ زر «تطبيق على كل التقارير» للسابقة": {
+  "en": "Applies to new reports; the «Apply to all reports» button for earlier ones",
+  "fr": "S'applique aux nouveaux rapports ; le bouton «Appliquer à tous les rapports» pour les précédents"
+ },
+ "توصيات تقارير غرف العمليات المختومة وحدها": {
+  "en": "Only the recommendations of sealed operations room reports",
+  "fr": "Seules les recommandations des rapports scellés des salles des opérations"
  },
  "توصية": {
   "en": "Recommendation",
@@ -414,6 +582,10 @@
  "توقيع وإرسال": {
   "en": "Sign and send",
   "fr": "Signer et envoyer"
+ },
+ "تُحدَّد الغرف عند الإرسال": {
+  "en": "The rooms are set on sending",
+  "fr": "Les salles sont fixées à l'envoi"
  },
  "جارية": {
   "en": "Ongoing",
@@ -430,6 +602,14 @@
  "حساب الدخول": {
   "en": "Sign-in account",
   "fr": "Compte de connexion"
+ },
+ "حساب الدخول قبل التفعيل": {
+  "en": "The sign-in account before activation",
+  "fr": "Le compte de connexion avant l'activation"
+ },
+ "حساب مغلق": {
+  "en": "Account closed",
+  "fr": "Compte fermé"
  },
  "خارجي": {
   "en": "External",
@@ -467,6 +647,10 @@
   "en": "Reason for refusal",
   "fr": "Motif du refus"
  },
+ "سجل الإصدار الأول: للاطلاع": {
+  "en": "First version log: for reference",
+  "fr": "Registre de la première version : pour consultation"
+ },
  "سحب": {
   "en": "Withdraw",
   "fr": "Retirer"
@@ -475,6 +659,14 @@
   "en": "Visibility policy",
   "fr": "Politique de consultation"
  },
+ "سياسة واحدة: تُعدَّل": {
+  "en": "A single policy: it is edited",
+  "fr": "Une seule politique : elle se modifie"
+ },
+ "طُبّقت على {0} تقريرا": {
+  "en": "Applied to {0} reports",
+  "fr": "Appliqué à {0} rapports"
+ },
  "عالية": {
   "en": "High",
   "fr": "Élevée"
@@ -482,6 +674,14 @@
  "عامة": {
   "en": "General",
   "fr": "Générale"
+ },
+ "عتبتا الخروج مرتبتان": {
+  "en": "The two evacuation thresholds are ordered",
+  "fr": "Les deux seuils d'évacuation sont ordonnés"
+ },
+ "غادر المتفقد {0}": {
+  "en": "The inspector left {0}",
+  "fr": "L'inspecteur a quitté {0}"
  },
  "غادرت": {
   "en": "Left",
@@ -511,9 +711,17 @@
   "en": "In the bin",
   "fr": "À la corbeille"
  },
+ "فُعّلت النسخة {0}: التقارير الجديدة تُحسب بها": {
+  "en": "Version {0} activated: new reports are computed with it",
+  "fr": "Version {0} activée : les nouveaux rapports sont calculés avec elle"
+ },
  "قاعة العمليات المركزية": {
   "en": "Central operations room",
   "fr": "Salle centrale des opérations"
+ },
+ "قاعة المركزية: لا غرفة جهوية": {
+  "en": "Central room: no regional room",
+  "fr": "Salle centrale : pas de salle régionale"
  },
  "قاعة عمليات": {
   "en": "Operations room",
@@ -527,6 +735,14 @@
   "en": "Decided by",
   "fr": "Décidé par"
  },
+ "قسم غير موجود في النموذج: {0}": {
+  "en": "Section missing from the model: {0}",
+  "fr": "Section absente du modèle : {0}"
+ },
+ "قيم الإجابات الثلاث": {
+  "en": "The values of the three answers",
+  "fr": "Les valeurs des trois réponses"
+ },
  "لا": {
   "en": "No",
   "fr": "Non"
@@ -535,9 +751,21 @@
   "en": "Nobody",
   "fr": "Personne"
  },
+ "لا نموذج حساب مفعّل": {
+  "en": "No scoring model activated",
+  "fr": "Aucun modèle de calcul activé"
+ },
  "للمتفقد الخارجي": {
   "en": "For the external inspector",
   "fr": "Pour l'inspecteur externe"
+ },
+ "للمتفقد المكلَّف وحده": {
+  "en": "For the assigned inspector only",
+  "fr": "Réservé à l'inspecteur désigné"
+ },
+ "للمتفقد صاحب التقرير وحده": {
+  "en": "For the inspector who owns the report only",
+  "fr": "Réservé à l'inspecteur auteur du rapport"
  },
  "لم يبدأ": {
   "en": "Not started",
@@ -635,6 +863,18 @@
   "en": "Establishment (first version)",
   "fr": "Établissement (première version)"
  },
+ "مهمة بدأت أو أُلغيت: مقراتها كما هي": {
+  "en": "Mission started or cancelled: its sites stay as they are",
+  "fr": "Mission commencée ou annulée : ses sites restent tels quels"
+ },
+ "مهمة بدأت أو انتهت أو أُلغيت: كما هي": {
+  "en": "Mission started, ended or cancelled: as it is",
+  "fr": "Mission commencée, terminée ou annulée : telle quelle"
+ },
+ "مهمة ملغاة": {
+  "en": "Mission cancelled",
+  "fr": "Mission annulée"
+ },
  "نتيجة تفقد مُطلعة": {
   "en": "Visible inspection result",
   "fr": "Résultat d'inspection consulté"
@@ -655,6 +895,10 @@
   "en": "Item text",
   "fr": "Texte de l'item"
  },
+ "نص التوصية": {
+  "en": "The recommendation's text",
+  "fr": "Le texte de la recommandation"
+ },
  "نعم": {
   "en": "Yes",
   "fr": "Oui"
@@ -662,6 +906,10 @@
  "نموذج الحساب": {
   "en": "Scoring model",
   "fr": "Modèle de notation"
+ },
+ "نموذج حُسبت به تقارير: اصنع نسخة جديدة": {
+  "en": "Model already used for reports: make a new version",
+  "fr": "Modèle déjà utilisé pour des rapports : faites-en une nouvelle version"
  },
  "نهاية الحساب": {
   "en": "Account end",
@@ -671,6 +919,14 @@
   "en": "Account end (external)",
   "fr": "Fin du compte (externe)"
  },
+ "نهاية الحساب في المستقبل": {
+  "en": "The account end is in the future",
+  "fr": "La fin du compte est dans le futur"
+ },
+ "نُسخت إلى النسخة {0}": {
+  "en": "Copied to version {0}",
+  "fr": "Copié vers la version {0}"
+ },
  "هاتف مفقود": {
   "en": "Lost phone",
   "fr": "Téléphone perdu"
@@ -679,9 +935,29 @@
   "en": "Unit",
   "fr": "Unité"
  },
+ "وصل المتفقد إلى {0}": {
+  "en": "The inspector arrived at {0}",
+  "fr": "L'inspecteur est arrivé à {0}"
+ },
  "وصلت": {
   "en": "Arrived",
   "fr": "Arrivé"
+ },
+ "ولاية القاعة الجهوية": {
+  "en": "The regional room's governorate",
+  "fr": "Le gouvernorat de la salle régionale"
+ },
+ "يبدأ التقرير بزر «بدء التفقد» على المقر": {
+  "en": "The report starts with the «Start inspection» button on the site",
+  "fr": "Le rapport commence avec le bouton «Commencer l'inspection» sur le site"
+ },
+ "يحدّدها التفتيش العام": {
+  "en": "Set by the general inspectorate",
+  "fr": "Fixé par l'inspection générale"
+ },
+ "يُحسب آليا": {
+  "en": "Computed automatically",
+  "fr": "Calculé automatiquement"
  },
  "يُختم التقرير ولا يتغير بعد ذلك؟": {
   "en": "The report is sealed and never changes afterwards?",

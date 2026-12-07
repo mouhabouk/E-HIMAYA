@@ -1,0 +1,190 @@
+{
+ "{0} مفاتيح على الأكثر لكل حساب: احذف واحدا أولا": {
+  "en": "{0} keys at most per account: delete one first",
+  "fr": "{0} clés au plus par compte : supprimez-en une d'abord"
+ },
+ "{0}: {1} غير معروفة": {
+  "en": "{0}: unknown {1}",
+  "fr": "{0} : {1} inconnu"
+ },
+ "{0}: مطلوب": {
+  "en": "{0}: required",
+  "fr": "{0} : requis"
+ },
+ "أنظمة غير مثبّتة: {0}": {
+  "en": "Systems not installed: {0}",
+  "fr": "Systèmes non installés : {0}"
+ },
+ "ابدأ التسجيل من جديد": {
+  "en": "Start the enrolment again",
+  "fr": "Recommencez l'enregistrement"
+ },
+ "اختر نظاما أو غرفة": {
+  "en": "Choose a system or a room",
+  "fr": "Choisissez un système ou une salle"
+ },
+ "اكتب سبب الدخول الاستثنائي (عشرة أحرف على الأقل)": {
+  "en": "Write the reason for the exceptional access (at least ten characters)",
+  "fr": "Écrivez le motif de l'accès exceptionnel (dix caractères au moins)"
+ },
+ "البريد أو كلمة المرور غير صحيحة": {
+  "en": "Incorrect email or password",
+  "fr": "Courriel ou mot de passe incorrect"
+ },
+ "الحساب غير موجود": {
+  "en": "Account not found",
+  "fr": "Compte introuvable"
+ },
+ "الحساب غير موجود أو غير نشط": {
+  "en": "Account not found or inactive",
+  "fr": "Compte introuvable ou inactif"
+ },
+ "الحساب موقوف مؤقتا بعد محاولات خاطئة متتالية، أعد المحاولة بعد {0} دقيقة أو اطلب من مدير النظام فتحه": {
+  "en": "Account temporarily locked after successive wrong attempts: try again in {0} minutes or ask the system administrator to unlock it",
+  "fr": "Compte suspendu temporairement après des tentatives erronées successives : réessayez dans {0} minutes ou demandez à l'administrateur du système de le rouvrir"
+ },
+ "الدخول بكلمة المرور موقوف: ادخل عبر «{0}»": {
+  "en": "Password sign-in is turned off: sign in through «{0}»",
+  "fr": "La connexion par mot de passe est désactivée : connectez-vous via «{0}»"
+ },
+ "الرمز غير صحيح ({0} محاولات متبقية)": {
+  "en": "Incorrect code ({0} attempts left)",
+  "fr": "Code incorrect ({0} tentatives restantes)"
+ },
+ "الرمز غير صحيح: أدخل الرمز الظاهر الآن في التطبيق": {
+  "en": "Incorrect code: enter the code the app shows now",
+  "fr": "Code incorrect : saisissez le code affiché maintenant dans l'application"
+ },
+ "السجل غير موجود": {
+  "en": "Record not found",
+  "fr": "Enregistrement introuvable"
+ },
+ "المحاولات من 3 إلى 20، والإيقاف من دقيقة إلى يوم": {
+  "en": "Attempts from 3 to 20, and lockout from one minute to one day",
+  "fr": "Tentatives de 3 à 20, et blocage d'une minute à un jour"
+ },
+ "المدة بالساعات": {
+  "en": "The duration in hours",
+  "fr": "La durée en heures"
+ },
+ "المدة من دقائق إلى {0} ساعة": {
+  "en": "Duration from minutes to {0} hours",
+  "fr": "Durée de quelques minutes à {0} heures"
+ },
+ "المدير يملك كل الأنظمة": {
+  "en": "The administrator holds every system",
+  "fr": "L'administrateur détient tous les systèmes"
+ },
+ "المصادقة الثنائية: staff أو all أو admins أو off": {
+  "en": "Two-factor authentication: staff, all, admins or off",
+  "fr": "Authentification à deux facteurs : staff, all, admins ou off"
+ },
+ "المنظومة": {
+  "en": "The system",
+  "fr": "Le système"
+ },
+ "انتهت المحاولة، أعد الدخول": {
+  "en": "The attempt expired, sign in again",
+  "fr": "La tentative a expiré, reconnectez-vous"
+ },
+ "انتهت صلاحية الرمز، أعد الدخول": {
+  "en": "The code expired, sign in again",
+  "fr": "Le code a expiré, reconnectez-vous"
+ },
+ "انتهت محاولة الدخول، أعد المحاولة": {
+  "en": "The sign-in attempt expired, try again",
+  "fr": "La tentative de connexion a expiré, réessayez"
+ },
+ "انتهت مهلة التسجيل: أعد المحاولة": {
+  "en": "The enrolment timed out: try again",
+  "fr": "Le délai d'enregistrement a expiré : réessayez"
+ },
+ "انتهى هذا الدخول من قبل": {
+  "en": "This access has already ended",
+  "fr": "Cet accès est déjà terminé"
+ },
+ "تعديل": {
+  "en": "write",
+  "fr": "modifier"
+ },
+ "تعذّر الدخول عبر مزوّد الهوية": {
+  "en": "Sign-in through the identity provider failed",
+  "fr": "La connexion via le fournisseur d'identité a échoué"
+ },
+ "تغيير بنية": {
+  "en": "change the structure of",
+  "fr": "changer la structure de"
+ },
+ "عزل الأنظمة: النظام «{0}» لا يملك حق {1} «{2}». يُصرَّح بذلك في ملف تعريفه ([access]).": {
+  "en": "System isolation: system «{0}» has no right to {1} «{2}». It is declared in its manifest ([access]).",
+  "fr": "Isolation des systèmes : le système «{0}» n'a pas le droit de {1} «{2}». Cela se déclare dans son fichier de définition ([access])."
+ },
+ "غرفة غير معروفة": {
+  "en": "Unknown room",
+  "fr": "Salle inconnue"
+ },
+ "قراءة": {
+  "en": "read",
+  "fr": "lire"
+ },
+ "قناة التأكيد: email أو phone": {
+  "en": "Confirmation channel: email or phone",
+  "fr": "Canal de confirmation : email ou phone"
+ },
+ "كلمة المرور: 10 أحرف على الأقل، فيها حروف وأرقام": {
+  "en": "Password: at least 10 characters, with letters and digits",
+  "fr": "Mot de passe : 10 caractères au moins, avec des lettres et des chiffres"
+ },
+ "لا إعداد {0}": {
+  "en": "No setting {0}",
+  "fr": "Aucun réglage {0}"
+ },
+ "لا حساب نشط بهذا البريد في المنظومة: يطلبه صاحبه من مدير النظام": {
+  "en": "No active account with this email in the system: its holder asks the system administrator for one",
+  "fr": "Aucun compte actif avec ce courriel dans le système : son titulaire le demande à l'administrateur du système"
+ },
+ "لا دخول استثنائي بهذا الرقم": {
+  "en": "No exceptional access with this number",
+  "fr": "Aucun accès exceptionnel avec ce numéro"
+ },
+ "لا مفتاح بهذا الرقم": {
+  "en": "No key with this number",
+  "fr": "Aucune clé avec ce numéro"
+ },
+ "لا يحذف مفتاح حساب إلا صاحبه أو المدير": {
+  "en": "An account's key is deleted only by its holder or the administrator",
+  "fr": "La clé d'un compte n'est supprimée que par son titulaire ou l'administrateur"
+ },
+ "لا يعيد المدير تهيئة مصادقته بنفسه: يطلبها من مدير آخر، أو يستعمل رمزا احتياطيا": {
+  "en": "An administrator does not reset their own authentication: they ask another administrator or use a backup code",
+  "fr": "L'administrateur ne réinitialise pas sa propre authentification : il la demande à un autre administrateur ou utilise un code de secours"
+ },
+ "لا يمكن الانتقال من «{0}» إلى «{1}»": {
+  "en": "Cannot go from «{0}» to «{1}»",
+  "fr": "Impossible de passer de «{0}» à «{1}»"
+ },
+ "لم يُقبل المفتاح ({0} محاولات متبقية)": {
+  "en": "Key refused ({0} attempts left)",
+  "fr": "Clé refusée ({0} tentatives restantes)"
+ },
+ "لم يُقبل المفتاح: {0}": {
+  "en": "Key refused: {0}",
+  "fr": "Clé refusée : {0}"
+ },
+ "مزوّد الهوية: العنوان ومعرّف المنظومة في الإعدادات، والسر في EH_OIDC_CLIENT_SECRET على الخادم": {
+  "en": "Identity provider: the address and the system's client ID in the settings, the secret in EH_OIDC_CLIENT_SECRET on the server",
+  "fr": "Fournisseur d'identité : l'adresse et l'identifiant du système dans les réglages, le secret dans EH_OIDC_CLIENT_SECRET sur le serveur"
+ },
+ "مطلوب: {0}": {
+  "en": "Required: {0}",
+  "fr": "Requis : {0}"
+ },
+ "هذا البريد مسجل": {
+  "en": "This email is already registered",
+  "fr": "Ce courriel est déjà enregistré"
+ },
+ "هذا المفتاح مسجّل من قبل": {
+  "en": "This key is already registered",
+  "fr": "Cette clé est déjà enregistrée"
+ }
+}

@@ -35,6 +35,10 @@
   "en": "Reason",
   "fr": "Motif"
  },
+ "السبب مطلوب ({0} أحرف على الأقل)": {
+  "en": "The reason is required (at least {0} characters)",
+  "fr": "Le motif est requis ({0} caractères au moins)"
+ },
  "الشرح": {
   "en": "Explanation",
   "fr": "Explication"
@@ -42,6 +46,10 @@
  "العتبات الوطنية بحدودها وسجل تغييرها، والمراجع الجغرافية": {
   "en": "National thresholds with their limits and change history, and the geographic references",
   "fr": "Les seuils nationaux avec leurs limites et l'historique de leurs changements, et les référentiels géographiques"
+ },
+ "العتبات من المنظومات المنصبة": {
+  "en": "Thresholds come from the installed systems",
+  "fr": "Les seuils viennent des systèmes installés"
  },
  "العتبة": {
   "en": "Threshold",
@@ -58,6 +66,10 @@
  "القيمة الجديدة": {
   "en": "New value",
   "fr": "Nouvelle valeur"
+ },
+ "القيمة نفسها": {
+  "en": "The same value",
+  "fr": "La même valeur"
  },
  "المفتاح": {
   "en": "Key",
@@ -82,6 +94,10 @@
  "بعد": {
   "en": "After",
   "fr": "Après"
+ },
+ "بين {0} و{1}": {
+  "en": "Between {0} and {1}",
+  "fr": "Entre {0} et {1}"
  },
  "تتغير بزر «تغيير القيمة» مع السبب": {
   "en": "Changed with the «Change the value» button, with the reason",
@@ -127,6 +143,10 @@
   "en": "Hours",
   "fr": "Heures"
  },
+ "سجل التغييرات لا يُعدَّل": {
+  "en": "The change log cannot be changed",
+  "fr": "Le journal des changements n'est pas modifiable"
+ },
  "عتبة وطنية": {
   "en": "National threshold",
   "fr": "Seuil national"
@@ -135,6 +155,14 @@
   "en": "Number",
   "fr": "Nombre"
  },
+ "عدد صحيح": {
+  "en": "A whole number",
+  "fr": "Un nombre entier"
+ },
+ "فهرس العتبات ومتابعة التي تغيّرت من خارج الإعدادات": {
+  "en": "Threshold index and tracking those changed outside the settings",
+  "fr": "Index des seuils et suivi de ceux modifiés hors des réglages"
+ },
  "قبل": {
   "en": "Before",
   "fr": "Avant"
@@ -142,6 +170,10 @@
  "لا تطبقه منظومة": {
   "en": "Applied by no system",
   "fr": "Appliqué par aucun système"
+ },
+ "لمدير النظام وحده": {
+  "en": "System administrator only",
+  "fr": "Réservé à l'administrateur du système"
  },
  "من": {
   "en": "From",
@@ -162,5 +194,9 @@
  "وقت آخر تغيير": {
   "en": "Last change time",
   "fr": "Heure de la dernière modification"
+ },
+ "يُسجَّل مع التغيير": {
+  "en": "Recorded with the change",
+  "fr": "Enregistré avec le changement"
  }
 }

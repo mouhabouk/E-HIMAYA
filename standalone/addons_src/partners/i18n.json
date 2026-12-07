@@ -3,6 +3,10 @@
   "en": "https://",
   "fr": "https://"
  },
+ "{0}: أرقام فقط": {
+  "en": "{0}: digits only",
+  "fr": "{0} : chiffres uniquement"
+ },
  "آخر نتيجة": {
   "en": "Last result",
   "fr": "Dernier résultat"
@@ -23,9 +27,21 @@
   "en": "Acknowledged",
   "fr": "A accusé réception"
  },
+ "أكّد الجهة قبل الاتصال بها": {
+  "en": "Confirm the body before contacting it",
+  "fr": "Confirmez l'organisme avant de le contacter"
+ },
+ "أُرجعت إلى الدليل بمسؤوليها وتاريخها": {
+  "en": "Restored to the directory with its contacts and history",
+  "fr": "Restauré dans l'annuaire avec ses responsables et son historique"
+ },
  "أُرسل": {
   "en": "Sent",
   "fr": "Envoyé"
+ },
+ "أُرشفت: {0}": {
+  "en": "Archived: {0}",
+  "fr": "Archivé : {0}"
  },
  "أُزيلت": {
   "en": "Removed",
@@ -34,6 +50,10 @@
  "أُعلمت": {
   "en": "Notified",
   "fr": "Informé"
+ },
+ "أُمضيت في {0}": {
+  "en": "Signed on {0}",
+  "fr": "Signée le {0}"
  },
  "إرجاع إلى الدليل": {
   "en": "Back to the directory",
@@ -58,6 +78,10 @@
  "اتفاقية": {
   "en": "Agreement",
   "fr": "Convention"
+ },
+ "اختر الجهة من الدليل": {
+  "en": "Choose the body from the directory",
+  "fr": "Choisissez l'organisme dans l'annuaire"
  },
  "اسم الجهة": {
   "en": "Body name",
@@ -87,21 +111,41 @@
   "en": "Direction",
   "fr": "Sens"
  },
+ "الاتفاقيات وطنية: تحفظها الغرفة المركزية": {
+  "en": "Agreements are national: kept by the central room",
+  "fr": "Les conventions sont nationales : tenues par la salle centrale"
+ },
  "الاتفاقية": {
   "en": "Agreement",
   "fr": "La convention"
+ },
+ "الاتفاقية ممضاة من قبل": {
+  "en": "The agreement is already signed",
+  "fr": "La convention est déjà signée"
  },
  "الاسم": {
   "en": "Name",
   "fr": "Nom"
  },
+ "الانتهاء بعد الإمضاء": {
+  "en": "Expiry after signature",
+  "fr": "L'expiration après la signature"
+ },
  "البريد": {
   "en": "E-mail",
   "fr": "E-mail"
  },
+ "البريد غير صحيح": {
+  "en": "Incorrect email",
+  "fr": "Courriel incorrect"
+ },
  "البلدية": {
   "en": "Municipality",
   "fr": "Municipalité"
+ },
+ "التذكير في المستقبل": {
+  "en": "The reminder is in the future",
+  "fr": "Le rappel est dans le futur"
  },
  "التوقيع HMAC-SHA256": {
   "en": "HMAC-SHA256 signature",
@@ -115,6 +159,30 @@
   "en": "Notified body",
   "fr": "L'organisme informé"
  },
+ "الجهة المعلَمة غير موجودة": {
+  "en": "The notified body was not found",
+  "fr": "L'organisme informé est introuvable"
+ },
+ "الجهة غير موجودة": {
+  "en": "Body not found",
+  "fr": "Organisme introuvable"
+ },
+ "الجهة في الدليل": {
+  "en": "The body is in the directory",
+  "fr": "L'organisme est dans l'annuaire"
+ },
+ "الجهة مؤرشفة من قبل": {
+  "en": "The body is already archived",
+  "fr": "L'organisme est déjà archivé"
+ },
+ "الجهة مؤرشفة: أرجعها أولا": {
+  "en": "The body is archived: restore it first",
+  "fr": "L'organisme est archivé : restaurez-le d'abord"
+ },
+ "الجهة معلَمة بهذا الحادث من قبل": {
+  "en": "The body is already notified of this incident",
+  "fr": "L'organisme est déjà informé de cet incident"
+ },
  "الجيش الوطني": {
   "en": "National army",
   "fr": "Armée nationale"
@@ -122,6 +190,10 @@
  "الحادث": {
   "en": "Incident",
   "fr": "L'incident"
+ },
+ "الحادث غير موجود": {
+  "en": "Incident not found",
+  "fr": "Incident introuvable"
  },
  "الحالة": {
   "en": "State",
@@ -138,6 +210,18 @@
  "الربط الآلي": {
   "en": "Automatic link",
   "fr": "Liaison automatique"
+ },
+ "الربط الآلي يحتاج عنوان نظام الجهة (https://)": {
+  "en": "Automatic link needs the address of the body's system (https://)",
+  "fr": "La liaison automatique exige l'adresse du système de l'organisme (https://)"
+ },
+ "الرسائل يرسلها زر المشاركة": {
+  "en": "Messages are sent by the share button",
+  "fr": "Les messages sont envoyés par le bouton de partage"
+ },
+ "الرسالة كما أُرسلت": {
+  "en": "The message as sent",
+  "fr": "Le message tel qu'envoyé"
  },
  "السبب": {
   "en": "Reason",
@@ -179,6 +263,10 @@
   "en": "Attempts before calling",
   "fr": "Tentatives avant l'appel téléphonique"
  },
+ "المحاولات من 1 إلى 10": {
+  "en": "Attempts from 1 to 10",
+  "fr": "Tentatives de 1 à 10"
+ },
  "المحتوى": {
   "en": "Content",
   "fr": "Contenu"
@@ -186,6 +274,10 @@
  "المركز الطبي للمساعدة الاستعجالية (مقاومة التسمم)": {
   "en": "Emergency medical assistance centre (poison control)",
   "fr": "Centre d'assistance médicale urgente (antipoison)"
+ },
+ "المسؤول لا ينتقل إلى جهة أخرى": {
+  "en": "The contact does not move to another body",
+  "fr": "Le responsable ne passe pas à un autre organisme"
  },
  "المسؤولون": {
   "en": "Contacts",
@@ -202,6 +294,10 @@
  "المكالمات": {
   "en": "Calls",
   "fr": "Appels"
+ },
+ "المكالمة لا تُعدَّل؛ تُعلَّم متابعتها وحدها": {
+  "en": "The call cannot be changed; only its follow-up is marked",
+  "fr": "L'appel n'est pas modifiable ; seul son suivi est marqué"
  },
  "الموضوع": {
   "en": "Subject",
@@ -223,6 +319,10 @@
   "en": "Expected arrival (minutes)",
   "fr": "Arrivée prévue (minutes)"
  },
+ "الوصول المتوقع من 0 إلى 1440 دقيقة": {
+  "en": "Expected arrival from 0 to 1440 minutes",
+  "fr": "Arrivée prévue de 0 à 1440 minutes"
+ },
  "الوقت": {
   "en": "Time",
   "fr": "Heure"
@@ -235,9 +335,17 @@
   "en": "Governorate",
   "fr": "Le gouvernorat"
  },
+ "انتهت الاتفاقية: الهاتف وحده": {
+  "en": "The agreement expired: phone only",
+  "fr": "La convention a expiré : téléphone uniquement"
+ },
  "بسبب مكتوب": {
   "en": "With a written reason",
   "fr": "Avec un motif écrit"
+ },
+ "بيانات المبلّغ لا تُرسل دون سبب مكتوب": {
+  "en": "The caller's data is not sent without a written reason",
+  "fr": "Les données de l'appelant ne sont pas envoyées sans motif écrit"
  },
  "تأكيد الاقتراح": {
   "en": "Confirm the proposal",
@@ -279,6 +387,10 @@
   "en": "Done",
   "fr": "Fait"
  },
+ "تُتابَع الجهة بأزرارها ومكالماتها": {
+  "en": "The body is followed with its buttons and its calls",
+  "fr": "L'organisme se suit avec ses boutons et ses appels"
+ },
  "جمعية": {
   "en": "Association",
   "fr": "Association"
@@ -287,9 +399,45 @@
   "en": "Body",
   "fr": "Organisme"
  },
+ "جهة اتُّصل بها: تبقى في تاريخ الحادث": {
+  "en": "Body contacted: it stays in the incident's history",
+  "fr": "Organisme contacté : il reste dans l'historique de l'incident"
+ },
+ "جهة مؤرشفة": {
+  "en": "Archived body",
+  "fr": "Organisme archivé"
+ },
+ "جهة مؤرشفة: أرجعها أولا": {
+  "en": "Archived body: restore it first",
+  "fr": "Organisme archivé : restaurez-le d'abord"
+ },
  "جهة معلَمة": {
   "en": "Notified body",
   "fr": "Organisme informé"
+ },
+ "جهة وطنية: تحفظها الغرفة المركزية": {
+  "en": "National body: kept by the central room",
+  "fr": "Organisme national : tenu par la salle centrale"
+ },
+ "جهة ولاية أخرى": {
+  "en": "Body of another governorate",
+  "fr": "Organisme d'un autre gouvernorat"
+ },
+ "جُدّد مفتاح التوقيع": {
+  "en": "Signing key renewed",
+  "fr": "Clé de signature renouvelée"
+ },
+ "حادث مغلق": {
+  "en": "Incident closed",
+  "fr": "Incident clos"
+ },
+ "حادث ولاية أخرى": {
+  "en": "Incident of another governorate",
+  "fr": "Incident d'un autre gouvernorat"
+ },
+ "حان موعد متابعة {0}": {
+  "en": "Time to follow up {0}",
+  "fr": "L'heure du suivi de {0} est arrivée"
  },
  "دليل الجهات ومسؤوليها، إعلامها بالحوادث بالهاتف وتتبع المكالمات، واتفاقيات الربط الآلي برسائل موقّعة": {
   "en": "Directory of bodies and their contacts, notifying them of incidents by phone and following the calls, and automatic link agreements with signed messages",
@@ -314,6 +462,10 @@
  "سبب إرسال بيانات المبلّغ": {
   "en": "Reason for sending the caller's data",
   "fr": "Motif de l'envoi des données du déclarant"
+ },
+ "شورك الحادث آليا مع {0}{1}": {
+  "en": "Incident shared automatically with {0}{1}",
+  "fr": "Incident partagé automatiquement avec {0}{1}"
  },
  "صادرة": {
   "en": "Issued",
@@ -347,6 +499,10 @@
   "en": "No",
   "fr": "Non"
  },
+ "لا اتفاقية ربط ممضاة مع الجهة: الهاتف وحده": {
+  "en": "No link agreement signed with the body: phone only",
+  "fr": "Aucune convention de liaison signée avec l'organisme : téléphone uniquement"
+ },
  "لا جواب": {
   "en": "No answer",
   "fr": "Pas de réponse"
@@ -354,6 +510,10 @@
  "للاتصال": {
   "en": "To contact",
   "fr": "À contacter"
+ },
+ "لم تُقرّ {0} بالمشاركة: اتصل بها": {
+  "en": "{0} did not acknowledge the share: call them",
+  "fr": "{0} n'a pas accusé le partage : appelez-le"
  },
  "لم تُقرّ: اتصل": {
   "en": "Not acknowledged: call",
@@ -378,6 +538,10 @@
  "ما وُعد به": {
   "en": "What was promised",
   "fr": "Ce qui a été promis"
+ },
+ "متابعة الربط الآلي والتذكيرات والاتفاقيات": {
+  "en": "Following the automatic link, reminders and agreements",
+  "fr": "Suivi de la liaison automatique, des rappels et des conventions"
  },
  "محاولات الإرسال": {
   "en": "Send attempts",
@@ -414,6 +578,14 @@
  "مكالمة": {
   "en": "Call",
   "fr": "Appel"
+ },
+ "مكالمة {0}: {1}{2}{3}": {
+  "en": "Call {0}: {1}{2}{3}",
+  "fr": "Appel {0} : {1}{2}{3}"
+ },
+ "مكالمة ولاية أخرى": {
+  "en": "Call of another governorate",
+  "fr": "Appel d'un autre gouvernorat"
  },
  "ملاحظة": {
   "en": "Note",

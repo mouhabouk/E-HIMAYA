@@ -196,7 +196,7 @@ class StrategiesTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("strategies", "2.0.1", "Yamen")
+        P.approve("strategies", "2.0.2", "Yamen")
         P.update("strategies", "t")
         self.assertEqual(self.raw("SELECT name, code, state, budget FROM strategies_programme"), [("البرنامج الوطني للتجهيز", "PRG-2025-01", "approved", 1.5e6)])
         p = self.one("programme", pid)

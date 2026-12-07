@@ -1,4 +1,8 @@
 {
+ "{0} بين {1} و{2}": {
+  "en": "{0} between {1} and {2}",
+  "fr": "{0} entre {1} et {2}"
+ },
  "آخر إطار": {
   "en": "Last frame",
   "fr": "Dernière image"
@@ -51,6 +55,10 @@
   "en": "Hits",
   "fr": "Détections positives"
  },
+ "الإطار المحلَّل لا يُعدَّل": {
+  "en": "The analysed frame cannot be changed",
+  "fr": "L'image analysée n'est pas modifiable"
+ },
  "الإطارات": {
   "en": "Frames",
   "fr": "Images"
@@ -58,6 +66,10 @@
  "الاكتشاف": {
   "en": "Detection",
   "fr": "La détection"
+ },
+ "الاكتشاف يأتي من الإطارات المؤكدة": {
+  "en": "The detection comes from confirmed frames",
+  "fr": "La détection vient des images confirmées"
  },
  "التأكيد": {
   "en": "Confirmation",
@@ -71,9 +83,17 @@
   "en": "Confidence",
   "fr": "Confiance"
  },
+ "الثقة بين 0 و1": {
+  "en": "Confidence between 0 and 1",
+  "fr": "La confiance entre 0 et 1"
+ },
  "الحالة": {
   "en": "State",
   "fr": "État"
+ },
+ "الدخان صار لهبا": {
+  "en": "The smoke turned into flame",
+  "fr": "La fumée est devenue flamme"
  },
  "الرمز": {
   "en": "Code",
@@ -90,6 +110,10 @@
  "الكاميرا": {
   "en": "Camera",
   "fr": "La caméra"
+ },
+ "الكاميرا غير موجودة": {
+  "en": "Camera not found",
+  "fr": "Caméra introuvable"
  },
  "الكاميرات وأبراج المراقبة والطائرات المسيّرة، الإطارات المحلَّلة والأحداث الموقّعة، والاكتشافات المؤكدة بثلاثة من خمسة يقرّرها إنسان": {
   "en": "Cameras, watchtowers and drones, analysed frames and signed events, and detections confirmed three out of five and decided by a person",
@@ -123,9 +147,17 @@
   "en": "Governorate",
   "fr": "Le gouvernorat"
  },
+ "انتهاء الاكتشافات غير المقرَّرة": {
+  "en": "Expiring undecided detections",
+  "fr": "Expiration des détections non tranchées"
+ },
  "انتهى": {
   "en": "Ended",
   "fr": "Terminé"
+ },
+ "برج المراقبة يحتاج موقعه": {
+  "en": "The watchtower needs its location",
+  "fr": "La tour de guet a besoin de sa position"
  },
  "برج مراقبة": {
   "en": "Watchtower",
@@ -147,9 +179,17 @@
   "en": "Working",
   "fr": "En service"
  },
+ "توقيع الحدث لا يطابق مفتاح الجهاز": {
+  "en": "The event's signature does not match the device key",
+  "fr": "La signature de l'événement ne correspond pas à la clé de l'appareil"
+ },
  "ثابتة": {
   "en": "Fixed",
   "fr": "Fixe"
+ },
+ "ثقة دون الحد الأدنى: لا يُحفظ الإطار": {
+  "en": "Confidence below the minimum: the frame is not kept",
+  "fr": "Confiance sous le seuil minimal : l'image n'est pas gardée"
  },
  "جديد": {
   "en": "New",
@@ -159,9 +199,21 @@
   "en": "Body part",
   "fr": "Partie du corps"
  },
+ "جُدّد مفتاح الجهاز": {
+  "en": "Device key renewed",
+  "fr": "Clé de l'appareil renouvelée"
+ },
  "حاسوب البرج": {
   "en": "Tower computer",
   "fr": "Ordinateur de la tour"
+ },
+ "حدث البرج يُوقَّع من حاسوبه": {
+  "en": "The tower's event is signed by its computer",
+  "fr": "L'événement de la tour est signé par son ordinateur"
+ },
+ "حدث البرج: {0} من {1} إطارات على الأقل": {
+  "en": "Tower event: at least {0} frames out of {1}",
+  "fr": "Événement de la tour : {0} images sur {1} au moins"
  },
  "حدث من حاسوب البرج: في كم إطارا من الإطارات الأخيرة": {
   "en": "Event from the tower computer: in how many of the latest frames",
@@ -215,9 +267,21 @@
   "en": "Camera",
   "fr": "Caméra"
  },
+ "كاميرا خارج الخدمة": {
+  "en": "Camera out of service",
+  "fr": "Caméra hors service"
+ },
+ "كاميرا ولاية أخرى: للغرفة المركزية": {
+  "en": "Camera of another governorate: for the central room",
+  "fr": "Caméra d'un autre gouvernorat : pour la salle centrale"
+ },
  "لا": {
   "en": "No",
   "fr": "Non"
+ },
+ "لا تنقل الجهة كاميرا إلى ولاية أخرى": {
+  "en": "The body does not move a camera to another governorate",
+  "fr": "L'organisme ne déplace pas une caméra vers un autre gouvernorat"
  },
  "لهب": {
   "en": "Flame",
@@ -251,8 +315,24 @@
   "en": "Phone",
   "fr": "Téléphone"
  },
+ "وقت الحدث بعيد عن ساعة الخادم": {
+  "en": "The event's time is far from the server clock",
+  "fr": "L'heure de l'événement est loin de l'horloge du serveur"
+ },
  "يتوقف قبول أحداث الجهاز حتى يُركَّب المفتاح الجديد؟": {
   "en": "Events from the device are refused until the new key is installed?",
   "fr": "Les événements de l'appareil sont refusés jusqu'à l'installation de la nouvelle clé ?"
+ },
+ "يُجدَّد المفتاح من زر الكاميرا": {
+  "en": "The key is renewed with the camera's button",
+  "fr": "La clé est renouvelée avec le bouton de la caméra"
+ },
+ "يُقرَّر الاكتشاف بأزراره": {
+  "en": "The detection is decided with its buttons",
+  "fr": "La détection se décide avec ses boutons"
+ },
+ "يُنشأ المفتاح مع الكاميرا": {
+  "en": "The key is created with the camera",
+  "fr": "La clé est créée avec la caméra"
  }
 }

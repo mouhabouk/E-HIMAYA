@@ -35,13 +35,22 @@ COOKIE = "eh_sid"
 @app.exception_handler(PlatformError)
 @app.exception_handler(StoreError)
 @app.exception_handler(auth.AuthError)
-async def _known(_req, exc):
-    return JSONResponse({"error": str(exc)}, status_code=400)
+async def _known(req, exc):
+    return JSONResponse({"error": LABELS.message(str(exc), i18n.lang_of(req))}, status_code=400)
 
 
 @app.exception_handler(UserError)
-async def _refused(_req, exc):
-    return JSONResponse({"error": str(exc)}, status_code=exc.status)
+async def _refused(req, exc):  # the refusals of the systems in the language of the screen (1.13.0)
+    return JSONResponse({"error": LABELS.message(str(exc), i18n.lang_of(req))}, status_code=exc.status)
+
+
+from starlette.exceptions import HTTPException as _HTTPError  # noqa: E402
+
+
+@app.exception_handler(_HTTPError)
+async def _http(req, exc):
+    detail = LABELS.message(exc.detail, i18n.lang_of(req)) if isinstance(exc.detail, str) else exc.detail
+    return JSONResponse({"detail": detail}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
 
 
 @app.middleware("http")
@@ -686,18 +695,22 @@ async def do(model: str, rid: int, name: str, request: Request, u=Depends(user))
             result = fn(cls, env, rec, **params)
         env.post(model, rid, "action", None, {"action": name, "string": meta["string"],
                                                **{k: v for k, v in params.items() if v not in (None, "")}})
-    return {"ok": True, "result": result}
+    return {"ok": True, "result": LABELS.deep(result, i18n.lang_of(request))}
 
 
 @app.get("/api/m/{model}/{rid}/timeline")
-def timeline(model: str, rid: int, u=Depends(user)):
+def timeline(model: str, rid: int, request: Request, u=Depends(user)):
     model_or_404(model, u)
     m = P.ir_message
+    lang = i18n.lang_of(request)
+    # the lines a system writes follow the language of the screen (1.13.0); a person's note stays as it was written
+    say = lambda r: r.body if r.kind == "note" else LABELS.message(r.body, lang)  # noqa: E731
     with P.engine.connect() as c:
         one(c, u, model, rid)
         rows = c.execute(sa.select(m).where((m.c.res_model == model) & (m.c.res_id == rid)).order_by(m.c.id.desc()).limit(300))
-        return [{"id": r.id, "at": jsonable(r.at), "kind": r.kind, "body": r.body, "data": json.loads(r.data or "{}"),
-                 "author": r.author} for r in rows]
+        return [{"id": r.id, "at": jsonable(r.at), "kind": r.kind, "body": say(r),
+                 "data": json.loads(r.data or "{}") if r.kind == "note" else LABELS.deep(json.loads(r.data or "{}"), lang),
+                 "author": LABELS.word(r.author, lang) if r.author_id is None else r.author} for r in rows]
 
 
 @app.post("/api/m/{model}/{rid}/timeline")
@@ -1014,11 +1027,13 @@ async def edit_user(uid: int, request: Request, u=Depends(admin)):
 
 # ------------------------------------------------------------------ settings of the systems, periodic jobs
 @app.get("/api/settings/{key}")
-def system_settings(key: str, u=Depends(user)):
+def system_settings(key: str, request: Request, u=Depends(user)):
     """The settings a system declares (``[[setting]] key, string, kind, default``), with their current values."""
     if key not in P.manifests or not can_open(u, key):
         raise HTTPException(403)
-    return [{**st, "value": P.setting(f"{key}.{st['key']}", st.get("default"))} for st in P.manifests[key].get("setting", [])]
+    lang = i18n.lang_of(request)
+    return [{**st, "string": LABELS.word(st.get("string"), lang), "value": P.setting(f"{key}.{st['key']}", st.get("default"))}
+            for st in P.manifests[key].get("setting", [])]
 
 
 @app.put("/api/settings/{key}")
@@ -1035,9 +1050,10 @@ async def set_system_settings(key: str, request: Request, u=Depends(admin)):
 
 
 @app.get("/api/admin/crons")
-def crons(_=Depends(admin)):
+def crons(request: Request, _=Depends(admin)):
     last = {r.name: r for r in P.q(sa.select(P.ir_cron))}
-    return [{**cr, "last_run": jsonable(last[cr["name"]].last_run) if cr["name"] in last else None,
+    lang = i18n.lang_of(request)
+    return [{**cr, "string": LABELS.word(cr.get("string"), lang), "last_run": jsonable(last[cr["name"]].last_run) if cr["name"] in last else None,
              "last_result": json.loads(last[cr["name"]].last_result) if cr["name"] in last else None,
              "stopped": P.setting(f"cron.{cr['name']}.stopped", False)} for cr in P.crons()]
 

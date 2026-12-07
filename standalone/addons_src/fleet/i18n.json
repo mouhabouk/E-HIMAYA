@@ -11,6 +11,10 @@
   "en": "Send to the workshop",
   "fr": "Entrer à l'atelier"
  },
+ "اختر وحدة غير وحدتها": {
+  "en": "Choose a unit other than its own",
+  "fr": "Choisissez une unité autre que la sienne"
+ },
  "الأيام": {
   "en": "Days",
   "fr": "Jours"
@@ -22,6 +26,10 @@
  "التاريخ": {
   "en": "Date",
   "fr": "Date"
+ },
+ "التعزيز بين ولايتين تقرره الغرفة المركزية": {
+  "en": "Reinforcement between two governorates is decided by the central room",
+  "fr": "Le renfort entre deux gouvernorats est décidé par la salle centrale"
  },
  "الحالة": {
   "en": "State",
@@ -51,6 +59,10 @@
   "en": "Odometer at the pump",
   "fr": "Compteur au plein"
  },
+ "العداد عند التزود أقل من عداد الوسيلة": {
+  "en": "The odometer at refuelling is lower than the vehicle's",
+  "fr": "Le compteur au plein est inférieur à celui du moyen"
+ },
  "العداد عند الخروج": {
   "en": "Odometer on the way out",
   "fr": "Compteur à la sortie"
@@ -62,6 +74,14 @@
  "العداد كم": {
   "en": "Odometer km",
   "fr": "Compteur km"
+ },
+ "العداد لا يكون سالبا": {
+  "en": "The odometer cannot be negative",
+  "fr": "Le compteur n'est pas négatif"
+ },
+ "العداد لا ينقص": {
+  "en": "The odometer does not go down",
+  "fr": "Le compteur ne diminue pas"
  },
  "العطب": {
   "en": "Fault",
@@ -83,13 +103,25 @@
   "en": "Cost (TND)",
   "fr": "Coût (DT)"
  },
+ "الكلفة لا تكون سالبة": {
+  "en": "The cost cannot be negative",
+  "fr": "Le coût n'est pas négatif"
+ },
  "اللترات": {
   "en": "Litres",
   "fr": "Litres"
  },
+ "اللترات أكثر من صفر": {
+  "en": "Litres above zero",
+  "fr": "Litres supérieurs à zéro"
+ },
  "الوحدة": {
   "en": "Unit",
   "fr": "L'unité"
+ },
+ "الوحدة غير موجودة": {
+  "en": "Unit not found",
+  "fr": "Unité introuvable"
  },
  "الورشة": {
   "en": "Workshop",
@@ -102,6 +134,22 @@
  "الوسيلة": {
   "en": "Means",
   "fr": "Moyen"
+ },
+ "الوسيلة {0} مسجلة من قبل": {
+  "en": "Vehicle {0} is already registered",
+  "fr": "Le moyen {0} est déjà enregistré"
+ },
+ "الوسيلة غير موجودة": {
+  "en": "Vehicle not found",
+  "fr": "Moyen introuvable"
+ },
+ "الوسيلة في مهمة أو تعزيز: تُنقل بعد عودتها": {
+  "en": "Vehicle on a mission or reinforcement: moved after it returns",
+  "fr": "Moyen en mission ou en renfort : il est déplacé après son retour"
+ },
+ "الوسيلة في مهمة: تتغير حالتها عند تحريرها": {
+  "en": "The vehicle is on a mission: its state changes when it is released",
+  "fr": "Le moyen est en mission : son état change à sa libération"
  },
  "الوقود": {
   "en": "Fuel",
@@ -135,9 +183,21 @@
   "en": "Decommissioning date",
   "fr": "Date de réforme"
  },
+ "تاريخ الطرح في المستقبل": {
+  "en": "The decommissioning date is in the future",
+  "fr": "La date de réforme est dans le futur"
+ },
+ "تاريخ العودة المرتقبة مضى": {
+  "en": "The expected return date has passed",
+  "fr": "La date de retour prévue est passée"
+ },
  "تزوّد بالوقود": {
   "en": "Refuelling",
   "fr": "Plein de carburant"
+ },
+ "تسجل الغرفة وسائل ولايتها": {
+  "en": "The room registers its governorate's vehicles",
+  "fr": "La salle enregistre les moyens de son gouvernorat"
  },
  "تعزيز بوحدة أخرى": {
   "en": "Reinforcing another unit",
@@ -162,6 +222,10 @@
  "رقم اللوحة": {
   "en": "Plate number",
   "fr": "Immatriculation"
+ },
+ "رقم اللوحة: «123 تونس 4567»": {
+  "en": "Plate number: «123 تونس 4567»",
+  "fr": "Immatriculation : «123 تونس 4567»"
  },
  "رقم جهاز GPS المركّب في الوسيلة": {
   "en": "Number of the GPS fitted in the vehicle",
@@ -199,6 +263,10 @@
   "en": "Fire engine",
   "fr": "Camion d'incendie"
  },
+ "صف العطب": {
+  "en": "Describe the breakdown",
+  "fr": "Décrivez la panne"
+ },
  "صهريج": {
   "en": "Tanker",
   "fr": "Citerne"
@@ -206,6 +274,10 @@
  "صيانة": {
   "en": "Maintenance",
   "fr": "Entretien"
+ },
+ "طرح الوسائل للغرفة المركزية بعد المقرر": {
+  "en": "Decommissioning vehicles is for the central room, after a decision",
+  "fr": "La réforme des moyens est pour la salle centrale, après décision"
  },
  "طرح الوسيلة": {
   "en": "Decommission the vehicle",
@@ -243,6 +315,10 @@
   "en": "Never goes down",
   "fr": "Ne diminue jamais"
  },
+ "ليست وسيلة ولايتك": {
+  "en": "Not a vehicle of your governorate",
+  "fr": "Ce n'est pas un moyen de votre gouvernorat"
+ },
  "مرجع الفاتورة": {
   "en": "Invoice reference",
   "fr": "Référence de la facture"
@@ -250,6 +326,10 @@
  "مطروحة": {
   "en": "Decommissioned",
   "fr": "Réformé"
+ },
+ "مطلوب: الوحدة": {
+  "en": "Required: the unit",
+  "fr": "Requis : l'unité"
  },
  "مطلوبة؛ تحدد ولاية الوسيلة": {
   "en": "Required; sets the vehicle's governorate",
@@ -266,6 +346,10 @@
  "ملاحظة": {
   "en": "Note",
   "fr": "Note"
+ },
+ "نقل وسيلة إلى وحدة أخرى للغرفة المركزية": {
+  "en": "Moving a vehicle to another unit is for the central room",
+  "fr": "Le transfert d'un moyen vers une autre unité est pour la salle centrale"
  },
  "نوع الصيانة": {
   "en": "Maintenance type",
@@ -290,6 +374,10 @@
  "وسيلة مطروحة لا تُكلَّف أبدا وتبقى في الأرشيف بتاريخها. أتأكد؟": {
   "en": "A decommissioned vehicle is never assigned again and stays in the archive with its date. Confirm?",
   "fr": "Un moyen réformé n'est plus jamais engagé et reste archivé avec sa date. Confirmer ?"
+ },
+ "وسيلة مطروحة: تبقى في الأرشيف كما هي": {
+  "en": "Decommissioned vehicle: stays as it is in the archive",
+  "fr": "Moyen réformé : reste tel quel dans l'archive"
  },
  "ولاية التعزيز": {
   "en": "Reinforcement governorate",
