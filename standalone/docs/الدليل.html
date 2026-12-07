@@ -3278,6 +3278,27 @@ Keycloak أو أي مزوّد يتبع OpenID Connect. يكتب المدير ع�
 الدخول إن تعطّل المزوّد). أمام وكيل HTTPS يُضبط <code>EH_PUBLIC_URL</code>
 (عنوان العودة) و<code>EH_BEHIND_PROXY=1</code> (عنوان IP الحقيقي في
 السجل).</li>
+</ul>
+<strong>جُرّب مع Keycloak 26.0.7 حقيقي</strong> (2026-12-07، على الجهاز
+نفسه، بحسابات [SIM]، اللقطات 172 إلى 176): الدخول بحساب موجود ثم العامل
+الثاني للمنصة، ورفض حساب يعرفه Keycloak ولا تعرفه المنصة، وكل محاولة في
+سجل الدخول. إعداد Keycloak (لوحة الإدارة أو <code>kcadm.sh</code>):
+<ul>
+<li><strong>النطاق (realm):</strong> واحد للمنظومة، مثلا
+<code>ehimaya</code>؛ عنوان المزوّد <code>issuer</code> هو
+<code>https://&lt;keycloak&gt;/realms/ehimaya</code>.</li>
+<li><strong>العميل:</strong> <code>Client authentication</code> مفعّل
+(عميل سرّي)، <code>Standard flow</code> وحده،
+<code>Valid redirect URIs</code> بالضبط
+<code>https://&lt;المنصة&gt;/api/auth/oidc/callback</code>، وفي
+الإعدادات المتقدمة <code>PKCE Method = S256</code>. سرّ العميل من تبويب
+<code>Credentials</code> إلى <code>EH_OIDC_CLIENT_SECRET</code> ثم
+<code>systemctl restart ehimaya</code>.</li>
+<li><strong>الحسابات:</strong> البريد نفسه الذي في المنصة،
+و<code>Email verified</code> مفعّل؛ المنصة لا تقبل بريدا غير مؤكَّد.</li>
+<li><strong>العامل الثاني:</strong> إن فرضه Keycloak (OTP) فأضف إلى
+العميل مُطابِق <code>amr</code> ليقوله رمز الهوية، وإلا طلبت المنصة
+عاملها.</li>
 </ul></li>
 <li><strong>الصلاحيات:</strong> يمنح المدير كل حساب الأنظمة التي يفتحها
 (الإعدادات › الحسابات). الخادم يرفض غيرها، والواجهة لا تُظهرها. وقبل أن
@@ -5315,6 +5336,37 @@ PostgreSQL.</p>
 <code>nginx -t &amp;&amp; systemctl reload nginx</code></td>
 </tr>
 <tr class="odd">
+<td>بعد صفحة Keycloak: «Invalid parameter: redirect_uri»</td>
+<td>عنوان العودة في العميل لا يطابق ما ترسله المنصة
+(<code>EH_PUBLIC_URL</code> + <code>/api/auth/oidc/callback</code>) حرفا
+بحرف</td>
+<td>صحّح <code>Valid redirect URIs</code> في العميل، أو
+<code>EH_PUBLIC_URL</code> ثم أعد التشغيل</td>
+</tr>
+<tr class="even">
+<td>العودة إلى المنصة برسالة «لا حساب نشط بهذا البريد في المنظومة»</td>
+<td>الحساب في Keycloak وليس في المنصة، أو موقوف، أو بريده مختلف، أو
+<code>Email verified</code> غير مفعّل له في Keycloak</td>
+<td>المدير ينشئ الحساب في الإعدادات › الحسابات بالبريد نفسه ويمنحه
+أنظمته (المزوّد لا ينشئ حسابا)؛ أو يُفعَّل <code>Email verified</code> في
+Keycloak</td>
+</tr>
+<tr class="odd">
+<td>سجل الدخول: <code>sso fail</code> بسبب المُصدر (<code>issuer</code>)
+أو التوقيع</td>
+<td><code>issuer</code> المكتوب في «أمن الدخول» يختلف عما ينشره Keycloak
+(http/https، الاسم، المنفذ، اسم النطاق)</td>
+<td>افتح
+<code>https://&lt;keycloak&gt;/realms/&lt;النطاق&gt;/.well-known/openid-configuration</code>
+وانسخ قيمة <code>issuer</code> كما هي</td>
+</tr>
+<tr class="even">
+<td>تفعيل مزوّد الهوية يُرفض في «أمن الدخول»</td>
+<td><code>EH_OIDC_CLIENT_SECRET</code> غير مضبوط في البيئة</td>
+<td>اضبطه في <code>/etc/ehimaya/ehimaya.env</code> ثم
+<code>systemctl restart ehimaya</code>، ثم فعّل</td>
+</tr>
+<tr class="odd">
 <td>الهاتف لا يقترح «تثبيت التطبيق»</td>
 <td>العنوان <code>http://</code> (الهاتف يشترط HTTPS)، أو المتصفح ليس
 Chrome/Edge في أندرويد ولا Safari في آيفون</td>
@@ -5378,9 +5430,9 @@ Chrome/Edge في أندرويد ولا Safari في آيفون</td>
 و<code>07-platform-rollback.sh</code> على خادم حقيقي بـ systemd (فُحصت
 صياغتهما وجُرّب فك الإصدار الموقَّع وتشغيله فقط)؛
 <code>01-server-install.sh</code> على خادم Ubuntu حقيقي (نُصّ وفُحصت صياغته
-فقط)؛ الحاويات؛ إرسال حقيقي عبر SMTP وبوابة الرسائل؛ مزوّد هوية حقيقي
-(Keycloak) بدل المزوّد المحاكى في الاختبارات. جُرّب الحمل (القسم 14.1) على
-حاوية واحدة، لا على خادم الإنتاج.</p>
+فقط)؛ الحاويات؛ إرسال حقيقي عبر SMTP وبوابة الرسائل؛ Keycloak الوزارة
+نفسه عبر HTTPS (جُرّب Keycloak 26.0.7 حقيقي على الجهاز نفسه، القسم 7). جُرّب
+الحمل (القسم 14.1) على حاوية واحدة، لا على خادم الإنتاج.</p>
 <p><strong>ما بقي للتطوير:</strong> نقل عمق كل نظام من المنظومة الحالية
 (القسم 4)؛ صلاحيات على مستوى السجل (وحدة لا ترى إلا بلاغات ولايتها)؛
 تجربة تطبيق الهاتف (القسم 5.12) على هواتف حقيقية عبر HTTPS (جُرّب على هاتف
@@ -5790,23 +5842,30 @@ Chrome/Edge في أندرويد ولا Safari في آيفون</td>
 الخروج يمسحها</td>
 </tr>
 <tr class="even">
+<td><code>172-oidc-policy.png</code> …
+<code>176-oidc-no-account.png</code></td>
+<td>Keycloak 26.0.7 حقيقي على الجهاز نفسه [SIM]: الإعداد في «أمن
+الدخول»، زر الدخول عبره، صفحته، العامل الثاني للمنصة بعده، ورفض حساب لا
+تعرفه المنصة</td>
+</tr>
+<tr class="odd">
 <td><code>21-report-form-located.png</code></td>
 <td>بلاغ بولايته ومعتمديته وعمادته المحددة آليا</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>26-store-versions.png</code>،
 <code>27-versions-dialog.png</code>،
 <code>28-purge-dialog.png</code></td>
 <td>زر «الإصدارات» لكل نظام، نافذة الرجوع إلى إصدار بعينه، حذف النسخ
 القديمة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>29-update-data-choice.png</code>،
 <code>30-update-delete-data.png</code></td>
 <td>نافذة التحديث: الإبقاء على البيانات أو حذفها، مع عدد السجلات
 والتأكيد</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>22</code> إلى <code>25</code></td>
 <td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
 التحديث، الوسيلة بحقلها الجديد وبياناتها كما هي</td>
