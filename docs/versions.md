@@ -28,6 +28,7 @@
 | بناء لوحة التحكم والبوابة (مرحلة البناء فقط) | `node:22-alpine` | MIT |
 | تثبيت حزم Python من `uv.lock` (مرحلة البناء فقط) | `ghcr.io/astral-sh/uv:0.13.4` | MIT / Apache-2.0 |
 | اختبار الحمل (خارج المنظومة) | `grafana/k6:2.3.0` | AGPL-3.0 |
+| خادم MCP لـ Grafana على حاسوب مدير النظام (خارج المنظومة، `docs/monitoring/claude-mcp.md`) | `mcp-grafana` 2.5.0، ملف Windows ببصمة SHA-256 مثبّتة في `setup-grafana-mcp.ps1` | Apache-2.0 |
 | فحص الثغرات في CI | `aquasecurity/trivy-action` 0.36.0 | Apache-2.0 |
 | المراقبة (المرحلة 10، ملف `monitoring` في الإنتاج) | `prom/prometheus:v3.5.0` و `prom/alertmanager:v0.28.1` و `prom/node-exporter:v1.9.1` (مقاييس النسخ الاحتياطي)، مثبتة بالبصمة | Apache-2.0 |
 | لوحات المراقبة (ملف `monitoring` في الإنتاج، `docs/monitoring/grafana.md`): Grafana يقرأ Prometheus و Loki، الخادم والحاويات؛ عشر لوحات في مجلدين (تقني، العمليات واللجان) تضبط صلاحياتهما الخدمة `grafana-init` بالصورة نفسها | `grafana/grafana:13.2.7` و `prom/node-exporter:v1.13.1` و `gcr.io/cadvisor/cadvisor:v0.55.1`، مثبتة بالبصمة | AGPL-3.0 (Grafana، دون تعديل، عملية مستقلة) / Apache-2.0 |

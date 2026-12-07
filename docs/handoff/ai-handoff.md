@@ -228,7 +228,7 @@ Dependabot يقترح تحديثات الحزم والصور أسبوعيا (`.g
 |---|---|
 | `docs/install-guide.md` | الدليل التقني الكامل من تنزيل Ubuntu 24.04 إلى الإنتاج: العتاد، Docker، `.env`، التشغيل، أول مدير، الملفات الاختيارية (`--profile`)، الإنتاج (§11: DNS، TLS، الجدار، المراقبة Grafana/Prometheus، السجلات)، الهاتف والرسائل، النسخ الاحتياطي والترقية والنقل، بناء APK، أدوات التطوير، الفحوص، §19 استكشاف الأعطال، §20 التركيز في DMZ |
 | `docs/install-guide-wsl.md` | التنصيب على Windows عبر WSL2 (جهاز التطوير والعروض) |
-| `scripts/install/00..18` | سكربتات التنصيب المرقّمة بالترتيب (من تحضير النظام إلى بوابة DMZ)، ودليلها `scripts/install/README.md` |
+| `scripts/install/00..19` | سكربتات التنصيب المرقّمة بالترتيب (من تحضير النظام إلى بوابة DMZ، و19 لربط Claude بـ Grafana)، ودليلها `scripts/install/README.md` |
 | `docs/deploy-production.md` | النشر في الإنتاج: TLS، أدوار قاعدة البيانات، الترقية |
 | `docs/operator-guides/` | أدلة التشغيل الستة (القسم 3.3) |
 | `scripts/demo.sh` | العرض أمام اللجنة على حاسوب شخصي |
@@ -239,6 +239,12 @@ Dependabot يقترح تحديثات الحزم والصور أسبوعيا (`.g
   بشهادة Caddy المحلية. الأسماء والعناوين الحقيقية لا تُكتب في المستودع.
 - **المنظومة تعمل** (`GET /health/ready` يجيب 200)، و**المراقبة تعمل**: Prometheus وAlertmanager وGrafana (ملف
   `monitoring`، `scripts/install/10-monitoring.sh`)، والدخول إلى Grafana بحساب المنظومة نجح.
+- **Claude يقرأ Grafana عبر MCP** (`docs/monitoring/claude-mcp.md`، §11.6.2): حساب خدمة Grafana للقراءة فقط
+  `ehimaya-claude-mcp` (Viewer، يديره `grafana-init` حسب `GRAFANA_MCP`)، ورمزه (90 يوما) من
+  `scripts/install/19-grafana-mcp.sh`، و `scripts/claude-mcp/windows/setup-grafana-mcp.ps1` يضبط Claude Desktop و Claude Code
+  على حاسوب Yamen (`mcp-grafana` 2.5.0، `--disable-write`). الرمز على الحاسوب وحده، لا في محادثة ولا في Git. أداة تعمل على
+  هذا الربط ترى المقاييس بعرض مدير النظام؛ لوحات القاعة واللجان مشروطة بحساب الدخول، فتُستعلم المقاييس دون شرط
+  `ehimaya_grafana_allow`.
 - **ما بقي على الخادم:**
   1. تسجيل اسم Grafana في DNS الداخلي (اليوم يُفتح بسطر في ملف hosts على الحاسوب)؛
   2. `scripts/install/11-backup-check.sh` (النسخ الاحتياطي وتمرين الاستعادة، §13)، مبرمج ليوم 2026-12-08؛

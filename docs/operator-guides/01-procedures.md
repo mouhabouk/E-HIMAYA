@@ -456,7 +456,13 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --
 | لا يظهر `node-exporter` | الخدمة اسمها `backup-metrics` | لا شيء |
 | النافذة تقول إن الجمع غير مشغّل | `LOKI_URL` غير مضبوط أو `api` لم تقرأه | `up -d api worker` بعد ضبطه |
 
-لوحات Grafana تُضاف في مرحلة لاحقة (ملف `grafana` على معطيات Prometheus)، وتُدرج بطاقتها في الدليل 2 عند دمجها.
+لوحات Grafana في الملف نفسه (`monitoring`)، وبطاقتها في الدليل 2 (4.16).
+
+**اختياري: Claude يقرأ Grafana عبر MCP (§11.6.2).** على الخادم `scripts/install/19-grafana-mcp.sh`، ثم على حاسوب Windows
+`scp -r <مستخدم>@<SERVER_IP>:ehimaya-grafana-mcp $env:TEMP\` و
+`powershell -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\ehimaya-grafana-mcp\setup-grafana-mcp.ps1`، ثم على الخادم
+`rm -rf ~/ehimaya-grafana-mcp`. النتيجة: ستة أسطر `OK` على الحاسوب، و `grafana` بحالة `running` في Claude Desktop بعد
+إعادة فتحه. الإيقاف: `scripts/install/19-grafana-mcp.sh off`.
 
 ## المرحلة 12: النسخ الاحتياطي وتمرين الاستعادة (السكربت 11)
 

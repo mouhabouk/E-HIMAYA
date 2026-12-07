@@ -115,6 +115,15 @@
 	handle @basic {
 		respond 403
 	}
+	# Service-account tokens (glsa_, the read-only account of Claude, docs/monitoring/claude-mcp.md) from the
+	# administration networks only, the same list as the Keycloak console (KEYCLOAK_ADMIN_ALLOW).
+	@token {
+		header Authorization "Bearer glsa_*"
+		not remote_ip {$KEYCLOAK_ADMIN_ALLOW}
+	}
+	handle @token {
+		respond 403
+	}
 	handle {
 		reverse_proxy grafana:3000
 	}

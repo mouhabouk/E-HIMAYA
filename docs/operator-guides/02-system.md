@@ -396,7 +396,7 @@
 | أين تُرى | تبويب «لوحات المراقبة» في سجلات المنظومة، نافذة القائد في `/command`، والشاشة الكبيرة في `/map/room`؛ وكل لوحة على `https://GRAFANA_HOST` (الدخول بحساب المنظومة عبر Keycloak فقط)، وكلها قابلة للحجب من صفحة الصلاحيات |
 | القواعد | `infra/monitoring/alerts.yml` (منها `WalArchiveLag` و `BaseBackupMissing`)؛ الوجهة في `alertmanager.yml` (البريد) |
 | أين | ملف `monitoring` في `compose.prod.yml`؛ لا منفذ منشور، و Grafana خلف Caddy على اسمه الخاص (§11.6.1) |
-| الإعداد | الأسرار في `infra/monitoring/secrets/` (ملكية 65534، صلاحية 0400)، من `METRICS_TOKEN` و `MEDIAMTX_API_PASSWORD`؛ و `GRAFANA_HOST` و `GRAFANA_OAUTH_SECRET` و `GRAFANA_ADMIN_PASSWORD` يكتبها `10-monitoring.sh` |
+| الإعداد | الأسرار في `infra/monitoring/secrets/` (ملكية 65534، صلاحية 0400)، من `METRICS_TOKEN` و `MEDIAMTX_API_PASSWORD`؛ و `GRAFANA_HOST` و `GRAFANA_OAUTH_SECRET` و `GRAFANA_ADMIN_PASSWORD` يكتبها `10-monitoring.sh`؛ و `GRAFANA_MCP` (حساب Claude للقراءة، `ehimaya-claude-mcp`) يكتبه `19-grafana-mcp.sh` (§11.6.2) |
 | التحقق | كل الأهداف `up` (الدليل 3، المرحلة 11) |
 | إن تعطّلت | المنظومة تعمل، لكن لا أحد يُنبَّه إن توقفت النسخ |
 

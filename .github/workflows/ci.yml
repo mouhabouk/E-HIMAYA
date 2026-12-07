@@ -666,6 +666,10 @@ jobs:
           sudo nft -c -f /tmp/relay.nft
           bash -n scripts/install/18-dmz-edge.sh
           shellcheck -P scripts/install -e SC1091,SC2015 scripts/install/18-dmz-edge.sh
+          # Claude reads Grafana through MCP (docs/monitoring/claude-mcp.md): script 19 and the grafana-init script.
+          bash -n scripts/install/19-grafana-mcp.sh
+          shellcheck -P scripts/install -e SC1091,SC2015 scripts/install/19-grafana-mcp.sh
+          shellcheck -s sh infra/grafana/grafana-folders.sh
 
       # Phase 10 §2.3: promtool from the pinned Prometheus image.
       - name: Alert rules (promtool check and unit tests)

@@ -327,6 +327,10 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --
 | `$DC --profile monitoring ps prometheus alertmanager backup-metrics` | خدمات المراقبة | `running` |
 | `$DC --profile logs ps loki alloy` | خدمات السجلات | `running` |
 | `$DC up -d api worker` | لتقرأ `api` و `worker` قيمة `LOKI_URL` | — |
+| `scripts/install/19-grafana-mcp.sh` | حساب Claude للقراءة في Grafana ورمز 90 يوما في `~/ehimaya-grafana-mcp` (§11.6.2) | `✔ الحساب مفعّل، بدور Viewer` |
+| `scripts/install/19-grafana-mcp.sh status` | حالة الحساب ورموزه | `مفعّل` و `الرموز: 1` |
+| `scripts/install/19-grafana-mcp.sh off` | يحذف الرموز ويعطّل الحساب | `ehimaya-claude-mcp off (disabled)` |
+| 🪟 `powershell -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\ehimaya-grafana-mcp\setup-grafana-mcp.ps1` | ينزّل `mcp-grafana` ويضبط Claude Desktop و Claude Code | ستة أسطر `OK` |
 
 ## المرحلة 12: النسخ الاحتياطي (السكربت 11)
 

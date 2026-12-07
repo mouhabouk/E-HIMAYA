@@ -95,7 +95,8 @@ services:
       GRAFANA_HOST: ${GRAFANA_HOST:-grafana.${DASHBOARD_HOST}}
       # "internal" = certificates from Caddy's own CA (demo, test domains); an e-mail address = Let's Encrypt/ZeroSSL.
       CADDY_TLS: ${CADDY_TLS:-internal}
-      # Who may open the Keycloak admin console (CIDRs, space-separated). Default: private networks only.
+      # Who may open the Keycloak admin console, and send Grafana a service-account token (Claude, docs/monitoring/
+      # claude-mcp.md): CIDRs, space-separated. Default: private networks only.
       KEYCLOAK_ADMIN_ALLOW: ${KEYCLOAK_ADMIN_ALLOW:-private_ranges}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
@@ -508,6 +509,9 @@ services:
     environment:
       GRAFANA_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      # on: the read-only account of Claude (mcp-grafana, docs/monitoring/claude-mcp.md) exists and is enabled;
+      # off (default): disabled. Set by scripts/install/19-grafana-mcp.sh.
+      GRAFANA_MCP: ${GRAFANA_MCP:-off}
     volumes:
       - ./grafana/grafana-folders.sh:/opt/ehimaya/grafana-folders.sh:ro
     depends_on:

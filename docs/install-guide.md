@@ -91,6 +91,7 @@
 | 19 | التحقق الثنائي بالبريد أو SMS | `OTP_SMS_SECRET` و `SMTP_*` في `.env`، ثم `up -d --build keycloak api` و `run --rm keycloak-sync` حتى سطر `flow «ehimaya second factor»` | «تعذّر إرسال الرمز الآن»، ومسار دخول قديم بلا خيار | 8 |
 | 20 | المراقبة | `grafana.<النطاق>` تحت نطاق اللوحة نفسه، ثم `scripts/install/10-monitoring.sh` (يكتب أسرار Grafana إن غابت ويعيد بناء اللوحة) | إطار Grafana فارغ في اللوحة، ونسخ ليلية مرفوضة دون أن يُرى | 11.6.1 |
 | 21 | الفتح على الإنترنت | خادم DMZ منفصل لا معطيات فيه، والخادم الداخلي لا يصله الإنترنت؛ `18-dmz-edge.sh inner` (بـ `DMZ_PROXY_IP` و `ADMIN_CIDR`) قبل `edge`، وأسبوع `WAF_MODE=DetectionOnly` قبل `On` | حدّ طلبات واحد لكل المواطنين، إدارة Keycloak مفتوحة عبر DMZ، حجب المستعملين بإيجابيات كاذبة | 20 |
+| 22 | Claude يقرأ Grafana (اختياري) | `scripts/install/19-grafana-mcp.sh` على الخادم، ثم `scp -r` للمجلد و `setup-grafana-mcp.ps1` على الحاسوب، ثم `rm -rf ~/ehimaya-grafana-mcp`؛ الرمز لا يُطبع ولا يُلصق في محادثة | رمز في رسالة أو في Git، ورمز يعمل من الإنترنت | 11.6.2 |
 
 ## 1. العتاد
 
@@ -1241,6 +1242,35 @@ Grafana في ملف `monitoring` نفسه، يقرأ Prometheus (وLoki إن ش�
 - **لوحة «الخادم والحاويات» دون حاويات:** cAdvisor يقرأ `/sys` و `/var/lib/docker`؛ تحقّق من
   `docker compose ... logs cadvisor`. على Docker بـ cgroup v2 يكفي التركيب الموجود.
 
+#### 11.6.2 ربط Claude بـ Grafana عبر MCP، قراءة فقط (`docs/monitoring/claude-mcp.md`)
+
+اختياري، لمدير النظام: Claude Desktop أو Claude Code على حاسوبه يقرأ لوحات Grafana ومقاييس Prometheus وسجلات Loki
+والتنبيهات عبر خادم MCP الرسمي `mcp-grafana` (2.5.0)، بحساب خدمة Grafana بدور Viewer (`ehimaya-claude-mcp`). المفتاح
+`GRAFANA_MCP` في `.env` (`on`/`off`، مبدئيا `off`)، و `grafana-init` ينشئ الحساب أو يعطّله عند كل تشغيل.
+
+1. **الخادم:** `scripts/install/19-grafana-mcp.sh` ← `✔ الحساب مفعّل، بدور Viewer، ويرى المجلدين` و
+   `✔ الرمز في ~/ehimaya-grafana-mcp/token (0600، لا يُطبع)`. الرمز صالح 90 يوما (`TOKEN_DAYS=` لغير ذلك).
+2. **الحاسوب (PowerShell عادي):** `scp -r <مستخدم>@<IP الخادم>:ehimaya-grafana-mcp $env:TEMP\` ثم
+   `powershell -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\ehimaya-grafana-mcp\setup-grafana-mcp.ps1` ← ستة أسطر
+   `==>` كلها `OK` (ينزّل `mcp-grafana.exe` ويتحقق من بصمته، يحمي الرمز، يجرّب الاتصال، يضبط Claude Desktop و Claude Code).
+3. **الخادم:** `rm -rf ~/ehimaya-grafana-mcp`. ثم Claude Desktop: Quit من شريط المهام وإعادة فتحه.
+
+الإيقاف: `scripts/install/19-grafana-mcp.sh off` (يحذف الرموز ويعطّل الحساب)، وعلى الحاسوب `setup-grafana-mcp.ps1 -Remove`.
+الحالة: `scripts/install/19-grafana-mcp.sh status`. Caddy لا يقبل رمز حساب خدمة (`glsa_`) إلا من شبكات
+`KEYCLOAK_ADMIN_ALLOW`.
+
+#### دعم تقني (القسم 11.6.2)
+
+- **`Grafana refuse le jeton (401)` في سكربت Windows:** الرمز انتهى أو حُذف، أو `GRAFANA_MCP=off`. `19-grafana-mcp.sh status`
+  ثم الخطوات 1 إلى 3 من جديد (يتغير الرمز وحده على الحاسوب).
+- **`403`:** عنوان الحاسوب (أو الـ VPN) خارج `KEYCLOAK_ADMIN_ALLOW`؛ أضف شبكته في `.env` ثم `$DC up -d caddy`.
+- **`ne repond pas sur le port 443` أو `le nom ... ne se resout pas`:** الـ VPN أو سطر hosts (§19.4.1، §19.4.3)؛ وانقطاع في
+  منتصف جواب طويل: MTU 1350 (§19.4.3).
+- **Claude Desktop لا يُظهر `grafana`:** لم يُغلق كليا؛ وإن بقي `failed`: `%APPDATA%\Claude\logs\mcp-server-grafana.log`.
+- **لوحات القاعة واللجان «لا معطى» عند Claude:** طبيعي، شرط `${__user.login}`؛ يستعلم Claude المقياس دون الشرط
+  (`claude-mcp.md` القسم 4).
+- بقية الحالات في جدول القسم 5 من `docs/monitoring/claude-mcp.md`.
+
 ### 11.7 السجلات وسجل التغييرات (`docs/phase-h/design-h5.md`)
 
 ```bash
@@ -2248,6 +2278,10 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 | | | عدد موجب | الإحصائية أو اللوحة محجوبة عن هذا الحساب أو دوره («محتويات لوحات Grafana» في صفحة الصلاحيات) |
 | Grafana يرفض الدخول «Login failed» | `$DC logs --tail 20 api 2>&1` وابحث عن `grafana-user` | `403` | الحساب بلا مكان من الأماكن الثلاثة أو حُجبت عنه الفكرة «لوحات المراقبة Grafana» في صفحة الصلاحيات |
 | | | `401 mfa_required` | الحساب دون مصادقة ثنائية: فعّلها (القسم 8) |
+| Claude (عبر MCP) لا يصل إلى Grafana: سكربت Windows أو Claude Desktop يذكر `401` | `scripts/install/19-grafana-mcp.sh status` | `معطّل` أو `الرموز: 0` أو `منتهٍ` | `scripts/install/19-grafana-mcp.sh` ثم نقل المجلد وتشغيل `setup-grafana-mcp.ps1` من جديد (11.6.2) |
+| | | `مفعّل` ورمز صالح | الرمز على الحاسوب قديم: انقل المجلد الجديد وشغّل السكربت (الرمز يُستبدل) |
+| Claude (عبر MCP): `403` | `$DC exec caddy printenv KEYCLOAK_ADMIN_ALLOW` | شبكة الحاسوب أو الـ VPN غائبة | أضفها في `.env` (CIDR بمسافة) ثم `$DC up -d caddy` (11.6.2) |
+| Claude (عبر MCP): `x509` أو `certificate` | `openssl x509 -in /tmp/caddy-root.crt -noout -fingerprint` مقابل الملف المنقول | بصمتان مختلفتان | الجذر تغيّر: `19-grafana-mcp.sh` (ينقل الجذر الحالي) ثم السكربت على الحاسوب (19.6) |
 
 ### 19.7.1 هاتف أندرويد بوابةً للرسائل القصيرة (عرض فقط)
 
