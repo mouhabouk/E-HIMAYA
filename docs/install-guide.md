@@ -643,6 +643,39 @@ docker compose --env-file .env -f infra/compose.yml exec postgres psql -U ehimay
 بالسكربت: `ADMIN_USER=<الاسم> ADMIN_EMAIL=<البريد> scripts/install/05-first-admin.sh`. يطبع كلمة مرور مؤقتة مرة واحدة: تُحفظ
 ولا تُرسل.
 
+**أوامر جاهزة لبقية الحسابات** (من `/opt/ehimaya`؛ كل أمر ينشئ حسابا بكلمة مرور مؤقتة تُطبع مرة واحدة، وTOTP إجباري عند أول
+دخول؛ `GOUVERNORAT=<رمز الولاية>` لحساب جهوي، ودونه نطاق وطني؛ إعادة الأمر على حساب موجود تضيف الأدوار فقط). الأدوار في §17.1.
+`sysadmin` دور تقني لا يرى العمليات (الوحدات، البلاغات، القرار): من يحتاجها يأخذ حسابا عملياتيا ثانيا (فصل المهام).
+
+```bash
+s=scripts/install/05-first-admin.sh
+# المدير الأعلى: كل الأدوار الإدارية والتقنية والإسنادية، دون العمليات
+ROLES="sysadmin security_admin ai_admin regional_account_admin content_editor org_auditor medical_coordinator personnel_officer maintenance_officer auditor inspector_general" ADMIN_USER=superadmin $s
+# العمليات الوطنية
+ROLES="ops_manager central_committee" ADMIN_USER=ops.national $s
+# غرفة عمليات جهوية (61 = صفاقس)
+GOUVERNORAT=61 ROLES=operator ADMIN_USER=operator.61 $s
+GOUVERNORAT=61 ROLES=ops_manager ADMIN_USER=opsmanager.61 $s
+GOUVERNORAT=61 ROLES=field_commander ADMIN_USER=commander.61 $s
+GOUVERNORAT=61 ROLES=local_committee ADMIN_USER=committee.61 $s
+# السلطة: الوالي (جهوي) والوزير (وطني)
+GOUVERNORAT=61 ROLES=governor ADMIN_USER=governor.61 $s
+ROLES=minister ADMIN_USER=minister $s
+# الإسناد
+GOUVERNORAT=61 ROLES=regional_account_admin ADMIN_USER=accounts.61 $s
+GOUVERNORAT=61 ROLES=personnel_officer ADMIN_USER=personnel.61 $s
+GOUVERNORAT=61 ROLES=maintenance_officer ADMIN_USER=maintenance.61 $s
+GOUVERNORAT=61 ROLES=medical_coordinator ADMIN_USER=medical.61 $s
+ROLES=content_editor ADMIN_USER=content $s
+ROLES=org_auditor ADMIN_USER=orgaudit $s
+ROLES=auditor ADMIN_USER=auditor $s
+ROLES=inspector_general ADMIN_USER=inspection $s
+ROLES="security_admin ai_admin" ADMIN_USER=security $s
+```
+
+قادة الفرق والأعوان والمتفقدون (`team_leader`، `field_agent`، `inspector`) يعملون من تطبيقات الهاتف ولا يفتحون اللوحة: يُنشئهم
+مسؤول الحسابات من صفحة «الحسابات» لربطهم بوحدتهم. بعد الإعداد الأول تُنشأ الحسابات من تلك الصفحة لا بالسكربت.
+
 | العَرَض | السبب | الحل |
 |---|---|---|
 | `Created new user` ثم `User not found for username: BoukhrisMohamed...` | Keycloak يحفظ الاسم بحروف صغيرة؛ نسخ السكربت قبل 2026-12-06 بحثت بالاسم الأصلي | النسخة الحالية تحوّل الاسم إلى حروف صغيرة؛ إعادة تشغيلها تكمل الدور، و `RESET_PASSWORD=1` يعطي كلمة مرور مؤقتة. أو يدويا كما في الأسفل |
@@ -1050,6 +1083,8 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml up
 | `nslookup dashboard.<المنطقة>` من الحاسوب: `Non-existent domain`، والخادم المسؤول هو الموجّه لا خادم AD | DHCP يوزّع الموجّه كخادم DNS، والموجّه لا يعرف المنطقة | دائما: DHCP يوزّع عنوان خادم AD، أو الموجّه يحيل المنطقة إليه (يشمل الهواتف على Wi-Fi). مؤقتا لحاسوب واحد، من PowerShell بصفة المسؤول: `Add-Content C:\Windows\System32\drivers\etc\hosts "<IP الخادم> api.<المنطقة> dashboard.<المنطقة> portal.<المنطقة> auth.<المنطقة> media.<المنطقة>"` ثم `ping -n 1 dashboard.<المنطقة>` يُظهر عنوان الخادم |
 | تحذير الشهادة في المتصفح مع `CADDY_TLS=internal` | الحاسوب لا يثق بجذر Caddy | من PowerShell بصفة المسؤول: `scp <مستخدم>@<IP الخادم>:/tmp/caddy-root.crt $env:USERPROFILE\Downloads\` ثم `Import-Certificate -FilePath $env:USERPROFILE\Downloads\caddy-root.crt -CertStoreLocation Cert:\LocalMachine\Root`، ثم إغلاق المتصفح كليا (Firefox له مخزنه الخاص) |
 | صفحة Keycloak «Paramètre invalide : redirect_uri» عند فتح اللوحة | الخطوة 6/7 من 09 لم تُنفَّذ (توقف السكربت قبلها)، فعميل اللوحة لا يعرف إلا روابط التطوير | 09 من جديد حتى «6/7» و `✔ ehimaya-dashboard → https://...`، ثم إعادة تحميل الصفحة |
+| بعد الدخول، كل بطاقة: «يجب تأكيد الدخول بالرمز المؤقت (المصادقة الثنائية)» | الرمز الأول صدر أثناء تفعيل TOTP (دون `otp`)، واللوحة تعيد الدخول آليا مرة واحدة في التبويب | إغلاق التبويب، ثم نافذة خاصة جديدة: كلمة المرور ثم رمز التطبيق |
+| بعد الدخول بحساب `sysadmin`: «دورك لا يسمح بهذا الإجراء» في صفحات العمليات | `sysadmin` دور تقني لا يرى العمليات (فصل المهام، §17.1) | حساب عملياتي ثان (أوامر §8)، أو إضافة دور عملياتي للتجربة: `ROLES="ops_manager central_committee" ADMIN_USER=<الحساب> scripts/install/05-first-admin.sh` ثم دخول جديد |
 | 09 يعود إلى السطر بعد «5/7» مباشرة، وآخر ما يظهر `container ehimaya-keycloak-sync-1 exited (0)`، دون «6/7» | `up --wait` يعدّ خروج الخدمة القصيرة `keycloak-sync` (بالرمز 0) فشلا، فيتوقف السكربت قبل روابط Keycloak والفحوص | 09 الحالي ينتظر الخدمات الدائمة وحدها ثم يشغّل `keycloak-sync`. على نسخة قديمة، الخطوتان 6 و7 وحدهما دون بناء: `{ sed -n '1,/^\[ "\${LAN/p' scripts/install/09-production-deploy.sh; sed -n '/^step "6\/7/,$p' scripts/install/09-production-deploy.sh; } \| sed 's\|\$(dirname "\$0")\|scripts/install\|' > /tmp/09-6-7.sh && bash /tmp/09-6-7.sh` |
 | اختبار الدخان في «7/7» ينتهي بـ `check_streams` و `URLError: [Errno 111] Connection refused` | في الإنتاج لا يُنشر منفذ HLS لـ MediaMTX على الخادم (8888)، والاختبار يطرقه افتراضيا؛ ما قبله (البلاغ والرفع) نجح | 09 الحالي يمرّر `MEDIAMTX_HLS_URL=` فيُتجاوز فحص البث. يدويا: نفس الأمر مع `MEDIAMTX_HLS_URL=` |
 
