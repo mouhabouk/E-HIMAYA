@@ -2124,6 +2124,79 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 | بطاقة «مهلة الخمول» تقول إن Keycloak لم يقبل التغيير | `$DC logs api 2>&1` وابحث عن `keycloak.session_idle_refused` | `reason: http_403` | حساب الخدمة دون `manage-realm`: امنحه كما في القسم 8، ثم احفظ المدة من جديد |
 | | | `token_401` أو `ConnectError` | سر `KEYCLOAK_ADMIN_CLIENT_SECRET` أو `KEYCLOAK_ADMIN_URL` (القسم 6.1)، ثم `$DC up -d api` |
 
+### 19.7.1 هاتف أندرويد بوابةً للرسائل القصيرة (عرض فقط)
+
+الإعداد كاملا في [`docs/sms-phone-gateway.md`](sms-phone-gateway.md). الحالات هنا بترتيب مرور الرسالة: الحاسوب، ثم الكابل،
+ثم الهاتف، ثم المنظومة، ثم الرد. الأوامر من جذر المشروع على الحاسوب الذي يشغّل المنظومة.
+
+**الفحص الأول:**
+
+```bash
+adb devices
+adb reverse --list
+$DC exec api printenv SMS_PHONE_URL SMS_PHONE_USERNAME           # لا تطبع كلمة السر ولا مفتاح التوقيع
+$DC logs --since 10m api 2>&1 | grep -iE 'sms|phone|otp' | tail -20
+```
+
+#### 19.7.1.1 الواجهة البرمجية ترفض الإقلاع: `SMS_PHONE_SIGNING_KEY and SMS_PHONE_URL must be empty`
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| الرسالة في `$DC logs api` و `APP_ENV=production` (ملفات `compose.prod.yml`) | بوابة الهاتف للعرض فقط، والإنتاج يرفضها عمدا | لا تضعها على خادم الإنتاج: العرض على حزمة العرض أو حاسوب محمول. على خادم الإنتاج فرّغ قيم `SMS_PHONE_*` في `.env` ثم `$DC up -d api worker` |
+
+#### 19.7.1.2 الحاسوب لا يرى الهاتف
+
+| نتيجة `adb devices` | المعنى | ما تفعله |
+|---|---|---|
+| القائمة فارغة | الهاتف غير متصل أو تصحيح USB معطّل، أو الكابل للشحن فقط | فعّل «تصحيح USB» (خيارات المطوّر)، وجرّب كابلا آخر ومنفذا آخر، ثم أعد `adb devices` |
+| `unauthorized` | طلب الثقة لم يُقبل على الهاتف | افتح قفل الهاتف واقبل «السماح بتصحيح USB» (مع «السماح دائما»)؛ إن لم يظهر: `adb kill-server` ثم `adb devices` |
+| `offline` | الاتصال عالق | افصل الكابل وأعد وصله، ثم `adb kill-server && adb devices` |
+| `adb: command not found` (أو `n'est pas reconnu`) | أدوات Platform-Tools غير مثبّتة أو خارج `PATH` | ثبّتها (الدليل، «ما يلزم»)، أو شغّل `adb` من مجلدها |
+| `device` | سليم | الحالة 19.7.1.3 |
+
+#### 19.7.1.3 الرسالة تصل إلى الهاتف ولا يظهر البلاغ في القاعة
+
+في الهاتف: تطبيق SMS Gateway ← **Settings ← Webhooks ← Delivery queue**، وعلى الحاسوب `adb reverse --list`:
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `adb reverse --list` لا يُظهر `tcp:8000`، أو الطابور يقول `connection refused` | النفق ضاع بعد فصل الكابل أو إعادة تشغيل الهاتف | `adb reverse tcp:8000 tcp:8000`؛ التطبيق يعيد الإرسال وحده (يحتفظ بالرسائل نحو يومين) |
+| النفق حاضر و `connection refused` | المنظومة لا تستمع على `127.0.0.1:8000` في الحاسوب | `$DC ps api` و `curl -sS http://127.0.0.1:8000/health/ready` (19.3) |
+| `401` | مفتاح التوقيع في التطبيق لا يطابق `SMS_PHONE_SIGNING_KEY` | انسخ المفتاح من **Settings ← Webhooks ← Signing Key** إلى `.env` (8 أحرف أو أكثر)، ثم `$DC up -d api` (لا `restart`، 19.3.4) |
+| `404` | `SMS_PHONE_SIGNING_KEY` فارغ في الحاوية | اضبطه في `.env` ثم `$DC up -d api`؛ تحقق بأن `$DC exec api printenv SMS_PHONE_URL` غير فارغ |
+| لا محاولة في الطابور | الـ webhook غير مسجّل في التطبيق | أعد أمر التسجيل (الدليل، الخطوة 4)، ويجيب الهاتف بسطر فيه `"id":"ehimaya"` |
+| `200` والبلاغ غائب | النص لا يبدأ بـ `EH1` أو `EH2`، فأُهمل (سليم)؛ أو تجاوز الحد (10 بلاغات في الساعة لكل رقم) | أرسل النص حرفيا كما في الدليل (الخطوة 5)؛ أو انتظر ساعة |
+
+#### 19.7.1.4 البلاغ ظهر ولم يصل رد برمز المتابعة
+
+```bash
+$DC logs --since 10m api 2>&1 | grep -iE 'sms.*(fail|error|refused)|phone' | tail -10
+curl -sS -m 5 -o /dev/null -w '%{http_code}\n' -u "<اسم المستخدم>:<كلمة السر>" "$(grep ^SMS_PHONE_URL= .env | cut -d= -f2)/webhooks"
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `000` | المنظومة لا تصل إلى الهاتف: عنوان تغيّر، أو ليسا على نفس الشبكة، أو Local Server متوقف | العنوان كما يعرضه التطبيق في `SMS_PHONE_URL` (يتغيّر مع شبكة Wi-Fi)، و **Start** في التطبيق؛ دون Wi-Fi مشترك: `adb forward tcp:8080 tcp:8080` و `host.docker.internal:8080` (الدليل، الخطوة 3) |
+| `401` | اسم المستخدم أو كلمة السر في `.env` غير مطابقين | انسخهما من الشاشة الرئيسية للتطبيق، ثم `$DC up -d api` |
+| `200` والرسالة لم تخرج | الهاتف قبل الطلب ولم يرسل: لا رصيد، أو التطبيق أُوقف في الخلفية | رصيد الشريحة؛ أوقف «تحسين البطارية» للتطبيق (الدليل، 1.3)؛ وسجل الرسائل في التطبيق يُظهر حالة كل رسالة وسبب فشلها |
+
+#### 19.7.1.5 رمز الدخول بالهاتف (OTP) لا يصل
+
+Keycloak يطلب من الواجهة البرمجية إرسال الرمز (`/internal/auth/otp-sms`)، وهي ترسله عبر بوابة الرسائل نفسها (الهاتف في العرض).
+
+```bash
+$DC logs --since 10m keycloak 2>&1 | grep -i 'ehimaya-phone-otp' | tail -5
+$DC logs --since 10m api 2>&1 | grep -iE 'otp_sms' | tail -5
+```
+
+| النتيجة | المعنى | ما تفعله |
+|---|---|---|
+| `OTP_SMS_SECRET is not set (24 characters or more), phone sign-in is off` | السر غائب أو أقصر من 24 حرفا: الدخول بالهاتف معطّل، والواجهة البرمجية تجيب `404` | سر واحد من 24 حرفا أو أكثر في `OTP_SMS_SECRET` (`openssl rand -hex 16`)، يقرؤه Keycloak و `api` معا، ثم `$DC up -d keycloak api` |
+| `401 invalid_signature` | السر مختلف بين الخدمتين، أو الساعة منحرفة أكثر من 5 دقائق | نفس `.env` للخدمتين و `up -d` لكلتيهما؛ `timedatectl` (القسم 3.2) |
+| `otp_sms.rate_limited` (`429`) | أكثر من 6 رموز في الساعة للرقم نفسه | انتظر ساعة (حماية من الإغراق) |
+| `503 sms_unavailable` | لا بوابة رسائل مضبوطة | قيم `SMS_PHONE_*` (العرض) أو `SMS_HTTP_*` (المشغّل، القسم 12) |
+| `otp_sms.failed` (`502`) | البوابة رفضت الرسالة | الحالة 19.7.1.4 |
+
 ### 19.8 جهاز المطوّر والمنظومة المستقلة
 
 | السؤال | الفحص | إذا كانت النتيجة | فافعل |
