@@ -23,6 +23,10 @@
   "en": "Added by the room",
   "fr": "Ajouté par la salle"
  },
+ "أغلقت القاعة البلاغ": {
+  "en": "The room closed the report",
+  "fr": "La salle a clos le signalement"
+ },
  "أقرّت": {
   "en": "Acknowledged",
   "fr": "A accusé réception"
@@ -39,6 +43,14 @@
   "en": "Sent",
   "fr": "Envoyé"
  },
+ "أُرسل إلى المنظومة المندمجة": {
+  "en": "Sent to the integrated platform",
+  "fr": "Envoyé à la plateforme intégrée"
+ },
+ "أُرسل الطلب: لا يُعدَّل": {
+  "en": "Request sent: cannot be changed",
+  "fr": "Demande envoyée : non modifiable"
+ },
  "أُرشفت: {0}": {
   "en": "Archived: {0}",
   "fr": "Archivé : {0}"
@@ -51,6 +63,18 @@
   "en": "Notified",
   "fr": "Informé"
  },
+ "أُغلق": {
+  "en": "Closed",
+  "fr": "Clos"
+ },
+ "أُقرّ بوصوله": {
+  "en": "Receipt acknowledged",
+  "fr": "Réception accusée"
+ },
+ "أُلحق بحادث": {
+  "en": "Linked to an incident",
+  "fr": "Rattaché à un incident"
+ },
  "أُمضيت في {0}": {
   "en": "Signed on {0}",
   "fr": "Signée le {0}"
@@ -62,6 +86,10 @@
  "إزالة": {
   "en": "Remove",
   "fr": "Retirer"
+ },
+ "إعلام من القاعة": {
+  "en": "Notice from the room",
+  "fr": "Avis de la salle"
  },
  "إعلام وإقرار": {
   "en": "Notice and acknowledgement",
@@ -86,6 +114,14 @@
  "اسم الجهة": {
   "en": "Body name",
   "fr": "Nom de l'organisme"
+ },
+ "اعتذار": {
+  "en": "Decline",
+  "fr": "Décliner"
+ },
+ "اعتُذر": {
+  "en": "Declined",
+  "fr": "Décliné"
  },
  "اقترحتها القواعد": {
   "en": "Proposed by the rules",
@@ -155,6 +191,14 @@
   "en": "Body",
   "fr": "L'organisme"
  },
+ "الجهة المطلوبة": {
+  "en": "Body asked",
+  "fr": "Organisme sollicité"
+ },
+ "الجهة المطلوبة ليست في المنظومة المندمجة: اطلب القاعة": {
+  "en": "The body asked is not in the integrated platform: ask the room",
+  "fr": "L'organisme sollicité n'est pas dans la plateforme intégrée : demandez la salle"
+ },
  "الجهة المعلَمة": {
   "en": "Notified body",
   "fr": "L'organisme informé"
@@ -199,6 +243,10 @@
   "en": "State",
   "fr": "État"
  },
+ "الحدث": {
+  "en": "Event",
+  "fr": "Événement"
+ },
  "الحرس الوطني": {
   "en": "National guard",
   "fr": "Garde nationale"
@@ -218,6 +266,14 @@
  "الرسائل يرسلها زر المشاركة": {
   "en": "Messages are sent by the share button",
   "fr": "Les messages sont envoyés par le bouton de partage"
+ },
+ "الرسالة": {
+  "en": "Message",
+  "fr": "Message"
+ },
+ "الرسالة فارغة": {
+  "en": "Empty message",
+  "fr": "Message vide"
  },
  "الرسالة كما أُرسلت": {
   "en": "The message as sent",
@@ -247,6 +303,30 @@
   "en": "Type",
   "fr": "Type"
  },
+ "الطلب": {
+  "en": "Request",
+  "fr": "Demande"
+ },
+ "الطلب الصادر: حادث نعرضه أو طلب دعم": {
+  "en": "Outgoing request: an incident offered or a support request",
+  "fr": "Demande sortante : un incident proposé ou une demande de renfort"
+ },
+ "الطلب مع المنظومة المندمجة": {
+  "en": "Request with the integrated platform",
+  "fr": "Demande avec la plateforme intégrée"
+ },
+ "الطلب يتغير بأزراره": {
+  "en": "The request changes with its buttons",
+  "fr": "La demande change avec ses boutons"
+ },
+ "العنوان": {
+  "en": "Address",
+  "fr": "Adresse"
+ },
+ "الفريق": {
+  "en": "Team",
+  "fr": "Équipe"
+ },
  "المتابعة": {
   "en": "Follow-up",
   "fr": "Suivi"
@@ -270,6 +350,10 @@
  "المحتوى": {
   "en": "Content",
   "fr": "Contenu"
+ },
+ "المرجع في المنظومة المندمجة": {
+  "en": "Reference in the integrated platform",
+  "fr": "Référence dans la plateforme intégrée"
  },
  "المركز الطبي للمساعدة الاستعجالية (مقاومة التسمم)": {
   "en": "Emergency medical assistance centre (poison control)",
@@ -299,6 +383,10 @@
   "en": "The call cannot be changed; only its follow-up is marked",
   "fr": "L'appel n'est pas modifiable ; seul son suivi est marqué"
  },
+ "المواقع تأتي من المنظومة المندمجة داخل الطلب": {
+  "en": "Positions come from the integrated platform, inside the request",
+  "fr": "Les positions viennent de la plateforme intégrée, dans la demande"
+ },
  "الموضوع": {
   "en": "Subject",
   "fr": "Objet"
@@ -307,6 +395,10 @@
   "en": "Result",
   "fr": "Résultat"
  },
+ "النوع": {
+  "en": "Type",
+  "fr": "Type"
+ },
  "الهاتف": {
   "en": "Phone",
   "fr": "Téléphone"
@@ -314,6 +406,18 @@
  "الهاتف وحده": {
   "en": "Phone only",
   "fr": "Téléphone seulement"
+ },
+ "الوسائل": {
+  "en": "Means",
+  "fr": "Moyens"
+ },
+ "الوصف": {
+  "en": "Description",
+  "fr": "Description"
+ },
+ "الوصول المتوقع (دقائق)": {
+  "en": "Expected arrival (minutes)",
+  "fr": "Arrivée prévue (minutes)"
  },
  "الوصول المتوقع (دقيقة)": {
   "en": "Expected arrival (minutes)",
@@ -338,6 +442,10 @@
  "انتهت الاتفاقية: الهاتف وحده": {
   "en": "The agreement expired: phone only",
   "fr": "La convention a expiré : téléphone uniquement"
+ },
+ "انزلاق تربة": {
+  "en": "Landslide",
+  "fr": "Glissement de terrain"
  },
  "بسبب مكتوب": {
   "en": "With a written reason",
@@ -378,6 +486,10 @@
  "ترسل بيانات المبلّغ": {
   "en": "Sends the caller's data",
   "fr": "Envoie les données du déclarant"
+ },
+ "تسرب كيميائي": {
+  "en": "Chemical leak",
+  "fr": "Fuite chimique"
  },
  "تم الاتصال": {
   "en": "Reached",
@@ -423,21 +535,61 @@
   "en": "Body of another governorate",
   "fr": "Organisme d'un autre gouvernorat"
  },
+ "جواب القاعة": {
+  "en": "Room's answer",
+  "fr": "Réponse de la salle"
+ },
  "جُدّد مفتاح التوقيع": {
   "en": "Signing key renewed",
   "fr": "Clé de signature renouvelée"
+ },
+ "حادث شاركته القاعة": {
+  "en": "Incident shared by the room",
+  "fr": "Incident partagé par la salle"
+ },
+ "حادث مرور": {
+  "en": "Traffic accident",
+  "fr": "Accident de la route"
  },
  "حادث مغلق": {
   "en": "Incident closed",
   "fr": "Incident clos"
  },
+ "حادث نعرضه": {
+  "en": "Incident we offer",
+  "fr": "Incident que nous proposons"
+ },
  "حادث ولاية أخرى": {
   "en": "Incident of another governorate",
   "fr": "Incident d'un autre gouvernorat"
  },
+ "حالة صحية": {
+  "en": "Medical case",
+  "fr": "Cas médical"
+ },
  "حان موعد متابعة {0}": {
   "en": "Time to follow up {0}",
   "fr": "L'heure du suivi de {0} est arrivée"
+ },
+ "حدّثت القاعة الحادث": {
+  "en": "The room updated the incident",
+  "fr": "La salle a mis à jour l'incident"
+ },
+ "حريق": {
+  "en": "Fire",
+  "fr": "Incendie"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "خط العرض والطول معا": {
+  "en": "Latitude and longitude together",
+  "fr": "Latitude et longitude ensemble"
  },
  "دليل الجهات ومسؤوليها، إعلامها بالحوادث بالهاتف وتتبع المكالمات، واتفاقيات الربط الآلي برسائل موقّعة": {
   "en": "Directory of bodies and their contacts, notifying them of incidents by phone and following the calls, and automatic link agreements with signed messages",
@@ -451,6 +603,10 @@
   "en": "Two-way link",
   "fr": "Liaison dans les deux sens"
  },
+ "رسالة إلى القاعة": {
+  "en": "Message to the room",
+  "fr": "Message à la salle"
+ },
  "رسالة ربط": {
   "en": "Link message",
   "fr": "Message de liaison"
@@ -459,29 +615,73 @@
   "en": "Wrong number",
   "fr": "Mauvais numéro"
  },
+ "رُفض": {
+  "en": "Refused",
+  "fr": "Refusé"
+ },
  "سبب إرسال بيانات المبلّغ": {
   "en": "Reason for sending the caller's data",
   "fr": "Motif de l'envoi des données du déclarant"
+ },
+ "شاركت القاعة الحادث مع الجهة: أُقرّ بوصوله": {
+  "en": "The room shared the incident with the body: receipt acknowledged",
+  "fr": "La salle a partagé l'incident avec l'organisme : réception accusée"
  },
  "شورك الحادث آليا مع {0}{1}": {
   "en": "Incident shared automatically with {0}{1}",
   "fr": "Incident partagé automatiquement avec {0}{1}"
  },
+ "صادر": {
+  "en": "Outgoing",
+  "fr": "Sortant"
+ },
  "صادرة": {
   "en": "Issued",
   "fr": "Émise"
+ },
+ "طلب دعم": {
+  "en": "Support request",
+  "fr": "Demande de renfort"
+ },
+ "طلب غير معروف": {
+  "en": "Unknown request",
+  "fr": "Demande inconnue"
+ },
+ "طلب مع المنظومة المندمجة": {
+  "en": "Request with the integrated platform",
+  "fr": "Demande avec la plateforme intégrée"
+ },
+ "طلب مغلق: لا يُعدَّل": {
+  "en": "Closed request: cannot be changed",
+  "fr": "Demande close : non modifiable"
  },
  "عنوان نظام الجهة": {
   "en": "Address of the body's system",
   "fr": "Adresse du système de l'organisme"
  },
+ "غرق": {
+  "en": "Drowning",
+  "fr": "Noyade"
+ },
  "غير موجودة في الدليل": {
   "en": "Not in the directory",
   "fr": "Absent de l'annuaire"
  },
+ "غيرها": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "فارغ: القاعة؛ أو جهة أخرى في المنظومة المندمجة": {
+  "en": "Empty: the room; or another body in the integrated platform",
+  "fr": "Vide : la salle ; ou un autre organisme de la plateforme intégrée"
+ },
  "فارغ: جهة وطنية تحفظها الغرفة المركزية": {
   "en": "Empty: a national body kept by the central room",
   "fr": "Vide : organisme national tenu par la salle centrale"
+ },
+ "فرقنا في المكان": {
+  "en": "Our teams on site",
+  "fr": "Nos équipes sur place"
  },
  "في الانتظار": {
   "en": "Waiting",
@@ -491,9 +691,37 @@
   "en": "In the directory",
   "fr": "Dans l'annuaire"
  },
+ "في الطريق": {
+  "en": "En route",
+  "fr": "En route"
+ },
+ "في المكان": {
+  "en": "On scene",
+  "fr": "Sur place"
+ },
+ "فيضان": {
+  "en": "Flood",
+  "fr": "Inondation"
+ },
+ "فُتح له بلاغ": {
+  "en": "A report opened",
+  "fr": "Un signalement ouvert"
+ },
+ "قبول": {
+  "en": "Accept",
+  "fr": "Accepter"
+ },
  "قناة الربط": {
   "en": "Link channel",
   "fr": "Canal de liaison"
+ },
+ "قُبل": {
+  "en": "Accepted",
+  "fr": "Accepté"
+ },
+ "لأزرار الحادث الذي شاركته القاعة": {
+  "en": "Buttons of an incident shared by the room only",
+  "fr": "Boutons de l'incident partagé par la salle uniquement"
  },
  "لا": {
   "en": "No",
@@ -506,6 +734,10 @@
  "لا جواب": {
   "en": "No answer",
   "fr": "Pas de réponse"
+ },
+ "لا يمكن هذا الانتقال": {
+  "en": "This transition is not possible",
+  "fr": "Cette transition est impossible"
  },
  "للاتصال": {
   "en": "To contact",
@@ -554,6 +786,14 @@
  "مشاركة الحادث آليا": {
   "en": "Share the incident automatically",
   "fr": "Partager l'incident automatiquement"
+ },
+ "مشاركة دون مرجع": {
+  "en": "Share without a reference",
+  "fr": "Partage sans référence"
+ },
+ "مشاركة غير معروفة": {
+  "en": "Unknown share",
+  "fr": "Partage inconnu"
  },
  "مشروع": {
   "en": "Draft",
@@ -607,6 +847,14 @@
   "en": "Copied: stays as it was at the time",
   "fr": "Copié : reste tel qu'à la date"
  },
+ "موقع فريق من فرقنا": {
+  "en": "Position of one of our teams",
+  "fr": "Position d'une de nos équipes"
+ },
+ "نجدة عاجلة": {
+  "en": "Urgent help",
+  "fr": "Secours urgent"
+ },
  "نشط": {
   "en": "Active",
   "fr": "Actif"
@@ -619,9 +867,17 @@
   "en": "Body phone",
   "fr": "Téléphone de l'organisme"
  },
+ "وارد": {
+  "en": "Incoming",
+  "fr": "Entrant"
+ },
  "واردة": {
   "en": "Incoming",
   "fr": "Entrant"
+ },
+ "وصل": {
+  "en": "Arrived",
+  "fr": "Arrivé"
  },
  "ولاية الحادث": {
   "en": "Incident governorate",

@@ -191,6 +191,41 @@ class Env:
             raise UserError("an event is emitted by a system's code, with a plain name")
         events.emit(self.P, self.c, f"{key}.{name}", model, res_id, payload, addon=key, at=self.now)
 
+    def bridge_send(self, event: str, payload: dict, key: str) -> int:
+        """A message to the integrated platform (ehimaya.bridge), written with the change: undone with it, sent after it,
+        signed, once for its idempotency key ``key``."""
+        from ehimaya import bridge, guard
+        addon = guard.current(self.c)
+        if addon is None:
+            raise UserError("a message of the bridge is sent by a system's code")
+        return bridge.queue(self.P, self.c, event, payload, f"{addon}:{key}", addon=addon, now=self.now)
+
+    def linked(self, model: str, ext_id: str, vals: dict) -> int:
+        """The bridge's handler keeps here the copy of a record of the integrated platform (ehimaya.links); returns its id."""
+        from ehimaya import links
+        if not getattr(self.user, "bridge", None):
+            raise UserError("only the bridge keeps the copies of the integrated platform", 403)
+        return links.upsert_in(self.P, self, model, self.user.bridge, ext_id, vals)["id"]
+
+    def ext_id(self, model: str, rid: int | None) -> str | None:
+        """The id on the integrated platform of a local copy, or None for a local record."""
+        from ehimaya import links
+        if rid is None:
+            return None
+        ln = links.of(self.P, self.c, model, rid)
+        return ln["ext_id"] if ln and ln["source"] == "integrated" else None
+
+    def local_id(self, model: str, ext_id: str | None) -> int | None:
+        """The local copy of the record ``ext_id`` of the integrated platform, or None."""
+        from ehimaya import guard
+        if not ext_id:
+            return None
+        t = self.P.ir_link
+        with guard.kernel(self.P, self.c):
+            r = self.c.execute(sa.select(t.c.res_id).where((t.c.model == model) & (t.c.source == "integrated")
+                                                           & (t.c.ext_id == str(ext_id)[:64]))).first()
+        return r.res_id if r else None
+
     def post(self, model: str, rid: int, kind: str, body: str | None = None, data: dict | None = None) -> None:
         """One line on the record's timeline (Odoo's chatter): who, when, what."""
         from ehimaya import guard

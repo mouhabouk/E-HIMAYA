@@ -27,7 +27,7 @@ import secrets
 import sqlalchemy as sa
 
 from ehimaya.env import UserError
-from ehimaya.orm import Char, Date, Datetime, Integer, Many2one, Model, Selection, Text, action
+from ehimaya.orm import Char, Date, Datetime, Float, Integer, Many2one, Model, Selection, Text, action
 
 CENTRAL = "central"
 KINDS = [("samu", "الإسعاف الطبي الاستعجالي"), ("police", "الأمن الوطني"), ("garde_nationale", "الحرس الوطني"),
@@ -474,6 +474,192 @@ class Call(Model):
         return vals
 
 
+# ================================================================ the body's side of the link (3.0.0, platform 1.14.0)
+# A partner body that runs this platform answers the integrated platform's shares and asks it, or another body, for
+# help (PTN-01), through the bridge (ehimaya.bridge, OS20-1). The integrated platform keeps the report: here a linked
+# copy of it (opscentres.incident, changed by the bridge only). Our teams' positions come inside a request addressed to
+# the body only, and go when it closes (PTN-03).
+REQ_KINDS = [("share", "حادث شاركته القاعة"), ("notify", "إعلام من القاعة"), ("incident", "حادث نعرضه"), ("support", "طلب دعم")]
+REQ_STATES = [("pending", "وصل"), ("received", "أُقرّ بوصوله"), ("accepted", "قُبل"), ("en_route", "في الطريق"),
+              ("on_scene", "في المكان"), ("declined", "اعتُذر"), ("sent", "أُرسل"), ("taken", "فُتح له بلاغ"),
+              ("linked", "أُلحق بحادث"), ("refused", "رُفض"), ("closed", "أُغلق")]
+REQ_FLOW = {"pending": ["received", "declined", "closed"], "received": ["accepted", "declined", "closed"],
+            "accepted": ["en_route", "on_scene", "closed"], "en_route": ["on_scene", "closed"], "on_scene": ["closed"],
+            "sent": ["taken", "linked", "refused", "closed"], "taken": ["closed"], "linked": ["closed"],
+            "declined": [], "refused": [], "closed": []}
+REQ_MANUAL = {k: [] for k, _ in REQ_STATES}  # by hand: only closing what the room answered for us; the rest moves by its
+REQ_MANUAL.update(taken=["closed"], linked=["closed"])  # buttons (each one sends its event) or by the bridge
+REQ_DONE = ("declined", "refused", "closed")
+STEP_ORDER = ("pending", "received", "accepted", "en_route", "on_scene")
+CATEGORIES = [("sos", "نجدة عاجلة"), ("fire", "حريق"), ("flood", "فيضان"), ("traffic_accident", "حادث مرور"),
+              ("drowning", "غرق"), ("landslide", "انزلاق تربة"), ("chemical_leak", "تسرب كيميائي"),
+              ("medical", "حالة صحية"), ("other", "غيرها")]  # the incidents' categories (opscentres)
+CATEGORY_CODES = {k for k, _ in CATEGORIES}
+
+
+def _gov_by_code(env, code):
+    if code in (None, ""):
+        return None
+    t = env.table("base.governorate")
+    r = env.c.execute(sa.select(t.c.id).where(t.c.code == f"TN-{int(code):02d}")).first() if str(code).isdigit() else None
+    return r.id if r else None
+
+
+def _severity(priority):
+    """The integrated platform's priority (0 to 100) as this platform's severity (1 to 5)."""
+    try:
+        p = float(priority)
+    except (TypeError, ValueError):
+        return None
+    return max(1, min(5, int(p // 20) + 1))
+
+
+class LinkRequest(Model):
+    _name = "partners.request"
+    _description = "طلب مع المنظومة المندمجة"
+    _rec_name = "title"
+    _order = "id desc"
+    _workflow = "state"
+    _kanban = "state"
+    _delete = "nobody"
+    _frozen = True
+    direction = Selection([("in", "وارد"), ("out", "صادر")], "الاتجاه", readonly=True)
+    kind = Selection(REQ_KINDS, "النوع", required=True)
+    title = Char("الموضوع", required=True)
+    to_agency_id = Many2one("partners.agency", "الجهة المطلوبة", help="فارغ: القاعة؛ أو جهة أخرى في المنظومة المندمجة")
+    incident_id = Many2one("opscentres.incident", "الحادث", readonly=True)
+    category = Selection(CATEGORIES, "الصنف", list=False)
+    description = Text("الوصف", list=False)
+    address = Char("العنوان", list=False)
+    lat = Float("خط العرض", list=False)
+    lon = Float("خط الطول", list=False)
+    governorate_id = Many2one("base.governorate", "الولاية")
+    ext_ref = Char("المرجع في المنظومة المندمجة", readonly=True, list=False)
+    state = Selection(REQ_STATES, "الحالة", readonly=True, transitions=REQ_MANUAL)
+    means = Char("الوسائل", readonly=True, list=False)
+    eta_min = Integer("الوصول المتوقع (دقائق)", readonly=True, list=False)
+    reason = Text("السبب", readonly=True, list=False)
+    answer = Char("جواب القاعة", readonly=True, list=False)
+    teams_count = Integer("فرقنا في المكان", readonly=True)
+    at = Datetime("الوقت", readonly=True)
+
+    @classmethod
+    def scope(cls, env):
+        if is_central(env):
+            return None
+        t = env.table(cls._name)
+        return t.c.governorate_id == my_gov(env)
+
+    @classmethod
+    def on_create(cls, env, vals):
+        if getattr(env.user, "bridge", None):  # a share or a notice of the integrated platform
+            return vals
+        if vals.get("kind") not in ("incident", "support"):
+            raise UserError("الطلب الصادر: حادث نعرضه أو طلب دعم", 400)
+        if (vals.get("lat") is None) != (vals.get("lon") is None):
+            raise UserError("خط العرض والطول معا", 400)
+        if vals.get("to_agency_id") and not env.ext_id("partners.agency", vals["to_agency_id"]):
+            raise UserError("الجهة المطلوبة ليست في المنظومة المندمجة: اطلب القاعة", 409)
+        if not is_central(env) and not vals.get("governorate_id"):
+            vals["governorate_id"] = my_gov(env)
+        vals.update(direction="out", state="sent", at=env.now, teams_count=0, ext_ref=None)
+        return vals
+
+    @classmethod
+    def after_create(cls, env, rec):
+        if rec["direction"] != "out":
+            return
+        ref = f"req-{rec['id']}"
+        env.write(cls._name, rec["id"], {"ext_ref": ref}, hooks=False)
+        data = {k: rec[k] for k in ("title", "category", "description", "address", "lat", "lon") if rec.get(k) not in (None, "")}
+        data["ref"] = ref
+        if rec.get("to_agency_id"):
+            data["to_body"] = env.ext_id("partners.agency", rec["to_agency_id"])  # PTN-01: a body asks another body
+        env.bridge_send("incident.offered" if rec["kind"] == "incident" else "support.requested", {"ref": ref, "data": data}, ref)
+        env.post(cls._name, rec["id"], "sent", "أُرسل إلى المنظومة المندمجة")
+
+    @classmethod
+    def on_write(cls, env, rec, vals):
+        if getattr(env.user, "bridge", None):
+            return vals
+        if rec["state"] in REQ_DONE:
+            raise UserError("طلب مغلق: لا يُعدَّل", 409)
+        if rec["direction"] == "in" or rec["state"] != "sent":
+            raise UserError("الطلب يتغير بأزراره", 409)
+        raise UserError("أُرسل الطلب: لا يُعدَّل", 409)
+
+    @classmethod
+    def _step(cls, env, rec, target, data, note=None):
+        if rec["direction"] != "in" or rec["kind"] != "share":
+            raise UserError("لأزرار الحادث الذي شاركته القاعة", 409)
+        if target not in REQ_FLOW.get(rec["state"], []):
+            raise UserError("لا يمكن هذا الانتقال", 409)
+        env.set_state(cls._name, rec["id"], target, note, check=False)
+        env.bridge_send(f"share.{target}", {"share": rec["ext_ref"], "data": data}, f"{rec['ext_ref']}:{target}")
+
+    @action("قبول", states=["received"], params=[{"name": "means", "string": "الوسائل", "kind": "text", "required": True},
+                                              {"name": "eta_min", "string": "الوصول المتوقع (دقائق)", "kind": "int"}])
+    def accept(cls, env, rec, means, eta_min=None):
+        eta = int(eta_min) if eta_min not in (None, "") else None
+        if eta is not None and not 0 <= eta <= 1440:
+            raise UserError("الوصول المتوقع من 0 إلى 1440 دقيقة", 400)
+        env.write(cls._name, rec["id"], {"means": means[:200], "eta_min": eta}, hooks=False)
+        cls._step(env, rec, "accepted", {"means": means[:200], **({"eta_min": eta} if eta is not None else {})})
+
+    @action("اعتذار", states=["pending", "received"], danger=True, params=[{"name": "reason", "string": "السبب", "kind": "text", "required": True}])
+    def decline(cls, env, rec, reason):
+        env.write(cls._name, rec["id"], {"reason": reason[:300]}, hooks=False)
+        cls._step(env, rec, "declined", {"reason": reason[:300]}, reason[:300])
+        _drop_teams(env, rec["id"])
+
+    @action("في الطريق", states=["accepted"])
+    def en_route(cls, env, rec):
+        cls._step(env, rec, "en_route", {})
+
+    @action("في المكان", states=["accepted", "en_route"])
+    def on_scene(cls, env, rec):
+        cls._step(env, rec, "on_scene", {})
+
+    @action("رسالة إلى القاعة", states=["received", "accepted", "en_route", "on_scene"],
+            params=[{"name": "text", "string": "الرسالة", "kind": "text", "required": True}])
+    def message(cls, env, rec, text):
+        if rec["direction"] != "in" or rec["kind"] != "share":
+            raise UserError("لأزرار الحادث الذي شاركته القاعة", 409)
+        text = text.strip()[:500]
+        if not text:
+            raise UserError("الرسالة فارغة", 400)
+        n = env.c.execute(sa.select(sa.func.count()).select_from(env.table("partners.exchange"))).scalar() or 0
+        env.create("partners.exchange", {"_system": True, "direction": "out", "request_id": rec["id"], "event": "message.sent",
+                                         "body": text, "state": "queued"})
+        env.bridge_send("message.sent", {"share": rec["ext_ref"], "data": {"text": text}}, f"{rec['ext_ref']}:msg:{n + 1}")
+        env.post(cls._name, rec["id"], "message", text)
+
+
+class TeamPosition(Model):
+    _name = "partners.team"
+    _description = "موقع فريق من فرقنا"
+    _rec_name = "label"
+    _order = "request_id desc, id"
+    _delete = "nobody"
+    request_id = Many2one("partners.request", "الطلب", required=True, readonly=True, ondelete="CASCADE")
+    label = Char("الفريق", readonly=True)
+    kind = Char("النوع", readonly=True)
+    status = Char("الحالة", readonly=True)
+    lat = Float("خط العرض", readonly=True)
+    lon = Float("خط الطول", readonly=True)
+    at = Datetime("الوقت", readonly=True)
+
+    @classmethod
+    def on_create(cls, env, vals):
+        if not getattr(env.user, "bridge", None):
+            raise UserError("المواقع تأتي من المنظومة المندمجة داخل الطلب", 409)
+        return vals
+
+    @classmethod
+    def on_write(cls, env, rec, vals):
+        raise UserError("المواقع تأتي من المنظومة المندمجة داخل الطلب", 409)
+
+
 class Exchange(Model):
     _name = "partners.exchange"
     _description = "رسالة ربط"
@@ -488,6 +674,8 @@ class Exchange(Model):
     signature = Char("التوقيع HMAC-SHA256", readonly=True, list=False)
     state = Selection([("queued", "في الانتظار"), ("acked", "أقرّت"), ("call_now", "لم تُقرّ: اتصل")], "الحالة", readonly=True)
     attempts = Integer("المحاولات", readonly=True)
+    request_id = Many2one("partners.request", "الطلب مع المنظومة المندمجة", readonly=True, list=False)
+    event = Char("الحدث", readonly=True, list=False)
 
     @classmethod
     def scope(cls, env):
@@ -553,3 +741,130 @@ def tick(env):
         env.post("partners.agreement", r.id, "expired", "انتهت الاتفاقية: الهاتف وحده")
         out["expired"] += 1
     return out
+
+
+def _drop_teams(env, request_id):
+    """PTN-03: the positions go with the request."""
+    t = env.table("partners.team")
+    env.c.execute(sa.delete(t).where(t.c.request_id == request_id))
+    env.write("partners.request", request_id, {"teams_count": 0}, hooks=False)
+
+
+def _share_of(env, share):
+    t = env.table("partners.request")
+    r = env.c.execute(sa.select(t.c.id).where((t.c.direction == "in") & (t.c.ext_ref == str(share or "")[:64]))).first()
+    if r is None:
+        raise UserError("مشاركة غير معروفة", 404)
+    return env.get("partners.request", r.id)
+
+
+def _incident_vals(env, p):
+    kind, loc = p.get("kind") or {}, p.get("location") or {}
+    cat = kind.get("category") if kind.get("category") in CATEGORY_CODES else "other"
+    vals = {"name": (p.get("title") or "—")[:200], "category": cat}
+    sev = _severity(kind.get("priority"))
+    if sev:
+        vals["severity"] = sev
+    if isinstance(loc.get("lat"), (int, float)) and isinstance(loc.get("lon"), (int, float)):
+        vals.update(lat=float(loc["lat"]), lon=float(loc["lon"]))
+    gov = _gov_by_code(env, loc.get("gouvernorat_code"))
+    if gov:
+        vals["governorate_id"] = gov
+    return vals
+
+
+# ---------------------------------------------------------------- the bridge's handlers ([[bridge]] in the manifest)
+def bridge_shared(env, event, p):
+    """A report the room shares with the body (or a notice): the incident's copy, the request, and «received»."""
+    share, ref = str(p.get("share") or "")[:64], str(p.get("ref") or "")[:64]
+    if not share or not ref:
+        raise UserError("مشاركة دون مرجع", 422)
+    t = env.table("partners.request")
+    old = env.c.execute(sa.select(t.c.id).where((t.c.direction == "in") & (t.c.ext_ref == share))).first()
+    vals = _incident_vals(env, p)
+    iid = env.linked("opscentres.incident", ref, vals)
+    loc = p.get("location") or {}
+    req = {"title": vals["name"], "incident_id": iid, "category": vals["category"], "description": (p.get("description") or None),
+           "lat": vals.get("lat"), "lon": vals.get("lon"), "governorate_id": vals.get("governorate_id"),
+           "address": (loc.get("address") or None)}
+    if old is not None:
+        env.write("partners.request", old.id, req)
+        return {"request": old.id}
+    kind = "notify" if event == "incident.notified" else "share"
+    rec = env.create("partners.request", {**req, "direction": "in", "kind": kind, "ext_ref": share, "state": "pending",
+                                          "at": env.now, "teams_count": 0})
+    env.create("partners.exchange", {"_system": True, "direction": "in", "request_id": rec["id"], "event": event,
+                                     "body": json.dumps(p, ensure_ascii=False)[:20000], "state": "acked"})
+    env.set_state("partners.request", rec["id"], "received", None, check=False)
+    env.bridge_send("share.received", {"share": share, "data": {}}, f"{share}:received")
+    env.post("opscentres.incident", iid, "liaison", "شاركت القاعة الحادث مع الجهة: أُقرّ بوصوله")
+    return {"request": rec["id"]}
+
+
+def bridge_updated(env, event, p):
+    rec = _share_of(env, p.get("share"))
+    if rec["incident_id"]:
+        vals = _incident_vals(env, p)
+        env.linked("opscentres.incident", env.ext_id("opscentres.incident", rec["incident_id"]) or str(p.get("ref")), vals)
+    env.post("partners.request", rec["id"], "update", "حدّثت القاعة الحادث")
+    return {"request": rec["id"]}
+
+
+def bridge_closed(env, event, p):
+    rec = _share_of(env, p.get("share"))
+    if rec["state"] not in REQ_DONE:
+        env.set_state("partners.request", rec["id"], "closed", "أغلقت القاعة البلاغ", check=False)
+    _drop_teams(env, rec["id"])
+    return {"request": rec["id"]}
+
+
+def bridge_message(env, event, p):
+    rec = _share_of(env, p.get("share"))
+    text = str((p.get("data") or {}).get("text") or p.get("text") or "").strip()[:500]
+    if not text:
+        raise UserError("الرسالة فارغة", 422)
+    env.create("partners.exchange", {"_system": True, "direction": "in", "request_id": rec["id"], "event": "message.sent",
+                                     "body": text, "state": "acked"})
+    env.post("partners.request", rec["id"], "message", text, {"from": "integrated"})
+    return {"request": rec["id"]}
+
+
+def bridge_offer_answer(env, event, p):
+    """The room's answer to our request: a report opened for it, linked to an incident, or declined with a reason."""
+    ref = str(p.get("their_ref") or "")[:64]
+    t = env.table("partners.request")
+    r = env.c.execute(sa.select(t.c.id).where((t.c.direction == "out") & (t.c.ext_ref == ref))).first()
+    if r is None:
+        raise UserError("طلب غير معروف", 404)
+    rec = env.get("partners.request", r.id)
+    target = {"offer.taken": "taken", "offer.linked": "linked", "offer.declined": "refused"}[event]
+    if target not in REQ_FLOW.get(rec["state"], []):
+        return {"request": rec["id"], "stale": True}
+    answer = str(p.get("report") or p.get("ref") or "")[:120] or None
+    reason = str(p.get("reason") or "")[:300] or None
+    env.write("partners.request", rec["id"], {"answer": answer, "reason": reason})
+    env.set_state("partners.request", rec["id"], target, reason, check=False)
+    return {"request": rec["id"]}
+
+
+def bridge_teams(env, event, p):
+    """PTN-03: our teams' positions, inside a request addressed to the body, while it is open; replaced each time."""
+    rec = _share_of(env, p.get("share"))
+    if rec["state"] in REQ_DONE:
+        return {"request": rec["id"], "stale": True}
+    t = env.table("partners.team")
+    env.c.execute(sa.delete(t).where(t.c.request_id == rec["id"]))
+    n = 0
+    for x in (p.get("teams") or [])[:50]:
+        if not isinstance(x, dict):
+            continue
+        lat, lon = x.get("lat"), x.get("lon")
+        at = x.get("at")
+        env.create("partners.team", {"request_id": rec["id"], "label": str(x.get("label") or "—")[:120],
+                                     "kind": str(x.get("kind") or "")[:60] or None, "status": str(x.get("status") or "")[:60] or None,
+                                     "lat": float(lat) if isinstance(lat, (int, float)) else None,
+                                     "lon": float(lon) if isinstance(lon, (int, float)) else None,
+                                     "at": dt.datetime.fromisoformat(at[:19]) if isinstance(at, str) and at else None})
+        n += 1
+    env.write("partners.request", rec["id"], {"teams_count": n}, hooks=False)
+    return {"request": rec["id"], "teams": n}

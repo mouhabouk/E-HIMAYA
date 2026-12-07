@@ -3,9 +3,9 @@
 يولّده `tools/db_report.py` من الأنظمة كما هي في المتجر (المنظومة الشاملة مثبتة على قاعدة فارغة). لا يُعدَّل باليد.
 
 - الأنظمة المثبتة: **26** (21 نظاما و5 جسور)
-- الجداول: **130** جدولا للأنظمة، و19 جداول للنواة الداخلية (`ir_*`)
-- المفاتيح الأجنبية: **212**، منها 98 داخل النظام نفسه و114 عابرة نحو نظام آخر
-- العابرة نحو النواة: 90، ونحو نظام آخر غير النواة: 24 (كلها مصرّح بها في `depends`)
+- الجداول: **132** جدولا للأنظمة، و20 جداول للنواة الداخلية (`ir_*`)
+- المفاتيح الأجنبية: **217**، منها 101 داخل النظام نفسه و116 عابرة نحو نظام آخر
+- العابرة نحو النواة: 91، ونحو نظام آخر غير النواة: 25 (كلها مصرّح بها في `depends`)
 
 ## مصفوفة التقاطعات (من ← إلى)
 
@@ -26,8 +26,8 @@
 | الاستراتيجيات (`strategies`) | النواة (`base`) | 2 | نعم |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | النواة (`base`) | 4 | نعم |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
-| الجهات المشاركة والمتداخلة (`partners`) | النواة (`base`) | 4 | نعم |
-| الجهات المشاركة والمتداخلة (`partners`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 1 | نعم |
+| الجهات المشاركة والمتداخلة (`partners`) | النواة (`base`) | 5 | نعم |
+| الجهات المشاركة والمتداخلة (`partners`) | إدارة مراكز العمليات وتوزيع الوحدات (`opscentres`) | 2 | نعم |
 | إدارة الموارد البشرية (`hr`) | النواة (`base`) | 8 | نعم |
 | الأسطول والوسائل والصيانة (`fleet`) | النواة (`base`) | 4 | نعم |
 | التصرف في التفقدات (`inspections`) | النواة (`base`) | 7 | نعم |
@@ -64,7 +64,7 @@
 | لوحات القيادة والإحصائيات ودعم القرار (`decision`) | base, opscentres, fleet | `decision_rule`, `decision_proposal`, `decision_indicator`, `decision_board` |
 | الاستراتيجيات (`strategies`) | base | `strategies_item`, `strategies_programme`, `strategies_point`, `strategies_action`, `strategies_securing`, `strategies_securing_log` |
 | إدارة الكوارث والتصرف في الأزمات (`disasters`) | base, opscentres | `disasters_crisis`, `disasters_request`, `disasters_axis_incident`, `disasters_shelter`, `disasters_evacuation`, `disasters_need`, `disasters_directive`, `disasters_sitrep`, `disasters_drill`, `disasters_inject`, `disasters_response` |
-| الجهات المشاركة والمتداخلة (`partners`) | base, opscentres | `partners_agency`, `partners_official`, `partners_agreement`, `partners_party`, `partners_call`, `partners_exchange` |
+| الجهات المشاركة والمتداخلة (`partners`) | base, opscentres | `partners_agency`, `partners_official`, `partners_agreement`, `partners_party`, `partners_call`, `partners_request`, `partners_team`, `partners_exchange` |
 | إدارة الموارد البشرية (`hr`) | base | `hr_agent`, `hr_event`, `hr_absence`, `hr_strength`, `hr_skill`, `hr_training` |
 | الأسطول والوسائل والصيانة (`fleet`) | base | `fleet_vehicle`, `fleet_maintenance`, `fleet_fuel` |
 | التصرف في التفقدات (`inspections`) | base | `inspections_profile`, `inspections_order_note`, `inspections_policy`, `inspections_inspector`, `inspections_mission`, `inspections_mission_site`, `inspections_inspection`, `inspections_answer`, `inspections_recommendation`, `inspections_room_result`, `inspections_site`, `inspections_visit` |
@@ -204,11 +204,16 @@
 | `partners` | `partners_call.party_id` | `partners_party.id` (داخلي) | حذف تبعي |
 | `partners` | `partners_exchange.agreement_id` | `partners_agreement.id` (داخلي) | يصبح فارغا |
 | `partners` | `partners_exchange.party_id` | `partners_party.id` (داخلي) | يصبح فارغا |
+| `partners` | `partners_exchange.request_id` | `partners_request.id` (داخلي) | يصبح فارغا |
 | `partners` | `partners_official.agency_id` | `partners_agency.id` (داخلي) | حذف تبعي |
 | `partners` | `partners_official.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `partners` | `partners_party.agency_id` | `partners_agency.id` (داخلي) | يصبح فارغا |
 | `partners` | `partners_party.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `partners` | `partners_party.incident_id` | `opscentres_incident.id` (opscentres) | حذف تبعي |
+| `partners` | `partners_request.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
+| `partners` | `partners_request.incident_id` | `opscentres_incident.id` (opscentres) | يصبح فارغا |
+| `partners` | `partners_request.to_agency_id` | `partners_agency.id` (داخلي) | يصبح فارغا |
+| `partners` | `partners_team.request_id` | `partners_request.id` (داخلي) | حذف تبعي |
 | `hr` | `hr_absence.agent_id` | `hr_agent.id` (داخلي) | حذف تبعي |
 | `hr` | `hr_absence.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
 | `hr` | `hr_agent.governorate_id` | `base_governorate.id` (base) | يصبح فارغا |
