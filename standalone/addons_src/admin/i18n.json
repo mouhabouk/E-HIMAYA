@@ -1,0 +1,294 @@
+{
+ "آخر مدير نشط لا يُعطَّل": {
+  "en": "The last active administrator cannot be disabled",
+  "fr": "Le dernier administrateur actif n'est pas désactivé"
+ },
+ "أرشفة الإعلانات المنتهية": {
+  "en": "Archiving expired announcements",
+  "fr": "Archivage des annonces expirées"
+ },
+ "أقررت به من قبل": {
+  "en": "You already acknowledged it",
+  "fr": "Vous en avez déjà accusé réception"
+ },
+ "أقرّوا": {
+  "en": "Acknowledged",
+  "fr": "Ont confirmé"
+ },
+ "إعلان": {
+  "en": "Announcement",
+  "fr": "Annonce"
+ },
+ "إعلان مؤرشف": {
+  "en": "Archived announcement",
+  "fr": "Annonce archivée"
+ },
+ "إعلانات المدير بإقرار قراءتها، ومراجعة الحسابات الدورية؛ والمتجر والكشف عن المنصة والسجل في المنصة نفسها": {
+  "en": "Administrator announcements with read receipts, and periodic account reviews; the store, the platform reveal and the log are in the platform itself",
+  "fr": "Annonces de l'administrateur avec accusé de lecture, et revue périodique des comptes ; le magasin, la révélation de la plateforme et le journal sont dans la plateforme elle-même"
+ },
+ "إقرار قراءة": {
+  "en": "Read receipt",
+  "fr": "Accusé de lecture"
+ },
+ "الأرشفة": {
+  "en": "Archive",
+  "fr": "Archiver"
+ },
+ "الإعلان": {
+  "en": "Announcement",
+  "fr": "L'annonce"
+ },
+ "الاسم": {
+  "en": "Name",
+  "fr": "Nom"
+ },
+ "الجميع": {
+  "en": "Everyone",
+  "fr": "Tous"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحساب": {
+  "en": "Account",
+  "fr": "Compte"
+ },
+ "الحساب غير موجود": {
+  "en": "Account not found",
+  "fr": "Compte introuvable"
+ },
+ "الحسابات": {
+  "en": "Accounts",
+  "fr": "Comptes"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "العنوان": {
+  "en": "Address",
+  "fr": "Adresse"
+ },
+ "الغرفة": {
+  "en": "Room",
+  "fr": "Salle"
+ },
+ "الغرفة الجهوية": {
+  "en": "Regional room",
+  "fr": "La salle régionale"
+ },
+ "الغرفة الجهوية مطلوبة": {
+  "en": "The regional room is required",
+  "fr": "La salle régionale est requise"
+ },
+ "الغرفة المركزية": {
+  "en": "Central room",
+  "fr": "Salle centrale"
+ },
+ "القرار": {
+  "en": "Decision",
+  "fr": "Décision"
+ },
+ "المراجعة": {
+  "en": "Review",
+  "fr": "La revue"
+ },
+ "المنظومات": {
+  "en": "Systems",
+  "fr": "Systèmes"
+ },
+ "المنظومة": {
+  "en": "System",
+  "fr": "Le système"
+ },
+ "الموجه إليهم": {
+  "en": "Audience",
+  "fr": "Destinataires"
+ },
+ "النشر": {
+  "en": "Publish",
+  "fr": "Publier"
+ },
+ "النص": {
+  "en": "Text",
+  "fr": "Texte"
+ },
+ "النهاية بعد البداية": {
+  "en": "The end must come after the start",
+  "fr": "La fin doit suivre le début"
+ },
+ "الوقت": {
+  "en": "Time",
+  "fr": "Heure"
+ },
+ "بزرّي «يبقى» و«تعطيل»": {
+  "en": "With the «Keep» and «Disable» buttons",
+  "fr": "Avec les boutons «Garder» et «Désactiver»"
+ },
+ "تعطيل الحساب": {
+  "en": "Disable the account",
+  "fr": "Désactiver le compte"
+ },
+ "تُبنى مع المراجعة": {
+  "en": "Built with the review",
+  "fr": "Construit avec la revue"
+ },
+ "حساب في المراجعة": {
+  "en": "Account under review",
+  "fr": "Compte en revue"
+ },
+ "رقم الحساب": {
+  "en": "Account number",
+  "fr": "N° du compte"
+ },
+ "عُطّل": {
+  "en": "Disabled",
+  "fr": "Désactivé"
+ },
+ "عُطّلت": {
+  "en": "Disabled",
+  "fr": "Désactivés"
+ },
+ "غرفة جهوية": {
+  "en": "Regional room",
+  "fr": "Salle régionale"
+ },
+ "غلق المراجعة": {
+  "en": "Close the review",
+  "fr": "Clôturer la revue"
+ },
+ "فتحها": {
+  "en": "Opened by",
+  "fr": "Ouverte par"
+ },
+ "قرأته": {
+  "en": "I have read it",
+  "fr": "Lu"
+ },
+ "قرّره": {
+  "en": "Decided by",
+  "fr": "Décidé par"
+ },
+ "لا": {
+  "en": "No",
+  "fr": "Non"
+ },
+ "لا يراجع المدير حسابه": {
+  "en": "The administrator does not review their own account",
+  "fr": "L'administrateur ne révise pas son propre compte"
+ },
+ "لا يُعدَّل": {
+  "en": "Cannot be changed",
+  "fr": "Non modifiable"
+ },
+ "لم يُقرَّر": {
+  "en": "Undecided",
+  "fr": "Non décidé"
+ },
+ "لم يُقرَّر في {0} حسابا": {
+  "en": "No decision for {0} accounts",
+  "fr": "Aucune décision pour {0} comptes"
+ },
+ "لمدير النظام وحده": {
+  "en": "System administrator only",
+  "fr": "Réservé à l'administrateur du système"
+ },
+ "مؤرشف": {
+  "en": "Archived",
+  "fr": "Archivée"
+ },
+ "مدير": {
+  "en": "Administrator",
+  "fr": "Administrateur"
+ },
+ "مراجعة الحسابات": {
+  "en": "Account review",
+  "fr": "Revue des comptes"
+ },
+ "مراجعة مغلقة": {
+  "en": "Review closed",
+  "fr": "Revue fermée"
+ },
+ "مراجعة مفتوحة من قبل: أغلقها أولا": {
+  "en": "A review is already open: close it first",
+  "fr": "Une revue est déjà ouverte : fermez-la d'abord"
+ },
+ "مستخدمو منظومة": {
+  "en": "Users of a system",
+  "fr": "Utilisateurs d'un système"
+ },
+ "مسودة": {
+  "en": "Draft",
+  "fr": "Brouillon"
+ },
+ "مغلقة": {
+  "en": "Closed",
+  "fr": "Clôturée"
+ },
+ "مفتاح المنظومة (مثلا opscentres)": {
+  "en": "System key (e.g. opscentres)",
+  "fr": "Clé du système (ex. opscentres)"
+ },
+ "مفتوحة": {
+  "en": "Open",
+  "fr": "Ouverte"
+ },
+ "منشور": {
+  "en": "Published",
+  "fr": "Publiée"
+ },
+ "منظومة منصبة مطلوبة": {
+  "en": "An installed system is required",
+  "fr": "Un système installé est requis"
+ },
+ "نشره": {
+  "en": "Published by",
+  "fr": "Publiée par"
+ },
+ "نعم": {
+  "en": "Yes",
+  "fr": "Oui"
+ },
+ "نُشر: لا يتغير جمهوره (أرشفه وانشر غيره)": {
+  "en": "Published: its audience no longer changes (archive it and publish another)",
+  "fr": "Publiée : son public ne change plus (archivez-la et publiez-en une autre)"
+ },
+ "وقت الغلق": {
+  "en": "Closing time",
+  "fr": "Heure de clôture"
+ },
+ "وقت القرار": {
+  "en": "Decision time",
+  "fr": "Heure de la décision"
+ },
+ "وقت النشر": {
+  "en": "Publication time",
+  "fr": "Heure de publication"
+ },
+ "يبدأ": {
+  "en": "Starts",
+  "fr": "Début"
+ },
+ "يبقى": {
+  "en": "Kept",
+  "fr": "Maintenu"
+ },
+ "يطلب إقرار القراءة": {
+  "en": "Asks for a read receipt",
+  "fr": "Demande un accusé de lecture"
+ },
+ "يقرّ به المستخدمون": {
+  "en": "Users acknowledge it",
+  "fr": "Les utilisateurs en accusent réception"
+ },
+ "ينتهي": {
+  "en": "Ends",
+  "fr": "Fin"
+ },
+ "يُسجَّل بزر «قرأته»": {
+  "en": "Recorded with the «Read» button",
+  "fr": "Enregistré avec le bouton «Lu»"
+ }
+}

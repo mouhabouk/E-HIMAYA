@@ -1,0 +1,394 @@
+{
+ "آلية ثقيلة": {
+  "en": "Heavy machine",
+  "fr": "Engin lourd"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "إدخال الورشة": {
+  "en": "Send to the workshop",
+  "fr": "Entrer à l'atelier"
+ },
+ "اختر وحدة غير وحدتها": {
+  "en": "Choose a unit other than its own",
+  "fr": "Choisissez une unité autre que la sienne"
+ },
+ "الأيام": {
+  "en": "Days",
+  "fr": "Jours"
+ },
+ "الإعلام بعطب": {
+  "en": "Report a fault",
+  "fr": "Signaler une panne"
+ },
+ "التاريخ": {
+  "en": "Date",
+  "fr": "Date"
+ },
+ "التعزيز بين ولايتين تقرره الغرفة المركزية": {
+  "en": "Reinforcement between two governorates is decided by the central room",
+  "fr": "Le renfort entre deux gouvernorats est décidé par la salle centrale"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الخروج": {
+  "en": "Exit",
+  "fr": "Sortie"
+ },
+ "الخروج من الورشة": {
+  "en": "Back from the workshop",
+  "fr": "Sortir de l'atelier"
+ },
+ "الرمز": {
+  "en": "Code",
+  "fr": "Code"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "العداد عند التزود": {
+  "en": "Odometer at the pump",
+  "fr": "Compteur au plein"
+ },
+ "العداد عند التزود أقل من عداد الوسيلة": {
+  "en": "The odometer at refuelling is lower than the vehicle's",
+  "fr": "Le compteur au plein est inférieur à celui du moyen"
+ },
+ "العداد عند الخروج": {
+  "en": "Odometer on the way out",
+  "fr": "Compteur à la sortie"
+ },
+ "العداد عند الدخول": {
+  "en": "Odometer on the way in",
+  "fr": "Compteur à l'entrée"
+ },
+ "العداد كم": {
+  "en": "Odometer km",
+  "fr": "Compteur km"
+ },
+ "العداد لا يكون سالبا": {
+  "en": "The odometer cannot be negative",
+  "fr": "Le compteur n'est pas négatif"
+ },
+ "العداد لا ينقص": {
+  "en": "The odometer does not go down",
+  "fr": "Le compteur ne diminue pas"
+ },
+ "العطب": {
+  "en": "Fault",
+  "fr": "Panne"
+ },
+ "العودة المرتقبة": {
+  "en": "Expected back",
+  "fr": "Retour prévu"
+ },
+ "العودة المرتقبة من الورشة": {
+  "en": "Expected back from the workshop",
+  "fr": "Retour prévu de l'atelier"
+ },
+ "القطع (د)": {
+  "en": "Parts (TND)",
+  "fr": "Pièces (DT)"
+ },
+ "الكلفة (د)": {
+  "en": "Cost (TND)",
+  "fr": "Coût (DT)"
+ },
+ "الكلفة لا تكون سالبة": {
+  "en": "The cost cannot be negative",
+  "fr": "Le coût n'est pas négatif"
+ },
+ "اللترات": {
+  "en": "Litres",
+  "fr": "Litres"
+ },
+ "اللترات أكثر من صفر": {
+  "en": "Litres above zero",
+  "fr": "Litres supérieurs à zéro"
+ },
+ "الوحدة": {
+  "en": "Unit",
+  "fr": "L'unité"
+ },
+ "الوحدة غير موجودة": {
+  "en": "Unit not found",
+  "fr": "Unité introuvable"
+ },
+ "الورشة": {
+  "en": "Workshop",
+  "fr": "Atelier"
+ },
+ "الوسائل وحالاتها، التعزيز بين الوحدات، الورشة وكلفتها، الطرح، الوقود": {
+  "en": "Vehicles and their states, reinforcement between units, the workshop and its costs, decommissioning, fuel",
+  "fr": "Les moyens et leurs états, le renfort entre unités, l'atelier et ses coûts, la réforme, le carburant"
+ },
+ "الوسيلة": {
+  "en": "Means",
+  "fr": "Moyen"
+ },
+ "الوسيلة {0} مسجلة من قبل": {
+  "en": "Vehicle {0} is already registered",
+  "fr": "Le moyen {0} est déjà enregistré"
+ },
+ "الوسيلة غير موجودة": {
+  "en": "Vehicle not found",
+  "fr": "Moyen introuvable"
+ },
+ "الوسيلة في مهمة أو تعزيز: تُنقل بعد عودتها": {
+  "en": "Vehicle on a mission or reinforcement: moved after it returns",
+  "fr": "Moyen en mission ou en renfort : il est déplacé après son retour"
+ },
+ "الوسيلة في مهمة: تتغير حالتها عند تحريرها": {
+  "en": "The vehicle is on a mission: its state changes when it is released",
+  "fr": "Le moyen est en mission : son état change à sa libération"
+ },
+ "الوقود": {
+  "en": "Fuel",
+  "fr": "Carburant"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "اليد العاملة (د)": {
+  "en": "Labour (TND)",
+  "fr": "Main-d'œuvre (DT)"
+ },
+ "بطاقة Agilis": {
+  "en": "Agilis card",
+  "fr": "Carte Agilis"
+ },
+ "بنزين": {
+  "en": "Petrol",
+  "fr": "Essence"
+ },
+ "بوحدة التعزيز منذ": {
+  "en": "At the reinforcement unit since",
+  "fr": "À l'unité de renfort depuis"
+ },
+ "تاريخ الاقتناء": {
+  "en": "Acquisition date",
+  "fr": "Date d'acquisition"
+ },
+ "تاريخ الطرح": {
+  "en": "Decommissioning date",
+  "fr": "Date de réforme"
+ },
+ "تاريخ الطرح في المستقبل": {
+  "en": "The decommissioning date is in the future",
+  "fr": "La date de réforme est dans le futur"
+ },
+ "تاريخ العودة المرتقبة مضى": {
+  "en": "The expected return date has passed",
+  "fr": "La date de retour prévue est passée"
+ },
+ "تزوّد بالوقود": {
+  "en": "Refuelling",
+  "fr": "Plein de carburant"
+ },
+ "تسجل الغرفة وسائل ولايتها": {
+  "en": "The room registers its governorate's vehicles",
+  "fr": "La salle enregistre les moyens de son gouvernorat"
+ },
+ "تعزيز بوحدة أخرى": {
+  "en": "Reinforcing another unit",
+  "fr": "En renfort dans une autre unité"
+ },
+ "جاهزة بوحدتها": {
+  "en": "Ready at its unit",
+  "fr": "Prêt à son unité"
+ },
+ "جهاز التتبع": {
+  "en": "Tracker",
+  "fr": "Traceur"
+ },
+ "خارجية (د)": {
+  "en": "External (TND)",
+  "fr": "Externe (DT)"
+ },
+ "دخول الورشة": {
+  "en": "Workshop entry",
+  "fr": "Entrée à l'atelier"
+ },
+ "رقم اللوحة": {
+  "en": "Plate number",
+  "fr": "Immatriculation"
+ },
+ "رقم اللوحة: «123 تونس 4567»": {
+  "en": "Plate number: «123 تونس 4567»",
+  "fr": "Immatriculation : «123 تونس 4567»"
+ },
+ "رقم جهاز GPS المركّب في الوسيلة": {
+  "en": "Number of the GPS fitted in the vehicle",
+  "fr": "N° du GPS installé dans le moyen"
+ },
+ "رقم منجمي: «123 تونس 4567»": {
+  "en": "Plate number: «123 تونس 4567»",
+  "fr": "Immatriculation : « 123 تونس 4567 »"
+ },
+ "رمز الوسيلة في الوحدة، مثل FPT-12": {
+  "en": "The vehicle's code in its unit, e.g. FPT-12",
+  "fr": "Code du moyen dans l'unité, ex. FPT-12"
+ },
+ "زورق": {
+  "en": "Boat",
+  "fr": "Embarcation"
+ },
+ "سلّم آلي": {
+  "en": "Turntable ladder",
+  "fr": "Échelle automatique"
+ },
+ "سنة الصنع": {
+  "en": "Year built",
+  "fr": "Année de fabrication"
+ },
+ "سيارة إسعاف": {
+  "en": "Ambulance",
+  "fr": "Ambulance"
+ },
+ "سيارة خفيفة": {
+  "en": "Light vehicle",
+  "fr": "Véhicule léger"
+ },
+ "شاحنة إطفاء": {
+  "en": "Fire engine",
+  "fr": "Camion d'incendie"
+ },
+ "صف العطب": {
+  "en": "Describe the breakdown",
+  "fr": "Décrivez la panne"
+ },
+ "صهريج": {
+  "en": "Tanker",
+  "fr": "Citerne"
+ },
+ "صيانة": {
+  "en": "Maintenance",
+  "fr": "Entretien"
+ },
+ "طرح الوسائل للغرفة المركزية بعد المقرر": {
+  "en": "Decommissioning vehicles is for the central room, after a decision",
+  "fr": "La réforme des moyens est pour la salle centrale, après décision"
+ },
+ "طرح الوسيلة": {
+  "en": "Decommission the vehicle",
+  "fr": "Réformer le moyen"
+ },
+ "في الورشة": {
+  "en": "In the workshop",
+  "fr": "À l'atelier"
+ },
+ "في مهمة": {
+  "en": "On a mission",
+  "fr": "En mission"
+ },
+ "قازوال": {
+  "en": "Diesel",
+  "fr": "Gasoil"
+ },
+ "قازوال 50": {
+  "en": "Diesel 50",
+  "fr": "Gasoil 50"
+ },
+ "كلفة القطع (د)": {
+  "en": "Parts cost (TND)",
+  "fr": "Coût des pièces (DT)"
+ },
+ "كلفة اليد العاملة (د)": {
+  "en": "Labour cost (TND)",
+  "fr": "Coût de la main-d'œuvre (DT)"
+ },
+ "كلفة خارجية (د)": {
+  "en": "External cost (TND)",
+  "fr": "Coût externe (DT)"
+ },
+ "لا ينقص أبدا": {
+  "en": "Never goes down",
+  "fr": "Ne diminue jamais"
+ },
+ "ليست وسيلة ولايتك": {
+  "en": "Not a vehicle of your governorate",
+  "fr": "Ce n'est pas un moyen de votre gouvernorat"
+ },
+ "مرجع الفاتورة": {
+  "en": "Invoice reference",
+  "fr": "Référence de la facture"
+ },
+ "مطروحة": {
+  "en": "Decommissioned",
+  "fr": "Réformé"
+ },
+ "مطلوب: الوحدة": {
+  "en": "Required: the unit",
+  "fr": "Requis : l'unité"
+ },
+ "مطلوبة؛ تحدد ولاية الوسيلة": {
+  "en": "Required; sets the vehicle's governorate",
+  "fr": "Obligatoire ; fixe le gouvernorat du moyen"
+ },
+ "معطبة": {
+  "en": "Broken down",
+  "fr": "En panne"
+ },
+ "مقرر الطرح": {
+  "en": "Decommissioning decision",
+  "fr": "Décision de réforme"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "نقل وسيلة إلى وحدة أخرى للغرفة المركزية": {
+  "en": "Moving a vehicle to another unit is for the central room",
+  "fr": "Le transfert d'un moyen vers une autre unité est pour la salle centrale"
+ },
+ "نوع الصيانة": {
+  "en": "Maintenance type",
+  "fr": "Type d'entretien"
+ },
+ "وحدة التعزيز": {
+  "en": "Reinforcement unit",
+  "fr": "Unité de renfort"
+ },
+ "وسيلة": {
+  "en": "Vehicle",
+  "fr": "Moyen"
+ },
+ "وسيلة إنقاذ": {
+  "en": "Rescue means",
+  "fr": "Moyen de sauvetage"
+ },
+ "وسيلة قيادة": {
+  "en": "Command vehicle",
+  "fr": "Moyen de commandement"
+ },
+ "وسيلة مطروحة لا تُكلَّف أبدا وتبقى في الأرشيف بتاريخها. أتأكد؟": {
+  "en": "A decommissioned vehicle is never assigned again and stays in the archive with its date. Confirm?",
+  "fr": "Un moyen réformé n'est plus jamais engagé et reste archivé avec sa date. Confirmer ?"
+ },
+ "وسيلة مطروحة: تبقى في الأرشيف كما هي": {
+  "en": "Decommissioned vehicle: stays as it is in the archive",
+  "fr": "Moyen réformé : reste tel quel dans l'archive"
+ },
+ "ولاية التعزيز": {
+  "en": "Reinforcement governorate",
+  "fr": "Gouvernorat de renfort"
+ },
+ "ولاية وحدتها": {
+  "en": "Governorate of its unit",
+  "fr": "Gouvernorat de son unité"
+ },
+ "يحدّث عداد الوسيلة، ولا يكون أقل منه": {
+  "en": "Updates the vehicle's odometer, never below it",
+  "fr": "Met à jour le compteur du moyen, jamais en dessous"
+ }
+}

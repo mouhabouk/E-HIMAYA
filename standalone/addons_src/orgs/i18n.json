@@ -1,0 +1,962 @@
+{
+ "50 تحفظا على الأكثر": {
+  "en": "50 reservations at most",
+  "fr": "50 réserves au plus"
+ },
+ "{0}: من {1} إلى {2}": {
+  "en": "{0}: from {1} to {2}",
+  "fr": "{0} : de {1} à {2}"
+ },
+ "آخر تكوين": {
+  "en": "Last training",
+  "fr": "Dernière formation"
+ },
+ "آخر صيانة": {
+  "en": "Last service",
+  "fr": "Dernier entretien"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أضف التحفظات بآجالها قبل القرار": {
+  "en": "Add the reservations with their deadlines before the decision",
+  "fr": "Ajoutez les réserves avec leurs délais avant la décision"
+ },
+ "إعادة التنشيط": {
+  "en": "Reactivate",
+  "fr": "Réactiver"
+ },
+ "إلغاء": {
+  "en": "Cancel",
+  "fr": "Annuler"
+ },
+ "إنارة النجدة": {
+  "en": "Emergency lighting",
+  "fr": "Éclairage de secours"
+ },
+ "إنهاء المعاينة": {
+  "en": "End the inspection",
+  "fr": "Terminer l'inspection"
+ },
+ "إيقاف": {
+  "en": "Suspend",
+  "fr": "Suspendre"
+ },
+ "ابدأ المعاينة أولا": {
+  "en": "Start the on-site inspection first",
+  "fr": "Commencez d'abord l'inspection sur place"
+ },
+ "اسم دخول ممثل المؤسسة": {
+  "en": "Sign-in name of the establishment's representative",
+  "fr": "Identifiant de connexion du représentant de l'établissement"
+ },
+ "الأجل": {
+  "en": "Deadline",
+  "fr": "Échéance"
+ },
+ "الأجل في المستقبل و{0} شهرا على الأكثر": {
+  "en": "Deadline in the future and {0} months at most",
+  "fr": "Délai dans le futur et {0} mois au plus"
+ },
+ "الإخلاء": {
+  "en": "Evacuation",
+  "fr": "Évacuation"
+ },
+ "الإدارة العمومية": {
+  "en": "Public administration",
+  "fr": "Administration publique"
+ },
+ "الارتفاع (م)": {
+  "en": "Height (m)",
+  "fr": "Hauteur (m)"
+ },
+ "الارتفاع غير معقول": {
+  "en": "Implausible height",
+  "fr": "Hauteur non plausible"
+ },
+ "الاسم": {
+  "en": "Name",
+  "fr": "Nom"
+ },
+ "البريد": {
+  "en": "E-mail",
+  "fr": "E-mail"
+ },
+ "البريد غير صحيح": {
+  "en": "Incorrect email",
+  "fr": "Courriel incorrect"
+ },
+ "البصمة SHA-256": {
+  "en": "SHA-256 fingerprint",
+  "fr": "Empreinte SHA-256"
+ },
+ "البناية": {
+  "en": "Building",
+  "fr": "Le bâtiment"
+ },
+ "البند": {
+  "en": "Item",
+  "fr": "L'item"
+ },
+ "البنود من تصريح المؤسسة": {
+  "en": "Items come from the establishment's declaration",
+  "fr": "Les points viennent de la déclaration de l'établissement"
+ },
+ "التاريخ": {
+  "en": "Date",
+  "fr": "Date"
+ },
+ "التاريخ اليوم أو بعده": {
+  "en": "The date is today or later",
+  "fr": "La date est aujourd'hui ou après"
+ },
+ "التجارة": {
+  "en": "Trade",
+  "fr": "Commerce"
+ },
+ "التحفظ": {
+  "en": "Reservation",
+  "fr": "La réserve"
+ },
+ "التحفظ يُتابَع بأزراره": {
+  "en": "The reservation is followed with its buttons",
+  "fr": "La réserve se suit avec ses boutons"
+ },
+ "التحفظات بعد المعاينة وقبل القرار": {
+  "en": "Reservations after the inspection and before the decision",
+  "fr": "Les réserves après l'inspection et avant la décision"
+ },
+ "التحفظات للموافقة بتحفظات وحدها": {
+  "en": "Reservations are only for approval with reservations",
+  "fr": "Les réserves sont réservées à l'avis favorable avec réserves"
+ },
+ "التذكير": {
+  "en": "Reminder",
+  "fr": "Rappel"
+ },
+ "الترتيب": {
+  "en": "Order",
+  "fr": "Ordre"
+ },
+ "التصريح": {
+  "en": "Declaration",
+  "fr": "La déclaration"
+ },
+ "التصريح المشهود عليه": {
+  "en": "Certified declaration",
+  "fr": "Déclaration certifiée"
+ },
+ "التصنيف": {
+  "en": "Classification",
+  "fr": "Classification"
+ },
+ "التعليم": {
+  "en": "Education",
+  "fr": "Enseignement"
+ },
+ "التكوين": {
+  "en": "Training",
+  "fr": "La formation"
+ },
+ "التكوين والصيانة والتحفظات وآجال شهادات السلامة": {
+  "en": "Training, maintenance, reservations and safety certificate deadlines",
+  "fr": "Formation, maintenance, réserves et échéances des certificats de sécurité"
+ },
+ "الثقافة والرياضة": {
+  "en": "Culture and sport",
+  "fr": "Culture et sport"
+ },
+ "الجاهزية %": {
+  "en": "Readiness %",
+  "fr": "Préparation %"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الخطة": {
+  "en": "Post",
+  "fr": "Fonction"
+ },
+ "الدور": {
+  "en": "Role",
+  "fr": "Rôle"
+ },
+ "الردّ": {
+  "en": "Answer",
+  "fr": "La réponse"
+ },
+ "الرعاية الاجتماعية": {
+  "en": "Social care",
+  "fr": "Protection sociale"
+ },
+ "الرفض": {
+  "en": "Refusal",
+  "fr": "Refus"
+ },
+ "الرمز": {
+  "en": "Code",
+  "fr": "Code"
+ },
+ "الزيارة": {
+  "en": "Visit",
+  "fr": "La visite"
+ },
+ "الزيارة القادمة": {
+  "en": "Next visit",
+  "fr": "Prochaine visite"
+ },
+ "الزيارة القادمة بعد (شهر)": {
+  "en": "Next visit in (months)",
+  "fr": "Prochaine visite dans (mois)"
+ },
+ "الزيارة القادمة من 1 إلى 60 شهرا": {
+  "en": "Next visit from 1 to 60 months",
+  "fr": "Prochaine visite de 1 à 60 mois"
+ },
+ "الزيارة تُتابَع بأزرارها": {
+  "en": "The visit is followed with its buttons",
+  "fr": "La visite se suit avec ses boutons"
+ },
+ "الزيارة غير موجودة": {
+  "en": "Visit not found",
+  "fr": "Visite introuvable"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "السجل الوطني للمؤسسات": {
+  "en": "National business register",
+  "fr": "Registre national des entreprises"
+ },
+ "السحب": {
+  "en": "Withdrawal",
+  "fr": "Retrait"
+ },
+ "السطر لمؤسسته": {
+  "en": "The line is for its establishment",
+  "fr": "La ligne est pour son établissement"
+ },
+ "السياحة": {
+  "en": "Tourism",
+  "fr": "Tourisme"
+ },
+ "الشعائر الدينية": {
+  "en": "Worship",
+  "fr": "Culte"
+ },
+ "الشهادة": {
+  "en": "Certificate",
+  "fr": "Le certificat"
+ },
+ "الشهادة كما طُلبت: تُقرَّر بأزرارها": {
+  "en": "The certificate as requested: decided with its buttons",
+  "fr": "Le certificat tel que demandé : il se décide avec ses boutons"
+ },
+ "الصحة": {
+  "en": "Health",
+  "fr": "Santé"
+ },
+ "الصلاحية في المستقبل و{0} سنوات على الأكثر": {
+  "en": "Validity in the future and {0} years at most",
+  "fr": "Validité dans le futur et {0} ans au plus"
+ },
+ "الصناعة": {
+  "en": "Industry",
+  "fr": "Industrie"
+ },
+ "الصنف (1 إلى 5)": {
+  "en": "Category (1 to 5)",
+  "fr": "Catégorie (1 à 5)"
+ },
+ "الصيانة": {
+  "en": "Service",
+  "fr": "L'entretien"
+ },
+ "الصيانة القادمة": {
+  "en": "Next service",
+  "fr": "Prochain entretien"
+ },
+ "الصيانة كل (شهر)": {
+  "en": "Service every (months)",
+  "fr": "Entretien tous les (mois)"
+ },
+ "الصيانة من 1 إلى 120 شهرا": {
+  "en": "Maintenance from 1 to 120 months",
+  "fr": "Maintenance de 1 à 120 mois"
+ },
+ "الطاقة": {
+  "en": "Energy",
+  "fr": "Énergie"
+ },
+ "الطوابق": {
+  "en": "Floors",
+  "fr": "Étages"
+ },
+ "العدد": {
+  "en": "Count",
+  "fr": "Nombre"
+ },
+ "العدد من 1": {
+  "en": "Number from 1",
+  "fr": "Nombre à partir de 1"
+ },
+ "العنوان": {
+  "en": "Address",
+  "fr": "Adresse"
+ },
+ "القرار": {
+  "en": "Decision",
+  "fr": "Décision"
+ },
+ "القرار المقترح": {
+  "en": "Proposed decision",
+  "fr": "Décision proposée"
+ },
+ "القسم": {
+  "en": "Section",
+  "fr": "Section"
+ },
+ "الكمية": {
+  "en": "Quantity",
+  "fr": "Quantité"
+ },
+ "الكمية أكبر من 0": {
+  "en": "Quantity above 0",
+  "fr": "Quantité supérieure à 0"
+ },
+ "المؤسسة": {
+  "en": "Establishment",
+  "fr": "L'établissement"
+ },
+ "المؤسسة غير موجودة": {
+  "en": "Establishment not found",
+  "fr": "Établissement introuvable"
+ },
+ "المادة": {
+  "en": "Material",
+  "fr": "La matière"
+ },
+ "المتطلبات": {
+  "en": "Requirements",
+  "fr": "Exigences"
+ },
+ "المرجع": {
+  "en": "Reference",
+  "fr": "Référence"
+ },
+ "المسؤول": {
+  "en": "Owner",
+  "fr": "Responsable"
+ },
+ "المصدر": {
+  "en": "Source",
+  "fr": "Source"
+ },
+ "المصرَّح به": {
+  "en": "Declared",
+  "fr": "Déclaré"
+ },
+ "المصرَّح به كما هو": {
+  "en": "The declared as it is",
+  "fr": "Le déclaré tel quel"
+ },
+ "المعاين": {
+  "en": "Inspector",
+  "fr": "Inspecteur"
+ },
+ "المعاينة": {
+  "en": "Finding",
+  "fr": "Constat"
+ },
+ "المعدات": {
+  "en": "Equipment",
+  "fr": "Le matériel"
+ },
+ "المعرّف": {
+  "en": "Identifier",
+  "fr": "Identifiant"
+ },
+ "المعرّف الجبائي": {
+  "en": "Tax identifier",
+  "fr": "Matricule fiscal"
+ },
+ "المعرّف الجبائي أو معرّف السجل الوطني": {
+  "en": "The tax identifier or the national register identifier",
+  "fr": "L'identifiant fiscal ou l'identifiant du registre national"
+ },
+ "المعرّف غير صحيح (7 أرقام وحرف)": {
+  "en": "Incorrect identifier (7 digits and a letter)",
+  "fr": "Identifiant incorrect (7 chiffres et une lettre)"
+ },
+ "المعرّف قبل القبول": {
+  "en": "The identifier before acceptance",
+  "fr": "L'identifiant avant l'acceptation"
+ },
+ "المعرّف مسجّل لمؤسسة أخرى": {
+  "en": "Identifier registered to another establishment",
+  "fr": "Identifiant enregistré pour un autre établissement"
+ },
+ "المفتاح": {
+  "en": "Key",
+  "fr": "Clé"
+ },
+ "المكان": {
+  "en": "Place",
+  "fr": "Le lieu"
+ },
+ "الممثل (مسؤول السلامة)": {
+  "en": "The representative (safety officer)",
+  "fr": "Le représentant (responsable sécurité)"
+ },
+ "المواد الخطرة": {
+  "en": "Hazardous materials",
+  "fr": "Matières dangereuses"
+ },
+ "الموافقة": {
+  "en": "Approval",
+  "fr": "Accord"
+ },
+ "الموقع خارج البلاد": {
+  "en": "The location is outside the country",
+  "fr": "La position est hors du pays"
+ },
+ "الناقص": {
+  "en": "Missing",
+  "fr": "Manquant"
+ },
+ "الناقص عند الطلب": {
+  "en": "Missing at request",
+  "fr": "Manquant à la demande"
+ },
+ "النتيجة": {
+  "en": "Result",
+  "fr": "Résultat"
+ },
+ "النشاط": {
+  "en": "Activity",
+  "fr": "Activité"
+ },
+ "النقل": {
+  "en": "Transport",
+  "fr": "Transport"
+ },
+ "الهاتف": {
+  "en": "Phone",
+  "fr": "Téléphone"
+ },
+ "الهاتف: 8 أرقام أو +216": {
+  "en": "Phone: 8 digits or +216",
+  "fr": "Téléphone : 8 chiffres ou +216"
+ },
+ "الهوية": {
+  "en": "Identity",
+  "fr": "Identité"
+ },
+ "الوثائق": {
+  "en": "Documents",
+  "fr": "Documents"
+ },
+ "الوحدة": {
+  "en": "Unit",
+  "fr": "L'unité"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "انتهت المعاينة": {
+  "en": "The on-site inspection has ended",
+  "fr": "L'inspection sur place est terminée"
+ },
+ "باب مقاوم للنار": {
+  "en": "Fire door",
+  "fr": "Porte coupe-feu"
+ },
+ "بدء المعاينة": {
+  "en": "Start the inspection",
+  "fr": "Commencer l'inspection"
+ },
+ "بدأت المعاينة": {
+  "en": "The on-site inspection has started",
+  "fr": "L'inspection sur place a commencé"
+ },
+ "برمجة": {
+  "en": "Schedule",
+  "fr": "Programmer"
+ },
+ "برمجتها الغرفة": {
+  "en": "Scheduled by the room",
+  "fr": "Programmée par la salle"
+ },
+ "بطاقة السلامة مودَعة": {
+  "en": "Safety data sheet submitted",
+  "fr": "Fiche de sécurité déposée"
+ },
+ "بطلب المؤسسة": {
+  "en": "At the establishment's request",
+  "fr": "À la demande de l'établissement"
+ },
+ "بكرة خرطوم": {
+  "en": "Hose reel",
+  "fr": "Robinet d'incendie armé"
+ },
+ "بناية مرتفعة": {
+  "en": "High-rise building",
+  "fr": "Immeuble de grande hauteur"
+ },
+ "بند المعاينة": {
+  "en": "Inspection item",
+  "fr": "Item de l'inspection"
+ },
+ "تاريخ التكوين في الماضي": {
+  "en": "The training date is in the past",
+  "fr": "La date de formation est dans le passé"
+ },
+ "تاريخ الزيارة": {
+  "en": "The date of the visit",
+  "fr": "La date de la visite"
+ },
+ "تاريخ الصيانة في الماضي": {
+  "en": "The maintenance date is in the past",
+  "fr": "La date de maintenance est dans le passé"
+ },
+ "تحفظ": {
+  "en": "Reservation",
+  "fr": "Réserve"
+ },
+ "تردّ المؤسسة": {
+  "en": "The establishment replies",
+  "fr": "L'établissement répond"
+ },
+ "تغيّر منذ الشهادة": {
+  "en": "Changed since the certificate",
+  "fr": "Changé depuis le certificat"
+ },
+ "تنتهي شهادة السلامة {0} بعد {1} يوما: اطلب تجديدها": {
+  "en": "Safety certificate {0} expires in {1} days: ask for its renewal",
+  "fr": "Le certificat de sécurité {0} expire dans {1} jours : demandez son renouvellement"
+ },
+ "حساب الممثل": {
+  "en": "Representative's account",
+  "fr": "Compte du représentant"
+ },
+ "حساب الممثل تغيّره الغرفة": {
+  "en": "The representative's account is changed by the room",
+  "fr": "Le compte du représentant est changé par la salle"
+ },
+ "حساسية الموقع": {
+  "en": "Site sensitivity",
+  "fr": "Sensibilité du site"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "خط العرض والطول معا": {
+  "en": "Latitude and longitude together",
+  "fr": "Latitude et longitude ensemble"
+ },
+ "ردّ المؤسسة": {
+  "en": "Establishment's answer",
+  "fr": "Réponse de l'établissement"
+ },
+ "ردّت": {
+  "en": "Answered",
+  "fr": "Répondu"
+ },
+ "ردّت المؤسسة": {
+  "en": "The establishment answered",
+  "fr": "L'établissement a répondu"
+ },
+ "رشاشات آلية": {
+  "en": "Sprinklers",
+  "fr": "Sprinklers"
+ },
+ "رفض": {
+  "en": "Refuse",
+  "fr": "Refuser"
+ },
+ "رفض التسجيل": {
+  "en": "Refuse the registration",
+  "fr": "Refuser l'inscription"
+ },
+ "رفع التحفظ": {
+  "en": "Lift the reservation",
+  "fr": "Lever la réserve"
+ },
+ "رقم الأمم المتحدة": {
+  "en": "UN number",
+  "fr": "Numéro ONU"
+ },
+ "رقم الأمم المتحدة: 4 أرقام": {
+  "en": "UN number: 4 digits",
+  "fr": "Numéro ONU : 4 chiffres"
+ },
+ "رُفع": {
+  "en": "Lifted",
+  "fr": "Levée"
+ },
+ "رُفع التحفظ: {0}": {
+  "en": "Reservation lifted: {0}",
+  "fr": "Réserve levée : {0}"
+ },
+ "زيارة الوقاية {0}: {1}": {
+  "en": "Prevention visit {0}: {1}",
+  "fr": "Visite de prévention {0} : {1}"
+ },
+ "زيارة مفتوحة لهذه المؤسسة": {
+  "en": "A visit is open for this establishment",
+  "fr": "Une visite est ouverte pour cet établissement"
+ },
+ "زيارة وقاية": {
+  "en": "Prevention visit",
+  "fr": "Visite de prévention"
+ },
+ "ساري": {
+  "en": "In force",
+  "fr": "En vigueur"
+ },
+ "سارية": {
+  "en": "Valid",
+  "fr": "Valide"
+ },
+ "سبب الرفض": {
+  "en": "Reason for refusal",
+  "fr": "Motif du refus"
+ },
+ "سبب القرار": {
+  "en": "Reason for the decision",
+  "fr": "Motif de la décision"
+ },
+ "سجل المؤسسات وتصنيفها، فريق السلامة والمواد الخطرة والمعدات، شهادة السلامة، وزيارات الوقاية": {
+  "en": "Register and classification of establishments, safety team, hazardous materials and equipment, safety certificate and prevention visits",
+  "fr": "Registre et classement des établissements, équipe de sécurité, matières dangereuses et équipements, certificat de sécurité et visites de prévention"
+ },
+ "سليمة": {
+  "en": "Good",
+  "fr": "En bon état"
+ },
+ "شهادة السلامة": {
+  "en": "Safety certificate",
+  "fr": "Certificat de sécurité"
+ },
+ "شهادة السلامة {0} صالحة إلى {1}": {
+  "en": "Safety certificate {0} valid until {1}",
+  "fr": "Certificat de sécurité {0} valable jusqu'au {1}"
+ },
+ "صالحة إلى": {
+  "en": "Valid until",
+  "fr": "Valable jusqu'au"
+ },
+ "صلاحية التكوين (شهر)": {
+  "en": "Training validity (months)",
+  "fr": "Validité de la formation (mois)"
+ },
+ "صلاحية التكوين من 1 إلى 120 شهرا": {
+  "en": "Training validity from 1 to 120 months",
+  "fr": "Validité de la formation de 1 à 120 mois"
+ },
+ "صنف الخطر": {
+  "en": "Hazard class",
+  "fr": "Classe de danger"
+ },
+ "صيانة قريبة": {
+  "en": "Service due soon",
+  "fr": "Entretien proche"
+ },
+ "صيانة متأخرة": {
+  "en": "Service overdue",
+  "fr": "Entretien en retard"
+ },
+ "طاقة الاستيعاب": {
+  "en": "Capacity",
+  "fr": "Capacité d'accueil"
+ },
+ "طلب في المراجعة": {
+  "en": "Request under review",
+  "fr": "Demande en cours d'examen"
+ },
+ "طلبها": {
+  "en": "Requested by",
+  "fr": "Demandé par"
+ },
+ "طن": {
+  "en": "Tonne",
+  "fr": "Tonne"
+ },
+ "عضو": {
+  "en": "Member",
+  "fr": "Membre"
+ },
+ "عضو فريق السلامة": {
+  "en": "Safety team member",
+  "fr": "Membre de l'équipe de sécurité"
+ },
+ "عوينت": {
+  "en": "Inspected",
+  "fr": "Inspectée"
+ },
+ "عوّضتها أخرى": {
+  "en": "Replaced by another",
+  "fr": "Remplacé par un autre"
+ },
+ "غير مطابق": {
+  "en": "Not compliant",
+  "fr": "Non conforme"
+ },
+ "غير معروف": {
+  "en": "Unknown",
+  "fr": "Inconnue"
+ },
+ "فات أجله": {
+  "en": "Overdue",
+  "fr": "Échéance dépassée"
+ },
+ "فريق السلامة": {
+  "en": "Safety team",
+  "fr": "Équipe de sécurité"
+ },
+ "في المراجعة": {
+  "en": "Under review",
+  "fr": "En revue"
+ },
+ "قبل 30 يوما": {
+  "en": "30 days before",
+  "fr": "30 jours avant"
+ },
+ "قبل 90 يوما": {
+  "en": "90 days before",
+  "fr": "90 jours avant"
+ },
+ "قبول التسجيل": {
+  "en": "Accept the registration",
+  "fr": "Accepter l'inscription"
+ },
+ "قرّرها": {
+  "en": "Decided by",
+  "fr": "Décidé par"
+ },
+ "قُرّرت": {
+  "en": "Decided",
+  "fr": "Décidée"
+ },
+ "كاشف دخان": {
+  "en": "Smoke detector",
+  "fr": "Détecteur de fumée"
+ },
+ "كغ": {
+  "en": "kg",
+  "fr": "kg"
+ },
+ "كما شُهد عليه": {
+  "en": "As attested",
+  "fr": "Tel qu'attesté"
+ },
+ "لا": {
+  "en": "No",
+  "fr": "Non"
+ },
+ "لا شهادة": {
+  "en": "No certificate",
+  "fr": "Pas de certificat"
+ },
+ "لتر": {
+  "en": "Litre",
+  "fr": "Litre"
+ },
+ "لغرفة عمليات ولاية المؤسسة": {
+  "en": "For the operations room of the establishment's governorate",
+  "fr": "Pour la salle des opérations du gouvernorat de l'établissement"
+ },
+ "للمؤسسة ممثل واحد": {
+  "en": "The establishment has a single representative",
+  "fr": "L'établissement a un seul représentant"
+ },
+ "لم يُعاين": {
+  "en": "Not inspected",
+  "fr": "Non inspecté"
+ },
+ "لوحة إنذار": {
+  "en": "Alarm panel",
+  "fr": "Tableau d'alarme"
+ },
+ "م³": {
+  "en": "m³",
+  "fr": "m³"
+ },
+ "مؤسسة": {
+  "en": "Establishment",
+  "fr": "Établissement"
+ },
+ "مؤسسة تستقبل العموم": {
+  "en": "Building open to the public",
+  "fr": "Établissement recevant du public"
+ },
+ "مؤسسة غير نشطة": {
+  "en": "Inactive establishment",
+  "fr": "Établissement inactif"
+ },
+ "مؤسسة موقوفة": {
+  "en": "Establishment suspended",
+  "fr": "Établissement suspendu"
+ },
+ "مؤسسة ولاية أخرى": {
+  "en": "Establishment of another governorate",
+  "fr": "Établissement d'un autre gouvernorat"
+ },
+ "ما أُنجز": {
+  "en": "What was done",
+  "fr": "Ce qui a été fait"
+ },
+ "ما تغيّر منذ الشهادة": {
+  "en": "What changed since the certificate",
+  "fr": "Ce qui a changé depuis le certificat"
+ },
+ "ما شُهد عليه": {
+  "en": "What was certified",
+  "fr": "Ce qui a été certifié"
+ },
+ "مادة خطرة": {
+  "en": "Hazardous material",
+  "fr": "Matière dangereuse"
+ },
+ "مبرمجة": {
+  "en": "Scheduled",
+  "fr": "Programmée"
+ },
+ "مخطط السلامة مودَع": {
+  "en": "Safety plan submitted",
+  "fr": "Plan de sécurité déposé"
+ },
+ "مرفوضة": {
+  "en": "Rejected",
+  "fr": "Rejeté"
+ },
+ "مسحوبة": {
+  "en": "Withdrawn",
+  "fr": "Retirée"
+ },
+ "مطابق": {
+  "en": "Compliant",
+  "fr": "Conforme"
+ },
+ "مطفأة": {
+  "en": "Extinguisher",
+  "fr": "Extincteur"
+ },
+ "مطلوبة": {
+  "en": "Requested",
+  "fr": "Demandé"
+ },
+ "معدات إطفاء": {
+  "en": "Fire equipment",
+  "fr": "Matériel d'extinction"
+ },
+ "مفتوح": {
+  "en": "Open",
+  "fr": "Ouvert"
+ },
+ "مقارنة بالوضع الحالي": {
+  "en": "Comparison with the current situation",
+  "fr": "Comparaison avec la situation actuelle"
+ },
+ "مكان الخزن": {
+  "en": "Storage place",
+  "fr": "Lieu de stockage"
+ },
+ "مكان عمل": {
+  "en": "Workplace",
+  "fr": "Lieu de travail"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "ملغاة": {
+  "en": "Cancelled",
+  "fr": "Annulée"
+ },
+ "ملف السلامة مودَع": {
+  "en": "Safety file submitted",
+  "fr": "Dossier de sécurité déposé"
+ },
+ "منتهية": {
+  "en": "Expired",
+  "fr": "Expirée"
+ },
+ "منتهٍ": {
+  "en": "Expired",
+  "fr": "Expirée"
+ },
+ "منشأة صناعية": {
+  "en": "Industrial facility",
+  "fr": "Installation industrielle"
+ },
+ "موافقة": {
+  "en": "Approval",
+  "fr": "Avis favorable"
+ },
+ "موافقة بتحفظات": {
+  "en": "Approval with reservations",
+  "fr": "Avis favorable avec réserves"
+ },
+ "موقوفة": {
+  "en": "Suspended",
+  "fr": "Suspendue"
+ },
+ "نشطة": {
+  "en": "Active",
+  "fr": "Active"
+ },
+ "نعم": {
+  "en": "Yes",
+  "fr": "Oui"
+ },
+ "نقاط التجمع للإخلاء": {
+  "en": "Evacuation assembly points",
+  "fr": "Points de rassemblement pour l'évacuation"
+ },
+ "نوع المعرّف": {
+  "en": "Identifier type",
+  "fr": "Type d'identifiant"
+ },
+ "هاتف المسؤول": {
+  "en": "Manager's phone",
+  "fr": "Téléphone du responsable"
+ },
+ "يستقبل العموم": {
+  "en": "Open to the public",
+  "fr": "Reçoit du public"
+ },
+ "ينتهي التكوين في": {
+  "en": "Training expires on",
+  "fr": "Formation expirant le"
+ },
+ "ينتهي قريبا": {
+  "en": "Expiring soon",
+  "fr": "Expire bientôt"
+ },
+ "ينقص: {0}": {
+  "en": "Missing: {0}",
+  "fr": "Manque : {0}"
+ },
+ "يُحفظ مع الشهادة": {
+  "en": "Kept with the certificate",
+  "fr": "Conservé avec le certificat"
+ },
+ "يُرفق في المرفقات": {
+  "en": "Added to the attachments",
+  "fr": "Joint aux pièces jointes"
+ },
+ "—": {
+  "en": "—",
+  "fr": "—"
+ }
+}

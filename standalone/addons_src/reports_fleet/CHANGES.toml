@@ -1,3 +1,8 @@
+["1.0.2"]
+ar = "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données"
+en = "Field, choice and button labels in French and English (i18n.json), data unchanged"
+
 ["1.0.1"]
 ar = "تسمية «وسيلة» بدل «مركبة» في كل الشاشات والرسائل، دون أي تغيير في البيانات"
 fr = "Libellé « moyen » au lieu de « véhicule » dans tous les écrans et messages, sans changement des données"

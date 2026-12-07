@@ -1,0 +1,22 @@
+{
+ "التدخل": {
+  "en": "Intervention",
+  "fr": "L'intervention"
+ },
+ "الدور": {
+  "en": "Role",
+  "fr": "Rôle"
+ },
+ "العون": {
+  "en": "Staff member",
+  "fr": "L'agent"
+ },
+ "عون في تدخل": {
+  "en": "Staff member on an intervention",
+  "fr": "Agent en intervention"
+ },
+ "وحدة جسر: تُثبَّت تلقائيا متى وُجد reports وhr معا، وتُزال قبل إزالة أحدهما": {
+  "en": "Bridge module: installed by itself when reports and hr are both present, removed before either of them",
+  "fr": "Module passerelle : installé automatiquement quand reports et hr sont présents, retiré avant l'un d'eux"
+ }
+}

@@ -1,3 +1,13 @@
+["2.0.3"]
+ar = "رسائل الرفض وأسطر تاريخ السجل والإعدادات والمهام الدورية بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Messages de refus, lignes de l'historique, réglages et tâches périodiques en français et en anglais (i18n.json), sans changement des données"
+en = "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
+
+["2.0.2"]
+ar = "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données"
+en = "Field, choice and button labels in French and English (i18n.json), data unchanged"
+
 ["2.0.1"]
 ar = "عزل الأنظمة: يصرّح النظام في ملف تعريفه بما يقرؤه أو يعدّله خارج جداوله ([access])، ويتطلب المنصة 1.4.0"
 fr = "Isolation des systèmes : le système déclare dans son manifeste ce qu'il lit ou modifie hors de ses tables ([access]) ; plateforme 1.4.0 requise"

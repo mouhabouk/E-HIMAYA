@@ -116,7 +116,8 @@ class Platform:
                                       sa.Column("author_id", sa.Integer), sa.Column("author", sa.String(128)))
         self.ir_cron = sa.Table("ir_cron", m, sa.Column("name", sa.String(128), primary_key=True),
                                 sa.Column("last_run", sa.DateTime()), sa.Column("last_result", sa.Text()))
-        from ehimaya import audit, auth, links
+        from ehimaya import audit, auth, events, links
+        events.define(self)
         auth.define(self)
         audit.define(self)
         links.define(self)
@@ -260,8 +261,8 @@ class Platform:
                     elif target not in allowed:
                         errors.append(f"{name}.{f.name} points to {f.comodel} of {target}, "
                                       f"which is not in the depends of {key}")
-        from ehimaya import guard
-        return errors + guard.access_errors(self, key)
+        from ehimaya import events, guard
+        return errors + guard.access_errors(self, key) + events.contract_errors(self, key)
 
     # ------------------------------------------------------------------ the store
     def catalogue(self) -> dict:

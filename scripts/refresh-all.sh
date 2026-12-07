@@ -30,6 +30,9 @@
 #
 #   scripts/refresh-all.sh <out-dir> [--no-atlas]
 #
+# The atlas alone also builds on GitHub (Actions → Atlas → Run workflow, .github/workflows/atlas.yml), where its two-hour
+# run is not cut short; its book and decks are in the run's artifact e-himaya-atlas.
+#
 # Needs what the API tests need (a migrated local database in DATABASE_URL and MIGRATION_DATABASE_URL,
 # services/api/.venv), plus openpyxl, Graphviz, docs/deliverables/node_modules and, for the atlas,
 # apps/dashboard/node_modules, apps/portal/node_modules and Playwright's Chromium; Flutter (on PATH or in FLUTTER) for the
