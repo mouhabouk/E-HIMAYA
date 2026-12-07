@@ -1244,9 +1244,19 @@ Grafana في ملف `monitoring` نفسه، يقرأ Prometheus (وLoki إن ش�
 ### 11.7 السجلات وسجل التغييرات (`docs/phase-h/design-h5.md`)
 
 ```bash
-echo 'LOKI_URL=http://loki:3100' >> .env
-docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --profile monitoring --profile logs up -d
+grep -q '^LOKI_URL=' .env || echo 'LOKI_URL=http://loki:3100' >> .env
+docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --profile monitoring --profile logs up -d --build
 ```
+
+بعد `git pull` يلزم `--build` دائما (§0.2 السطر 15): صور المشروع (postgres، اللوحة، api) تُبنى من المستودع، و `up -d` وحده
+يعيد إنشاء الحاويات بالصورة القديمة مع إعدادات جديدة.
+
+#### دعم تقني (القسم 11.7)
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| بعد `git pull` ثم `up -d`: `postgres` و `backup` في حالة `restarting`، و api و keycloak و caddy لا تُقلع؛ في سجل postgres ملف `ehimaya_hba.conf` غير موجود | الإعداد الجديد يقرأ ملفا يُنسخ إلى صورة postgres عند بنائها، والصورة لم تُبنَ من جديد | `... build postgres` ثم `... up -d --wait postgres` (حتى `healthy`)، ثم `scripts/install/10-monitoring.sh` (الإصدار الحالي يبني قبل مزامنة Keycloak)، أو `... up -d --build`؛ البيانات في الحجم سليمة، ولا `down -v` |
+| `[+] up 1/12` لا يتحرك دقائق بعد التحديث | تنزيل صور جديدة كبيرة (opensearch، seaweedfs، grafana)؛ العدّاد يتقدم حين تكتمل الصورة | جلسة ثانية: `docker system df` (حجم Images يكبر) و `df -h /data`؛ نافذة Windows عنوانها «Select»: Esc |
 
 Loki يحفظ سجلات كل الحاويات 30 يوما على الشبكة الداخلية فقط (لا منفذ منشور)، وAlloy يقرؤها عبر مقبس Docker للقراءة
 فقط. نافذة «سجلات المنظومة» في اللوحة لمدير النظام ومسؤول الأمن الوطنيين؛ دون `LOKI_URL` تقول النافذة إن الجمع غير

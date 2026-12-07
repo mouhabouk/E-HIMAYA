@@ -49,9 +49,12 @@ set_env GRAFANA_PUBLIC_URL "https://$host"
 ok "Grafana على https://$host (الأسرار في .env، لا تُطبع)"
 
 step "3/4 Keycloak واللوحة والقاعدة"
-"${COMPOSE_PROD[@]}" up -d keycloak-sync
+# The images first: after a pull, postgres reads a file of its new image (hba_file), and keycloak-sync waits for a
+# healthy postgres, so syncing before the build stopped the script («container ehimaya-postgres-1 is unhealthy», §11.7).
 "${COMPOSE_PROD[@]}" build dashboard postgres
-"${COMPOSE_PROD[@]}" up -d dashboard api worker postgres backup caddy
+"${COMPOSE_PROD[@]}" up -d --wait postgres
+"${COMPOSE_PROD[@]}" up -d keycloak-sync
+"${COMPOSE_PROD[@]}" up -d dashboard api worker backup caddy
 
 step "4/4 تشغيل المراقبة"
 "${COMPOSE_PROD[@]}" --profile monitoring up -d
