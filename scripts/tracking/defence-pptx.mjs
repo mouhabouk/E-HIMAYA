@@ -9,6 +9,7 @@
 // Look, colour sets and writer: deck-kit.mjs. Figures: the final report (docs/report), the operations of 2022-2025.
 import {createKit, DISP, DISPM, MONO, SYSTEM, ind} from './deck-kit.mjs';
 import {fileURLToPath} from 'node:url';
+import {planGf, drawGf} from './analytics-slides.mjs';
 
 const SHOT = name => fileURLToPath(new URL(`./assets/defence/${name}.jpg`, import.meta.url));
 const BG = (kind, mode) => fileURLToPath(new URL(`./assets/trust-${kind}-${mode}.gif`, import.meta.url));
@@ -135,7 +136,9 @@ const P = {cover: K.add('cover'), agenda: K.add('agenda'), act: []};
 P.act.push(K.add('act')); P.context = K.add('big'); P.problem = K.add('problem'); P.method = K.add('method');
 P.act.push(K.add('act')); P.history = K.add('history'); P.theory = K.add('theory');
 P.act.push(K.add('act')); P.today = K.add('journey'); P.outings = K.add('big'); P.islands = K.add('islands'); P.caps = K.add('caps'); P.swot = K.add('swot');
-P.act.push(K.add('act')); P.layer = K.add('layer'); P.archi = K.add('archi'); P.flow = K.add('journey'); P.gains = K.add('gains'); P.shots = [K.add('shots'), K.add('shots'), K.add('shots'), K.add('shots')]; P.values = K.add('values'); P.trust = K.add('trust');
+P.act.push(K.add('act')); P.layer = K.add('layer'); P.archi = K.add('archi'); P.flow = K.add('journey'); P.gains = K.add('gains'); P.shots = [K.add('shots'), K.add('shots'), K.add('shots'), K.add('shots')];
+const GF = planGf(K, {compact: true}); // Grafana and the AI that detects and foresees risk (analytics-slides.mjs)
+P.values = K.add('values'); P.trust = K.add('trust');
 P.act.push(K.add('act')); P.perf = K.add('perf'); P.hyps = K.add('hyps'); P.rollout = K.add('rollout'); P.limits = K.add('limits'); P.end = K.add('end'); P.thanks = K.add('thanks');
 K.home = P.agenda;
 const actOf = n => P.act.filter(a => a <= n).length - 1;
@@ -439,6 +442,8 @@ for (const mode of K.MODES) {
     band(s, d.band, 250 + d.items.length * 220 + 300); nav(s, n);
   });
 
+  drawGf(K, GF, {crumb: crumbOf(GF.why), back: P.agenda, after: P.values, compact: true});
+
   {
     const s = head(P.values, 'القيمة المضافة لكل متدخّل', 'لكل متدخّل ما يتغيّر في عمله.');
     VALUES.forEach(([t, b, tone], k) => {
@@ -541,4 +546,4 @@ for (const mode of K.MODES) {
 
 const T = '<p:fade/>';
 await K.write(out, {cover: T, agenda: T, act: '<p:push dir="l"/>', big: T, problem: T, method: T, history: T, theory: T, journey: T, islands: T, caps: T, swot: T,
-  layer: T, archi: T, gains: T, shots: T, values: T, trust: T, perf: T, hyps: T, rollout: T, limits: T, end: T, thanks: T});
+  layer: T, archi: T, gains: T, shots: T, gfwhy: T, gfshot: T, airisk: T, values: T, trust: T, perf: T, hyps: T, rollout: T, limits: T, end: T, thanks: T});
