@@ -1,5 +1,5 @@
 key = "reports_hr"
-version = "1.0.0"
+version = "1.0.1"
 sequence = 90
 block = "bridge"
 category = "الجسور"

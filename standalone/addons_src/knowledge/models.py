@@ -424,3 +424,20 @@ class Article(Model):
         env.write(cls._name, rec["id"], {"active": "yes"}, hooks=False)
         env.post(cls._name, rec["id"], "restore", "أُرجع كما كان")
 
+
+
+# ================================================================ the queue of events (platform 1.12.0)
+def incident_closed(env, event):
+    """Every closed incident goes by (``[[subscribe]] opscentres.incident.state``): one closed at severity 4 or more, or
+    under central command, opens a draft in the national memory, prefilled with its facts, so its lessons get written.
+    Once per incident; a moment after the closing, never in its way."""
+    if (event.get("payload") or {}).get("to") != "closed":
+        return
+    inc = env.get("opscentres.incident", event["res_id"])
+    if not inc or inc["status"] != "closed" or not ((inc.get("severity") or 0) >= 4 or inc.get("command_level") == "central"):
+        return
+    e = env.table("knowledge.entry")
+    if env.c.execute(sa.select(e.c.id).where(e.c.incident_id == inc["id"])).first():
+        return
+    env.create("knowledge.entry", {"title": f"دروس الحادث: {inc['name']}"[:250],
+                                   "event_type": INCIDENT_EVENT.get(inc["category"], "other"), "incident_id": inc["id"]})
