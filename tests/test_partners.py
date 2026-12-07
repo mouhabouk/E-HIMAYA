@@ -208,7 +208,7 @@ class PartnersTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("partners", "2.0.2", "Yamen")
+        P.approve("partners", "3.0.0", "Yamen")
         P.update("partners", "t")
         self.assertEqual(self.raw("SELECT name, kind, active FROM partners_agency"), [("وزارة الداخلية", "police", "yes")])
         self.assertEqual(self.raw("SELECT title, state, channel FROM partners_agreement ORDER BY id"),

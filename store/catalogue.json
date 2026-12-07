@@ -2,11 +2,11 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 43,
- "issued": "2026-12-07T07:07:17+00:00",
- "expires": "2027-01-06T07:07:17+00:00",
+ "sequence": 45,
+ "issued": "2026-12-07T07:56:48+00:00",
+ "expires": "2027-01-06T07:56:48+00:00",
  "platform": {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "releases": [
    {
     "version": "1.1.0",
@@ -91,6 +91,12 @@
     "file": "platform/ehimaya-platform-1.13.0.tar.gz",
     "sha256": "bb4a201121bfe22fe5da0c62835df16704c962b3e4a6c562db091670054934c4",
     "size": 45253588
+   },
+   {
+    "version": "1.14.0",
+    "file": "platform/ehimaya-platform-1.14.0.tar.gz",
+    "sha256": "c39bf5e7190598d0d551c7345715a56ebe5dbf026bf029bec1ec96a5977b0ca7",
+    "size": 45919143
    }
   ]
  },
@@ -1067,6 +1073,22 @@
       "en": "Refusal messages, timeline lines, settings and periodic jobs in French and English (i18n.json), data unchanged"
      },
      "min_platform": "1.3.1"
+    },
+    {
+     "version": "3.0.0",
+     "file": "packages/partners-3.0.0.zip",
+     "sha256": "d81983df5fe7dba33a723a2bdabcb7cddea7b7f19601c2876c13a2d4f85cbf0d",
+     "size": 24877,
+     "depends": [
+      "base",
+      "opscentres"
+     ],
+     "notes": {
+      "ar": "جانب الجهة من الربط الآلي مع المنظومة المندمجة (OS20-1، عبر جسر المنصة 1.14.0): الحادث الذي تشاركه القاعة يصل نسخة مربوطة ويُقرّ بوصوله آليا، والجهة تقبل بوسائلها ووصولها أو تعتذر بسبب، ثم في الطريق وفي المكان، وتتبادل الرسائل؛ وتعرض الجهة حادثا أو تطلب دعما من القاعة أو من جهة أخرى (PTN-01) ويعود جوابها؛ ومواقع فرقنا لا تصل إلا داخل طلب موجّه إلى الجهة وتُحذف عند غلقه (PTN-03). الجهات والاتفاقيات والمكالمات القديمة تبقى كما هي.",
+      "fr": "Côté organisme de la liaison automatique avec la plateforme intégrée (OS20-1, via le pont de la plateforme 1.14.0) : l'incident partagé par la salle arrive en copie liée et son arrivée est accusée automatiquement ; l'organisme accepte avec ses moyens et son arrivée ou décline avec un motif, puis en route et sur place, et échange des messages ; il propose un incident ou demande un renfort à la salle ou à un autre organisme (PTN-01) et reçoit la réponse ; les positions de nos équipes n'arrivent que dans une demande adressée à l'organisme et disparaissent à sa clôture (PTN-03). Les organismes, conventions et appels existants restent tels quels.",
+      "en": "The body's side of the automatic link with the integrated platform (OS20-1, through the bridge of platform 1.14.0): the incident the room shares arrives as a linked copy and its arrival is acknowledged automatically; the body accepts with its means and arrival or declines with a reason, then en route and on scene, and exchanges messages; it offers an incident or asks for support from the room or another body (PTN-01) and gets the answer back; our teams' positions only arrive inside a request addressed to the body and are gone when it closes (PTN-03). Existing bodies, agreements and calls stay as they are."
+     },
+     "min_platform": "1.14.0"
     }
    ],
    "key": "partners",
@@ -1086,7 +1108,7 @@
    "application": true,
    "auto_install": null,
    "menu_parent": null,
-   "version": "2.0.2",
+   "version": "3.0.0",
    "depends": [
     "base",
     "opscentres"

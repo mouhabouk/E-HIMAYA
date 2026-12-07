@@ -54,17 +54,28 @@ def upsert(P, model: str, source: str, ext_id: str, vals: dict) -> dict:
     ext_id = str(ext_id).strip()[:64]
     if not ext_id:
         raise UserError("ext_id is required", 400)
-    t = P.ir_link
     with P.engine.begin() as c:
-        env = Env(P, c, bridge(source))
-        with guard.kernel(P, c):
-            r = c.execute(sa.select(t.c.res_id).where(t.c.model == model, t.c.source == source, t.c.ext_id == ext_id)).first()
+        return upsert_in(P, Env(P, c, bridge(source)), model, source, ext_id, vals)
+
+
+def upsert_in(P, env, model: str, source: str, ext_id: str, vals: dict) -> dict:
+    """``upsert`` inside the transaction of ``env``: the bridge's handler of a system (ehimaya.bridge) keeps the copy
+    as the system that owns the model, whatever system's code asks for it."""
+    from ehimaya import guard
+    from ehimaya.env import UserError
+    ext_id = str(ext_id).strip()[:64]
+    if not ext_id:
+        raise UserError("ext_id is required", 400)
+    t, c = P.ir_link, env.c
+    with guard.kernel(P, c):
+        r = c.execute(sa.select(t.c.res_id).where(t.c.model == model, t.c.source == source, t.c.ext_id == ext_id)).first()
+    with guard.running(P, c, P.model_addon.get(model)):
         if r and env.get(model, r.res_id):
             env.write(model, r.res_id, vals)
             return {"id": r.res_id, "created": False}
         rec = env.create(model, vals)
-        with guard.kernel(P, c):
-            if r:  # the copy was removed here: tie the new one
-                c.execute(sa.delete(t).where(t.c.model == model, t.c.source == source, t.c.ext_id == ext_id))
-            c.execute(sa.insert(t).values(model=model, res_id=rec["id"], source=source, ext_id=ext_id, at=env.now))
-        return {"id": rec["id"], "created": True}
+    with guard.kernel(P, c):
+        if r:  # the copy was removed here: tie the new one
+            c.execute(sa.delete(t).where(t.c.model == model, t.c.source == source, t.c.ext_id == ext_id))
+        c.execute(sa.insert(t).values(model=model, res_id=rec["id"], source=source, ext_id=ext_id, at=env.now))
+    return {"id": rec["id"], "created": True}

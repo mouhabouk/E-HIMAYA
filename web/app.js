@@ -71,7 +71,7 @@
     keyOther: 'أو أدخل رمز التطبيق أو رمزا احتياطيا', keyInstead: 'أو سجّل مفتاح أمان بدل التطبيق', noKeySupport: 'هذا المتصفح لا يدعم مفاتيح الأمان', keyCancelled: 'أُلغي طلب المفتاح أو انتهت مهلته', lastUsed: 'آخر استعمال', keyWhen: 'تاريخ التسجيل',
     evT: 'طابور الأحداث', evSub: 'كل حدث يُكتب مع التغيير نفسه، ويُسلَّم بعده بثوان إلى الأنظمة المشتركة فيه. المشترك الذي يتعطل لا يمسّ التغيير ولا غيره: يُعاد بعد 30 ثانية ثم دقيقة ثم 2 و4 و8، ثم يُعزل هنا لتعيد إرساله.',
     evSubs: 'الاشتراكات', evTopic: 'الموضوع', evFn: 'الدالة', evFailing: 'تسليمات متعثرة', evLatest: 'آخر الأحداث', evRetry: 'إعادة الإرسال', evNow: 'تسليم الآن', evAttempts: 'المحاولات', evError: 'الخطأ',
-    ev_pending: 'في الانتظار', ev_done: 'سُلّم', ev_failed: 'متعثر', evRecord: 'السجل', evSys: 'النظام', band_critical: 'حرج', band_high: 'عالٍ', band_normal: 'عادي', band_low: 'منخفض',
+    ev_pending: 'في الانتظار', ev_done: 'سُلّم', ev_failed: 'متعثر', evRecord: 'السجل', evSys: 'النظام', brT: 'الجسر مع المنظومة المندمجة', brSub: 'الربط الآلي OS20-1 من جهة الجهة: رسائل موقّعة HMAC-SHA256 عبر TLS المتبادل، بمفتاح يُضبط في بيئة الخادم وحدها. ما ترسله الجهة ينتظر مع التغيير ويُعاد عند انقطاع الشبكة، وما ترفضه المنظومة المندمجة يبقى هنا بسببه.', brOn: 'مفعّل', brOff: 'معطّل: اضبط EH_BRIDGE_URL وEH_BRIDGE_KEY_ID وEH_BRIDGE_SECRET', brUrl: 'العنوان', brKey: 'معرّف المفتاح', brCert: 'شهادة العميل', brHandlers: 'من يجيب كل حدث', brDir_in: 'وارد', brDir_out: 'صادر', brEvent: 'الحدث', br_pending: 'ينتظر', br_sent: 'أُرسل', br_received: 'استُقبل', br_refused: 'رُفض', br_failed: 'متعثر', brDir: 'الاتجاه', yesW: 'نعم', noW: 'لا', band_critical: 'حرج', band_high: 'عالٍ', band_normal: 'عادي', band_low: 'منخفض',
     reset2Q: 'يعود الحساب إلى الرمز بالبريد أو الرسائل، ثم يُفعّل تطبيقا جديدا إن كان إلزاميا. تُحذف مفاتيح أمانه وتُغلق جلساته.', logins: 'سجل الدخول', step: 'المرحلة', result: 'النتيجة', ip: 'العنوان', method: 'الطريقة' });
   Object.assign(W.fr, { appCode: "Saisissez le code affiché par l'application d'authentification", useRecovery: 'Utiliser un code de secours', recoveryCode: 'Code de secours (ex. ABCD-EF23)',
     sso: 'Se connecter via', or: 'ou', enrollT: "Activer l'application d'authentification", enrollSub: "Votre compte exige un code d'une application sur le téléphone (Google Authenticator, Microsoft Authenticator, FreeOTP). Scannez le code, puis saisissez le nombre affiché.",
@@ -86,7 +86,7 @@
     keyOther: "Ou saisir le code de l'application ou un code de secours", keyInstead: "Ou enregistrer une clé de sécurité à la place de l'application", noKeySupport: 'Ce navigateur ne prend pas en charge les clés de sécurité', keyCancelled: 'Demande de clé annulée ou expirée', lastUsed: 'Dernière utilisation', keyWhen: 'Enregistrée le',
     evT: "File d'événements", evSub: "Chaque événement s'écrit avec le changement même et se livre quelques secondes après aux systèmes abonnés. Un abonné en panne ne touche ni le changement ni les autres : il est réessayé après 30 s, puis 1, 2, 4 et 8 min, puis mis de côté ici pour que vous le renvoyiez.",
     evSubs: 'Abonnements', evTopic: 'Sujet', evFn: 'Fonction', evFailing: 'Livraisons en échec', evLatest: 'Derniers événements', evRetry: 'Renvoyer', evNow: 'Livrer maintenant', evAttempts: 'Essais', evError: 'Erreur',
-    ev_pending: 'En attente', ev_done: 'Livré', ev_failed: 'En échec', evRecord: 'Fiche', evSys: 'Système', band_critical: 'Critique', band_high: 'Élevé', band_normal: 'Normal', band_low: 'Faible',
+    ev_pending: 'En attente', ev_done: 'Livré', ev_failed: 'En échec', evRecord: 'Fiche', evSys: 'Système', brT: 'Pont avec la plateforme intégrée', brSub: 'La liaison automatique OS20-1 côté organisme : messages signés HMAC-SHA256 sur TLS mutuel, avec une clé fixée dans l’environnement du serveur seulement. Ce que l’organisme envoie attend avec le changement et est renvoyé si le réseau coupe ; ce que la plateforme intégrée refuse reste ici avec son motif.', brOn: 'Actif', brOff: 'Inactif : réglez EH_BRIDGE_URL, EH_BRIDGE_KEY_ID et EH_BRIDGE_SECRET', brUrl: 'Adresse', brKey: 'Identifiant de clé', brCert: 'Certificat client', brHandlers: 'Qui répond à chaque événement', brDir_in: 'Entrant', brDir_out: 'Sortant', brEvent: 'Événement', br_pending: 'En attente', br_sent: 'Envoyé', br_received: 'Reçu', br_refused: 'Refusé', br_failed: 'En échec', brDir: 'Sens', yesW: 'Oui', noW: 'Non', band_critical: 'Critique', band_high: 'Élevé', band_normal: 'Normal', band_low: 'Faible',
     reset2Q: "Le compte revient au code par e-mail ou SMS, puis active une nouvelle application si elle est obligatoire. Ses clés de sécurité sont supprimées et ses sessions fermées.", logins: 'Journal des connexions', step: 'Étape', result: 'Résultat', ip: 'Adresse', method: 'Méthode' });
   Object.assign(W.en, { appCode: 'Enter the code shown now in your authenticator app', useRecovery: 'Use a recovery code', recoveryCode: 'Recovery code (e.g. ABCD-EF23)',
     sso: 'Sign in with', or: 'or', enrollT: 'Set up the authenticator app', enrollSub: 'Your account needs a code from an app on your phone (Google Authenticator, Microsoft Authenticator, FreeOTP). Scan the code with the app, then enter the number it shows.',
@@ -101,7 +101,7 @@
     keyOther: 'Or enter the app code or a recovery code', keyInstead: 'Or register a security key instead of the app', noKeySupport: 'This browser does not support security keys', keyCancelled: 'The key request was cancelled or timed out', lastUsed: 'Last used', keyWhen: 'Registered',
     evT: 'Event queue', evSub: 'Each event is written with the change itself and delivered a few seconds later to the systems that subscribe. A failing subscriber touches neither the change nor the others: it is retried after 30 s, then 1, 2, 4 and 8 minutes, then set aside here for you to send again.',
     evSubs: 'Subscriptions', evTopic: 'Topic', evFn: 'Function', evFailing: 'Failing deliveries', evLatest: 'Latest events', evRetry: 'Send again', evNow: 'Deliver now', evAttempts: 'Attempts', evError: 'Error',
-    ev_pending: 'Pending', ev_done: 'Delivered', ev_failed: 'Failed', evRecord: 'Record', evSys: 'System', band_critical: 'Critical', band_high: 'High', band_normal: 'Normal', band_low: 'Low',
+    ev_pending: 'Pending', ev_done: 'Delivered', ev_failed: 'Failed', evRecord: 'Record', evSys: 'System', brT: 'Bridge with the integrated platform', brSub: 'The OS20-1 automatic link on the body’s side: messages signed HMAC-SHA256 over mutual TLS, with a key set in the server’s environment only. What the body sends waits with the change and is sent again when the network drops; what the integrated platform refuses stays here with its reason.', brOn: 'On', brOff: 'Off: set EH_BRIDGE_URL, EH_BRIDGE_KEY_ID and EH_BRIDGE_SECRET', brUrl: 'Address', brKey: 'Key id', brCert: 'Client certificate', brHandlers: 'Who answers each event', brDir_in: 'Incoming', brDir_out: 'Outgoing', brEvent: 'Event', br_pending: 'Pending', br_sent: 'Sent', br_received: 'Received', br_refused: 'Refused', br_failed: 'Failed', brDir: 'Direction', yesW: 'Yes', noW: 'No', band_critical: 'Critical', band_high: 'High', band_normal: 'Normal', band_low: 'Low',
     reset2Q: 'The account goes back to the code by e-mail or SMS, then sets up a new app if it must. Its security keys are removed and its sessions closed.', logins: 'Sign-in log', step: 'Step', result: 'Result', ip: 'Address', method: 'Method' });
   Object.assign(W.ar, { audit: 'سجل التدقيق', auditSub: 'كل إنشاء وتعديل وحذف في كل نظام: من، متى، من أين، والقيمة قبل وبعد. الحقول المشفرة تظهر «•••» فقط.',
     verify: 'التحقق من السلسلة', chainOk: 'السلسلة سليمة', grants: 'الدخول الاستثنائي المؤقت', grantsSub: 'أنظمة (وغرفة) لحساب لبضع ساعات، بسبب مكتوب: تُفتح فورا وتنتهي وحدها، وكل خطوة في سجل التدقيق', grantWho: 'الحساب', grantApps: 'الأنظمة', grantRoom: 'الغرفة', grantHours: 'المدة (ساعات، حتى 72)', grantReason: 'السبب', grantGive: 'منح', revoke: 'سحب', revokeQ: 'يُغلق هذا الدخول فورا.', g_active: 'جارٍ', g_ended: 'انتهى', g_revoked: 'سُحب', grantUntil: 'حتى', grantBy: 'منحه', grantBanner: 'دخول استثنائي مؤقت', noRoom: 'غرفته', linkedRO: 'نسخة من المنصة المندمجة: تتغير هناك وتصل هنا بالتزامن. الملاحظات والمرفقات محلية', chainBad: 'السلسلة مكسورة عند السطر', lines: 'سطر', head: 'رأس السلسلة', allSystems: 'كل الأنظمة',
@@ -449,6 +449,7 @@
     if (app.key === 'settings') m.push({ href: '#/security', label: t('security'), on: cur === '_security' });
     if (app.key === 'settings') m.push({ href: '#/audit', label: t('audit'), on: cur === '_audit' });
     if (app.key === 'settings' && S.session.user.is_admin) m.push({ href: '#/events', label: t('evT'), on: cur === '_events' });
+    if (app.key === 'settings' && S.session.user.is_admin) m.push({ href: '#/bridge', label: t('brT'), on: cur === '_bridge' });
     return m;
   }
   async function viewApp(key, model, rid) {
@@ -590,9 +591,10 @@
     const wf = meta.workflow && meta.fields.find((f) => f.name === meta.workflow);
     const st = rec[meta.workflow];
     const linked = !isNew && rec._link;  // a copy of the integrated platform's record: read-only here
+    const frozen = !isNew && meta.frozen;  // filled at creation; afterwards it changes by its buttons only
     const input = (f) => {
       const v = rec[f.name], req = f.required ? 'required' : '';
-      if (f.readonly || linked) return `<div class="ro">${f.kind === 'json' ? `<pre>${esc(JSON.stringify(v, null, 1))}</pre>` : cell(f, v)}</div>`;
+      if (f.readonly || linked || frozen) return `<div class="ro">${f.kind === 'json' ? `<pre>${esc(JSON.stringify(v, null, 1))}</pre>` : cell(f, v)}</div>`;
       if (f.kind === 'json') return `<textarea name="${f.name}" data-json class="mono" ${req}>${esc(v == null ? '' : JSON.stringify(v, null, 1))}</textarea>`;
       if (f.kind === 'text') return `<textarea name="${f.name}" ${req}>${esc(v)}</textarea>`;
       if (f.kind === 'boolean') return `<select name="${f.name}"><option value="false">—</option><option value="true" ${v ? 'selected' : ''}>✓</option></select>`;
@@ -615,7 +617,7 @@
       ${!wf && acts.length ? `<div class="card pad wfbar"><div class="acts">${acts.map((a) => `<button class="btn ${a.danger ? 'danger' : ''}" data-act="${esc(a.name)}">${esc(a.string)}</button>`).join('')}</div></div>` : ''}
       ${linked ? `<div class="banner"><span>🔗 ${t('linkedRO')}</span></div>` : ''}
       <div class="formgrid"><form class="card pad sheet" id="frm"><div class="fields">${shown.map((f) => `<label class="f ${['text', 'json'].includes(f.kind) ? 'wide' : ''}"><span class="${f.required ? 'req' : ''}">${esc(f.string)}${f.encrypted ? ` <span class="lock" title="${t('encrypted')}">🔒</span>` : ''}</span>${input(f)}</label>`).join('')}</div>
-      ${linked ? '' : `<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary">${t('save')}</button><a class="btn" href="#/app/${app.key}/${meta.model}">${t('discard')}</a>
+      ${linked || frozen ? '' : `<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn primary">${t('save')}</button><a class="btn" href="#/app/${app.key}/${meta.model}">${t('discard')}</a>
       ${isNew || meta.delete === 'nobody' || (meta.delete === 'admin' && !S.session.user.is_admin) ? '' : `<button type="button" class="btn danger" id="del" style="margin-inline-start:auto">${t('del')}</button>`}</div>`}</form>
       ${isNew ? '' : '<aside id="side" class="side"></aside>'}</div>`;
     if (!isNew) side($('#side'), meta, rid);
@@ -834,6 +836,32 @@
   }
 
   // ------------------------------------------------------------------ the queue of events between the systems (administrator)
+  async function viewBridge() {
+    S.apps = await api('/api/apps');
+    const app = S.apps.find((a) => a.key === 'settings');
+    root.innerHTML = topbar({ app, menus: appMenus(app, '_bridge') }) + '<main></main>'; wireTop();
+    const st = await api('/api/bridge?limit=100'), main = $('main');
+    const when = (v) => `<bdi dir="ltr">${esc(String(v || '').replace('T', ' ').slice(0, 19))}</bdi>`;
+    const pill = (s) => `<span class="pill ${['sent', 'received'].includes(s) ? 'ok' : ['failed', 'refused'].includes(s) ? 'bad' : 'warn'}">${t('br_' + s)}</span>`;
+    const n = (k) => st.counts[k] || 0;
+    main.innerHTML = `<div class="cp"><div class="crumbs">${t('brT')}</div><div class="row"><button class="btn" id="brNow">${t('evNow')}</button></div></div>
+      <p class="sub">${t('brSub')}</p>
+      <div class="banner ${st.enabled ? '' : 'warn'}"><span>${st.enabled ? '● ' + t('brOn') : '○ ' + t('brOff')}</span></div>
+      <div class="kpis" style="margin:14px 0">${[['in:received', 'brDir_in', 'br_received'], ['in:refused', 'brDir_in', 'br_refused'], ['out:pending', 'brDir_out', 'br_pending'], ['out:sent', 'brDir_out', 'br_sent'], ['out:failed', 'brDir_out', 'br_failed']]
+        .map(([k, d, s]) => `<div class="card pad"><div class="sub">${t(d)} · ${t(s)}</div><b style="font-size:1.6rem">${n(k)}</b></div>`).join('')}</div>
+      <div class="card pad" style="margin-bottom:14px"><table class="tbl"><tbody>
+        <tr><th>${t('brUrl')}</th><td dir="ltr" style="text-align:right"><code>${esc(st.url || '—')}</code></td></tr>
+        <tr><th>${t('brKey')}</th><td dir="ltr" style="text-align:right"><code>${esc(st.key_id || '—')}</code></td></tr>
+        <tr><th>${t('brCert')}</th><td>${st.client_certificate ? t('yesW') : t('noW')}</td></tr></tbody></table></div>
+      <h2>${t('brHandlers')}</h2><div class="card scroll" style="margin-bottom:14px"><table class="tbl"><thead><tr><th>${t('brEvent')}</th><th>${t('evFn')}</th></tr></thead><tbody>
+      ${Object.entries(st.handlers).map(([e, f]) => `<tr><td dir="ltr" style="text-align:right"><code>${esc(e)}</code></td><td dir="ltr" style="text-align:right"><code>${esc(f)}</code></td></tr>`).join('') || '<tr><td colspan="2" class="sub">—</td></tr>'}</tbody></table></div>
+      <h2>${t('evLatest')}</h2><div class="card scroll"><table class="tbl"><thead><tr><th>⌚</th><th>${t('brDir')}</th><th>${t('brEvent')}</th><th>${t('evAttempts')}</th><th>${t('evError')}</th><th></th></tr></thead><tbody>
+      ${st.latest.map((x) => `<tr><td>${when(x.at)}</td><td>${t('brDir_' + x.direction)}</td><td dir="ltr" style="text-align:right"><code>${esc(x.event || '—')}</code></td><td>${pill(x.state)} ${x.attempts ?? ''}</td>
+        <td dir="ltr" style="max-width:380px;text-align:right"><small>${esc(x.error || '')}</small></td><td>${x.direction === 'out' && x.state === 'failed' ? `<button class="btn" data-retry="${x.id}">${t('evRetry')}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="sub">—</td></tr>'}</tbody></table></div>`;
+    $('#brNow').onclick = () => busy($('#brNow'), async () => { await api('/api/bridge/deliver', { method: 'POST' }); toast(t('saved')); viewBridge(); });
+    main.querySelectorAll('[data-retry]').forEach((b) => (b.onclick = () => busy(b, async () => { await api(`/api/bridge/${b.dataset.retry}/retry`, { method: 'POST' }); toast(t('saved')); viewBridge(); })));
+  }
+
   async function viewEvents() {
     S.apps = await api('/api/apps');
     const app = S.apps.find((a) => a.key === 'settings');
@@ -916,6 +944,7 @@
       if (h[0] === 'security') return await viewSecurity();
       if (h[0] === 'keys') return await viewKeys();
       if (h[0] === 'events') return await viewEvents();
+      if (h[0] === 'bridge') return await viewBridge();
       if (h[0] === 'audit') return await viewAudit();
       if (h[0] === 'app') return await viewApp(h[1], h[2], h[3]);
       return await viewHome();
