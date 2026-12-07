@@ -128,6 +128,7 @@ def account_out(account: StaffAccount) -> schemas.AccountOut:
         scope_level="national" if account.scope_level == "national" else "gouvernorat" if account.scope_level else None,
         gouvernorat_code=account.gouvernorat_code,
         mfa_configured=account.mfa_configured,
+        phone_number=account.phone_number,
     )
 
 
@@ -257,6 +258,7 @@ async def create_account(principal: Admin, session: Session, body: schemas.Accou
         roles={r.value for r in roles},
         scope_level=body.scope_level,
         gouvernorat_code=code,
+        phone_number=body.phone_number,
     )
     account.id = await _call(directory().create_account(account, list(REQUIRED_ACTIONS)))
     await _log(
@@ -293,6 +295,11 @@ async def update_account(
         await _call(directory().set_enabled(account.id, body.enabled))
         account.enabled = body.enabled
         details["enabled"] = body.enabled
+    if body.phone_number is not None and (body.phone_number or None) != account.phone_number:
+        # The number the second factor by SMS goes to (2026-12-07); the journal never keeps the number itself.
+        await _call(directory().set_phone(account.id, body.phone_number or None))
+        account.phone_number = body.phone_number or None
+        details["phone_number"] = "set" if account.phone_number else "removed"
     if details:
         await _log(session, principal, "account.update", account, details)
         await session.commit()

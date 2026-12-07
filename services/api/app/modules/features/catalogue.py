@@ -3931,6 +3931,21 @@ CATALOGUE: tuple[Spec, ...] = (
         button("accounts.delete", ("تعطيل", "Désactiver", "Disable")),
         flags="personal fixed",
     ),
+    # The second factor of the staff sign-in (Yamen 2026-12-07: «طريقة الدخول الثنائي أريدها مفعلة إلى جانب حرية
+    # الاختيار بينها وبين رمز يرسل للبريد الاكتروني»): Keycloak's own page, on every surface that signs a member in
+    # (the dashboard, the staff app, the portal). The authenticator app is a security floor and is never hidden; each
+    # way by a code is revealed or withheld here, and POST /internal/auth/staff-code refuses a withheld one. Filed with
+    # the staff app's pages (no dashboard path, no system of the menu): hiding a system or a menu page never closes a
+    # way of signing in by accident.
+    page(
+        "sign_in",
+        "field_app",
+        "",
+        ("الدخول والتحقق الثنائي", "Connexion et double facteur", "Sign-in and second factor"),
+        (),
+        tab("sign_in.email_code", ("رمز الدخول عبر البريد الإلكتروني", "Code par e-mail", "Code by e-mail")),
+        tab("sign_in.sms_code", ("رمز الدخول عبر رسالة قصيرة SMS", "Code par SMS", "Code by SMS")),
+    ),
     page(
         "audit",
         "settings",

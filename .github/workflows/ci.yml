@@ -402,6 +402,10 @@ jobs:
         env:
           OTP_SMS_SECRET: ci-only-otp-secret-ci-only-otp-0001
         run: python3 infra/keycloak/check_phone_otp.py http://localhost:8080 8099
+      - name: Staff second factor by an e-mail or SMS code, next to the authenticator app (2026-12-07)
+        env:
+          OTP_SMS_SECRET: ci-only-otp-secret-ci-only-otp-0001
+        run: python3 infra/keycloak/check_staff_code.py http://localhost:8080 8099
 
   ai:
     name: AI · lint, types, tests

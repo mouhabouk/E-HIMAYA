@@ -30,7 +30,7 @@ public final class ApiSmsSender implements SmsSender {
         this.client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     }
 
-    static String signature(byte[] secret, String timestamp, String body) {
+    public static String signature(byte[] secret, String timestamp, String body) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(secret, "HmacSHA256"));

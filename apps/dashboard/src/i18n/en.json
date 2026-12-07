@@ -4660,7 +4660,8 @@
       "username": "Username",
       "email": "Email",
       "first_name": "First name",
-      "last_name": "Last name"
+      "last_name": "Last name",
+      "phone_number": "Mobile (SMS code)"
     },
     "roles": "Roles",
     "role": "Role",
@@ -4671,7 +4672,7 @@
       "national": "National"
     },
     "ownGouvernorat": "The account is created in {{name}}.",
-    "requiredActions": "At first sign-in: password, two-factor authentication and email confirmation.",
+    "requiredActions": "At first sign-in: password, authenticator app and e-mail check; afterwards the member picks at each sign-in the app, a code by e-mail or by SMS.",
     "invalid": "Fill in the required fields and choose at least one role.",
     "updated": "Account updated.",
     "resetDone": "Reset link sent.",
@@ -4679,7 +4680,8 @@
     "disabled": "Disabled",
     "enable": "Enable",
     "disable": "Disable",
-    "editRoles": "Edit roles",
+    "editRoles": "Edit roles and mobile",
+    "phoneHelp": "Tunisian number that receives the second-factor code by SMS when the member picks that way (optional, e.g. 22 333 444).",
     "editRolesOf": "Roles of {{name}}",
     "save": "Save",
     "reset": "Reset credentials",

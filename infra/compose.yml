@@ -204,6 +204,13 @@ services:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:?set KEYCLOAK_ADMIN_CLIENT_SECRET}
+      # The staff realm's SMTP server (password reset, e-mail verification), the same as the API's (2026-12-07).
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-e-Himaya <no-reply@ehimaya.tn>}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
     volumes:
       - ./keycloak/sync-secrets.sh:/opt/ehimaya/sync-secrets.sh:ro
     healthcheck:

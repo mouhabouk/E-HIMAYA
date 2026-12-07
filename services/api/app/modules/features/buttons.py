@@ -221,6 +221,13 @@ BUTTONS: dict[str, tuple[str, str, str, str]] = {
     "ai_models": ("na:بطاقات قليلة", "k:ai_models.decide", "na:النماذج تأتي مع المنظومة", "na:بطاقة النموذج أثر تدقيق"),
     "ai_learning": ("na:مركز تدريب", "na:مهمة التدريب لا تعدَّل", "k:ai_learning.launch", "k:ai_learning.archive_import"),
     "accounts": ("k:accounts.search", "k:accounts.edit", "k:accounts.add", "k:accounts.delete"),
+    # Keycloak's sign-in page (2026-12-07): no list; each way by a code is a tab the administrator reveals or withholds.
+    "sign_in": (
+        "na:صفحة دخول لا قائمة فيها",
+        "na:يختار العضو طريقة التحقق عند كل دخول؛ رقم الجوال يحيَّن من صفحة الحسابات",
+        "na:الطرق ثابتة (التطبيق، البريد، SMS) يكشفها المدير أو يحجبها",
+        "na:لا يحذف شيء؛ حجب الطريقة من صفحة الصلاحيات",
+    ),
     "audit": ("k:audit.search", _LOG, _LOG, _LOG),
     "system_logs": ("k:system_logs.search", _LOG, _LOG, _LOG),
     "sql_console": (

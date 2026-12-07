@@ -19,3 +19,26 @@ describe("AccountsPage buttons", () => {
     expect(disable).toHaveClass("btn--danger");
   });
 });
+
+// covers: the second factor by SMS (Yamen 2026-12-07): the account's mobile number is shown and changed from the page.
+describe("AccountsPage mobile number", () => {
+  it("writes the number as the API wants it, and refuses a wrong one", async () => {
+    const { fireEvent, waitFor } = await import("@testing-library/react");
+    const updateAccount = vi.fn(() => Promise.resolve(makeAccount()));
+    const api = fakeApi({
+      accounts: vi.fn(() => Promise.resolve({ items: [makeAccount()], next_cursor: null })),
+      updateAccount,
+    });
+    renderApp(<AccountsPage />, { api, auth: fakeAuth(ACCOUNT_ADMIN_CLAIMS), lang: "en" });
+    await screen.findByText("sami.op");
+    fireEvent.click(screen.getByRole("button", { name: "Edit roles and mobile" }));
+    const field = screen.getByLabelText("Mobile (SMS code)");
+    fireEvent.change(field, { target: { value: "12 345 678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(updateAccount).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: "22 333 444" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(updateAccount).toHaveBeenCalled());
+    expect((updateAccount.mock.calls[0] as unknown[])[1]).toMatchObject({ phone_number: "+21622333444" });
+  });
+});

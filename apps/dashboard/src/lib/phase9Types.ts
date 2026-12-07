@@ -260,6 +260,8 @@ export interface StaffAccount {
   scope_level: ScopeLevel | null;
   gouvernorat_code: number | null;
   mfa_configured: boolean;
+  /** The number the second factor by SMS goes to (2026-12-07); null: that way is closed to the member. */
+  phone_number?: string | null;
 }
 
 export interface AccountCreateBody {
@@ -270,11 +272,26 @@ export interface AccountCreateBody {
   roles: string[];
   scope_level: ScopeLevel;
   gouvernorat_code: number | null;
+  phone_number?: string | null;
 }
 
 export interface AccountPatchBody {
   roles?: string[];
   enabled?: boolean;
+  /** A Tunisian mobile number for the second factor by SMS; "" removes it. */
+  phone_number?: string;
+}
+
+/** Tunisian mobile numbers, as the API checks them: +216 then 8 digits starting with 2, 3, 4, 5 or 9. */
+export const MOBILE = /^\+216[23459]\d{7}$/;
+
+/** «22 333 444», «+216 22333444» … written as the API wants it (+21622333444); "" stays "". */
+export function mobileOf(raw: string): string {
+  const digits = raw.replace(/[\s.-]/g, "");
+  if (digits === "") return "";
+  if (/^[23459]\d{7}$/.test(digits)) return `+216${digits}`;
+  if (/^00216\d{8}$/.test(digits)) return `+${digits.slice(2)}`;
+  return digits;
 }
 
 export interface AccountFilters {

@@ -222,6 +222,13 @@ services:
       retries: 30
       start_period: 60s
 
+  keycloak-sync:
+    # The staff realm's SMTP server comes from the real relay of .env (no mailpit in production); empty: left alone.
+    environment:
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+
   tusd:
     # Browsers reach tusd only through Caddy (https://API_HOST/api/v1/uploads/). Its hook URL (with the hook secret)
     # stays on the internal network; tusd prints that URL in its start-up log, so its logs are confidential.

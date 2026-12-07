@@ -673,3 +673,8 @@ html.ehimaya-red .ehimaya-theme {
 .pf-v5-c-button.pf-m-primary::after {
   display: none !important;
 }
+
+/* Second factor by a code (Yamen 2026-12-07): the amber [SIM] badge while the message goes to a development gateway. */
+.ehimaya-sim { margin: 0 0 1rem; padding: .4rem .6rem; border-radius: .25rem; background: #FFF3D6; color: #7A4B00; }
+.ehimaya-sim__badge { display: inline-block; padding: 0 .4rem; border-radius: .25rem; background: #F5B400; color: #1b1b1b; font-weight: 700; }
+#ehimaya-code-resend { margin-top: .5rem; }
