@@ -572,6 +572,8 @@ job_keycloak_realms() {
   python3 infra/keycloak/check_login_guard.py "http://localhost:$http_port"
   step "Phone sign-in with an SMS code (phase A)"
   OTP_SMS_SECRET=ci-only-otp-secret-ci-only-otp-0001 python3 infra/keycloak/check_phone_otp.py "http://localhost:$http_port" "$otp_port"
+  step "Staff second factor by an e-mail or SMS code, next to the authenticator app (2026-12-07)"
+  OTP_SMS_SECRET=ci-only-otp-secret-ci-only-otp-0001 python3 infra/keycloak/check_staff_code.py "http://localhost:$http_port" "$otp_port"
 }
 
 job_ai() {

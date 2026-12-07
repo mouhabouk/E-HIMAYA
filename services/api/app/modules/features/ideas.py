@@ -530,6 +530,26 @@ IDEAS: tuple[Idea, ...] = (
         ),
     ),
     Idea(
+        "staff_second_factor_codes",
+        _n(
+            "التحقق الثنائي برمز عبر البريد أو SMS",
+            "Double facteur par code e-mail ou SMS",
+            "Second factor by an e-mail or SMS code",
+        ),
+        ("MFA-CODE",),
+        "os",
+        ("sign_in", "sign_in.email_code", "sign_in.sms_code"),
+        also=(
+            _n(
+                "يبقى تطبيق المصادقة مفعّلًا للجميع (حدّ أمني)؛ عضو بلا تطبيق لا يدخل إلا بطريقة مكشوفة له",
+                "L'application d'authentification reste pour tous (plancher de sécurité) ; un membre sans "
+                "application ne se connecte que par un moyen ouvert",
+                "The authenticator app stays for everyone (a security floor); a member without the app signs in "
+                "only by a way left open",
+            ),
+        ),
+    ),
+    Idea(
         "call_transcription",
         _n("تفريغ المكالمات", "Transcription des appels", "Call transcription"),
         ("CALL2",),

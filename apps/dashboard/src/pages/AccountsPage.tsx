@@ -8,7 +8,8 @@ import { useServices } from "../context/services";
 import { errorMessageKey } from "../lib/api";
 import { useDebounced, useGouvernorats } from "../lib/hooks";
 import { p9Keys } from "../lib/phase9Api";
-import type { AccountCreateBody, AccountFilters, ScopeLevel, StaffAccount } from "../lib/phase9Types";
+import { MOBILE, mobileOf } from "../lib/phase9Types";
+import type { AccountCreateBody, AccountFilters, AccountPatchBody, ScopeLevel, StaffAccount } from "../lib/phase9Types";
 import { grantableRoles, STAFF_ROLES } from "../lib/roles";
 import { PageTitle } from "../components/PageTitle";
 
@@ -66,7 +67,7 @@ function CreateAccountForm({ onDone }: { onDone: () => void }) {
   const identity = user?.identity;
   const national = identity?.national ?? false;
   const grantable = identity ? grantableRoles(identity) : [];
-  const [form, setForm] = useState({ username: "", email: "", first_name: "", last_name: "" });
+  const [form, setForm] = useState({ username: "", email: "", first_name: "", last_name: "", phone_number: "" });
   const [roles, setRoles] = useState<string[]>([]);
   const [scope, setScope] = useState<ScopeLevel>("gouvernorat");
   const [code, setCode] = useState<string>(identity?.gouvernoratCode ? String(identity.gouvernoratCode) : "");
@@ -85,6 +86,8 @@ function CreateAccountForm({ onDone }: { onDone: () => void }) {
     email: !EMAIL.test(form.email.trim()),
     first_name: !form.first_name.trim(),
     last_name: !form.last_name.trim(),
+    // Optional: the second factor by SMS (2026-12-07) is open to the member only once a number is set.
+    phone_number: mobileOf(form.phone_number) !== "" && !MOBILE.test(mobileOf(form.phone_number)),
     roles: roles.length === 0,
     gouvernorat: scope === "gouvernorat" && gouvernorat === null,
   };
@@ -101,6 +104,7 @@ function CreateAccountForm({ onDone }: { onDone: () => void }) {
       roles,
       scope_level: national ? scope : "gouvernorat",
       gouvernorat_code: national && scope === "national" ? null : gouvernorat,
+      phone_number: mobileOf(form.phone_number) || null,
     });
   };
   const text = (k: keyof typeof form, type = "text") => (
@@ -110,7 +114,7 @@ function CreateAccountForm({ onDone }: { onDone: () => void }) {
         id={`${id}-${k}`}
         type={type}
         value={form[k]}
-        dir={k === "username" || k === "email" ? "ltr" : "auto"}
+        dir={k === "username" || k === "email" || k === "phone_number" ? "ltr" : "auto"}
         aria-invalid={tried && errors[k] ? true : undefined}
         onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))}
       />
@@ -122,6 +126,8 @@ function CreateAccountForm({ onDone }: { onDone: () => void }) {
       {text("email", "email")}
       {text("first_name")}
       {text("last_name")}
+      {text("phone_number", "tel")}
+      <p className="muted">{t("accounts.phoneHelp")}</p>
       <RolePicker name={`${id}-roles`} grantable={grantable} value={roles} onChange={setRoles} />
       {national ? (
         <>
@@ -182,8 +188,10 @@ function AccountRow({ account }: { account: StaffAccount }) {
   const self = identity?.subject === account.id;
   const locked = account.roles.filter((r) => (STAFF_ROLES as readonly string[]).includes(r) && !grantable.includes(r));
   const [roles, setRoles] = useState<string[]>(account.roles.filter((r) => grantable.includes(r)));
+  const [phone, setPhone] = useState(account.phone_number ?? "");
+  const phoneInvalid = mobileOf(phone) !== "" && !MOBILE.test(mobileOf(phone));
   const update = useMutation({
-    mutationFn: (b: { roles?: string[]; enabled?: boolean }) => api.updateAccount(account.id, b),
+    mutationFn: (b: AccountPatchBody) => api.updateAccount(account.id, b),
     onSuccess: () => {
       invalidate();
       setEditing(false);
@@ -211,6 +219,7 @@ function AccountRow({ account }: { account: StaffAccount }) {
       </td>
       <td>{account.enabled ? t("accounts.enabled") : t("accounts.disabled")}</td>
       <td>{account.mfa_configured ? t("common.yes") : t("common.no")}</td>
+      <td dir="ltr">{account.phone_number ?? "—"}</td>
       <td>
         {self ? (
           <span className="muted">{t("accounts.self")}</span>
@@ -245,10 +254,25 @@ function AccountRow({ account }: { account: StaffAccount }) {
               noValidate
               onSubmit={(e) => {
                 e.preventDefault();
-                if (roles.length + locked.length > 0) update.mutate({ roles: [...roles, ...locked] });
+                if (phoneInvalid || roles.length + locked.length === 0) return;
+                const body: AccountPatchBody = { roles: [...roles, ...locked] };
+                if (mobileOf(phone) !== (account.phone_number ?? "")) body.phone_number = mobileOf(phone);
+                update.mutate(body);
               }}
             >
               <RolePicker name={`roles-${account.id}`} grantable={grantable} value={roles} onChange={setRoles} locked={locked} />
+              <div className={`field${phoneInvalid ? " field--invalid" : ""}`}>
+                <label htmlFor={`phone-${account.id}`}>{t("accounts.fields.phone_number")}</label>
+                <input
+                  id={`phone-${account.id}`}
+                  type="tel"
+                  dir="ltr"
+                  value={phone}
+                  aria-invalid={phoneInvalid || undefined}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+                <p className="muted">{t("accounts.phoneHelp")}</p>
+              </div>
               <button type="submit" className="btn btn--primary" disabled={update.isPending}>
                 {t("accounts.save")}
               </button>
@@ -359,6 +383,7 @@ export function AccountsPage() {
                 <th scope="col">{t("accounts.scope")}</th>
                 <th scope="col">{t("accounts.state")}</th>
                 <th scope="col">{t("accounts.mfa")}</th>
+                <th scope="col">{t("accounts.fields.phone_number")}</th>
                 <th scope="col">{t("late.actions")}</th>
               </tr>
             </thead>

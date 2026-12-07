@@ -7,6 +7,7 @@ checks the access token's ``amr`` claim:
 1. first sign-in: password, forced password change, OTP enrolment. The token is issued during the enrolment and
    carries no ``otp`` (the API answers ``401 mfa_required`` and the dashboard signs in again);
 2. second sign-in: password and OTP code. The token carries ``amr`` ⊇ {pwd, otp}.
+   A refreshed token keeps that proof (2026-12-07).
 3. phase P4a: the staff app signs in with the device grant (RFC 8628, client ``ehimaya-staff-app``): the phone shows
    a code, the user approves it in a browser with password and OTP, and the phone's token carries the same proof
    plus an offline session (``offline_access``).
@@ -30,6 +31,7 @@ import urllib.request
 from typing import Any
 
 REALM, CLIENT, REDIRECT = "ehimaya-staff", "ehimaya-dashboard", "http://localhost:5173/callback"
+last_tokens: dict[str, Any] = {}  # the tokens of the last browser sign-in (to refresh them)
 DEVICE_CLIENT = "ehimaya-staff-app"
 
 
@@ -108,7 +110,9 @@ def sign_in(kc: str, username: str, password: str, new_password: str, otp_key: s
                     "code_verifier": verifier,
                 },
             )
-            return claims(json.loads(body)["access_token"]), otp_key or ""
+            last_tokens.clear()
+            last_tokens.update(json.loads(body))
+            return claims(last_tokens["access_token"]), otp_key or ""
         if status in (302, 303):
             status, location, page = browser.request(urllib.parse.urljoin(kc, location))
             continue
@@ -222,6 +226,18 @@ def main() -> None:
         sys.exit("check_mfa: the token does not prove password and OTP")
     if "ehimaya-api" not in (second.get("aud") if isinstance(second.get("aud"), list) else [second.get("aud")]):
         sys.exit("check_mfa: the token is not for ehimaya-api")
+
+    # 2026-12-07: the proof stays in a refreshed token (amr references valid for the session, not for 0 seconds),
+    # otherwise the API answered 401 mfa_required five minutes after every sign-in.
+    time.sleep(2)
+    _, _, body = Browser().request(
+        f"{kc}/realms/{REALM}/protocol/openid-connect/token",
+        {"grant_type": "refresh_token", "client_id": CLIENT, "refresh_token": last_tokens["refresh_token"]},
+    )
+    refreshed = claims(json.loads(body)["access_token"])
+    print("refreshed token: amr =", refreshed.get("amr"))
+    if "otp" not in (refreshed.get("amr") or []):
+        sys.exit("check_mfa: a refreshed token lost the proof of the second factor")
 
     time.sleep(30 - time.time() % 30 + 1)
     phone = sign_in_device(kc, username, new_password, otp_key)

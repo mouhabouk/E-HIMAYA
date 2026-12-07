@@ -4660,7 +4660,8 @@
       "username": "Identifiant",
       "email": "E-mail",
       "first_name": "Prénom",
-      "last_name": "Nom"
+      "last_name": "Nom",
+      "phone_number": "Mobile (code SMS)"
     },
     "roles": "Rôles",
     "role": "Rôle",
@@ -4671,7 +4672,7 @@
       "national": "National"
     },
     "ownGouvernorat": "Le compte est créé dans le gouvernorat de {{name}}.",
-    "requiredActions": "À la première connexion : mot de passe, double authentification et confirmation de l’e-mail.",
+    "requiredActions": "À la première connexion : mot de passe, application d'authentification et vérification de l'e-mail ; ensuite le membre choisit à chaque connexion l'application, un code par e-mail ou par SMS.",
     "invalid": "Complétez les champs requis et choisissez au moins un rôle.",
     "updated": "Compte mis à jour.",
     "resetDone": "Lien de réinitialisation envoyé.",
@@ -4679,7 +4680,8 @@
     "disabled": "Désactivé",
     "enable": "Activer",
     "disable": "Désactiver",
-    "editRoles": "Modifier les rôles",
+    "editRoles": "Modifier rôles et mobile",
+    "phoneHelp": "Numéro tunisien qui reçoit le code de double facteur par SMS si le membre choisit ce moyen (facultatif, ex. 22 333 444).",
     "editRolesOf": "Rôles de {{name}}",
     "save": "Enregistrer",
     "reset": "Réinitialiser les accès",
