@@ -21,6 +21,10 @@
 #                             the approved guide to build and run the system from zero: the install steps, the phases,
 #                             every tool with its version, licence, cost and download link, then the commands of the install
 #                             guides (scripts/guide/build.py)
+#   operator-guides/          the four operator guides of the national platform, each in PDF and Word: procedures from day
+#                             one to the platform in service, the system (glossary and one card per component), the
+#                             commands of every phase, and troubleshooting (§19 of the install guide, taken as it is)
+#                             (scripts/operator_guides/build.py, sources in docs/operator-guides/)
 #   sim-guide.html            the guide to the [SIM] data and how each item becomes real, with what is still [SIM] in
 #                             the database (scripts/sim_guide/build.py); docs/sql/sim-guide.md is rewritten with it
 #
@@ -51,6 +55,7 @@ missing=""
 command -v dot >/dev/null || missing="$missing graphviz"
 command -v node >/dev/null || missing="$missing node(nvm install 22)"
 command -v soffice >/dev/null || echo "note: LibreOffice missing, the Word files will not be turned into PDF (sudo apt install -y libreoffice-writer-nogui)"
+command -v pandoc >/dev/null || echo "note: pandoc missing, the operator guides (PDF and Word) are skipped (sudo apt install -y pandoc)"
 command -v plantuml >/dev/null || echo "note: PlantUML missing, the UML diagrams (docs/deliverables/uml) cannot be rendered (sudo apt install -y plantuml default-jre-headless)"
 if [ -n "$missing" ]; then
   echo "missing:$missing — see docs/install-guide-wsl.md §9 «دعم تقني»: sudo apt install -y graphviz plantuml default-jre-headless libreoffice-writer-nogui" >&2
@@ -89,6 +94,9 @@ python3 "$ROOT/scripts/sim_guide/build.py" --html "$OUT/sim-guide.html"
 
 echo "5c/6 approved guide, from Ubuntu to the system in service"
 python3 "$ROOT/scripts/guide/build.py" "$OUT" --pdf
+
+echo "5d/6 operator guides: procedures, system, commands, troubleshooting (PDF and Word)"
+python3 "$ROOT/scripts/operator_guides/build.py" "$OUT"
 
 if [ "$ATLAS" != "--no-atlas" ]; then
   echo "6/6 flowchart atlas"
