@@ -95,7 +95,7 @@ services:
   # S3-compatible object storage for media and evidence (Apache-2.0)
   seaweedfs:
     <<: *restart
-    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+    image: chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >
@@ -116,7 +116,7 @@ services:
   # SeaweedFS answers "bucket <name> already exists" (weed/shell/command_s3_bucket_create.go), which is success too;
   # the bucket and its data are never touched. Any other answer is retried, then printed and the start fails.
   seaweedfs-init:
-    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+    image: chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
     restart: "no"
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -135,7 +135,7 @@ services:
   # Resumable uploads (tus 1.0) straight to S3; every upload is authorized by the API through hooks.
   tusd:
     <<: *restart
-    image: tusproject/tusd:v2.10.3@sha256:96c48f09e37eb61d9d9afb538e172aadd77c9feb0a29f11c43c521b7dc332286
+    image: tusproject/tusd:v2.10.4@sha256:ec682f1113ec5a2855fd537a8c8316a6cef6060c945272396e5199a231693027
     command:
       - -host=0.0.0.0
       - -port=1080
@@ -806,7 +806,7 @@ services:
   # (the API reads ca.pem from it).
   opensearch-init:
     profiles: ["search"]
-    image: opensearchproject/opensearch:3.10.0@sha256:02d6d6e40c820ae08233b60540aa5d3d9364d64e2dc724e38d6c8c794879b2a0
+    image: opensearchproject/opensearch:3.10.1@sha256:02358b2be62b268a404a54581184d027ac0dfa8f875be15fe4c4fa3f8884f464
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c", "chown 1000:1000 /certs /ca && chmod 0700 /certs && chmod 0755 /ca"]
@@ -821,7 +821,7 @@ services:
   opensearch:
     <<: *restart
     profiles: ["search"]
-    image: opensearchproject/opensearch:3.10.0@sha256:02d6d6e40c820ae08233b60540aa5d3d9364d64e2dc724e38d6c8c794879b2a0
+    image: opensearchproject/opensearch:3.10.1@sha256:02358b2be62b268a404a54581184d027ac0dfa8f875be15fe4c4fa3f8884f464
     entrypoint: ["/bin/bash", "/usr/local/bin/ehimaya-entrypoint.sh"]
     environment:
       OPENSEARCH_ADMIN_PASSWORD: ${OPENSEARCH_ADMIN_PASSWORD:-}
@@ -856,7 +856,7 @@ services:
   ollama:
     <<: *restart
     profiles: ["ai"]
-    image: ollama/ollama:0.40.18@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec
+    image: ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
     environment:
       OLLAMA_KEEP_ALIVE: 30m
     volumes:
@@ -967,7 +967,7 @@ services:
   #   2. docker compose --env-file .env -f infra/compose.yml --profile maps up -d   → http://localhost:8091
   maps-tiles:
     profiles: ["maps-prepare"]
-    image: ghcr.io/onthegomap/planetiler:0.11.0@sha256:57f93beac84399b21de7faab8b543e97bc45402f9016e76e7edfbd22c0ed232a
+    image: ghcr.io/onthegomap/planetiler:0.11.1@sha256:3f5f8bcac4bee091706ad1cbeb7d8cbd52632f507433e42b9dee7fcbbeca211b
     restart: "no"
     # OpenMapTiles schema with the Arabic, French and English names; the extract and the sea/lake sources are kept
     # in data/sources (the routing engine reads the same extract, profile "routing").
@@ -987,7 +987,7 @@ services:
 
   maps-fonts:
     profiles: ["maps-prepare"]
-    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
     restart: "no"
     command: ["python", "-I", "/maps/fetch_fonts.py"]
     environment:
@@ -1001,7 +1001,7 @@ services:
   # Satellite imagery copied into data/satellite.mbtiles (resumable; SAT_COUNT_ONLY=1 estimates the size first).
   maps-satellite:
     profiles: ["maps-prepare"]
-    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
     restart: "no"
     command: ["python", "-I", "/maps/fetch_tiles.py"]
     environment:
@@ -1034,7 +1034,7 @@ services:
 
   maps-config:
     profiles: ["maps"]
-    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
     restart: "no"
     command: ["python", "-I", "/maps/make_config.py"]
     volumes:

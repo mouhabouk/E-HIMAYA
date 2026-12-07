@@ -24,6 +24,14 @@ on:
         description: On-premises server signed by an internal certificate authority (the phones install it)
         type: boolean
         default: false
+      push_simulator_url:
+        description: Demonstration only (docs/demo.md), e.g. https://push.ehimaya.demo; Firebase is then left out
+        required: false
+        default: ''
+      map_tile_url:
+        description: Offline map tiles (docs/offline-maps.md §6.3), e.g. https://api.ehimaya.demo/maps/styles/ehimaya-streets/{z}/{x}/{y}.png
+        required: false
+        default: ''
   push:
     tags: ['v*']
 
@@ -49,13 +57,18 @@ jobs:
       AUTH_BASE_URL: ${{ inputs.auth_base_url || vars.AUTH_BASE_URL || 'https://auth.ehimaya.tn' }}
       SMS_NUMBER: ${{ inputs.sms_number || vars.SMS_REPORT_NUMBER || '' }}
       EHIMAYA_TRUST_USER_CA: ${{ inputs.trust_user_ca && 'true' || vars.TRUST_USER_CA || 'false' }}
-      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
-      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-      FIREBASE_STAFF_APP_ID: ${{ secrets.FIREBASE_STAFF_APP_ID }}
+      # The demonstration without Internet (docs/operator-guides/05-laptop-demo.md): the phones poll notify-sim, and
+      # the Firebase options are left out, since they always win over the simulator (push_messaging.dart).
+      PUSH_SIMULATOR_URL: ${{ inputs.push_simulator_url || '' }}
+      # The Office's map server instead of the public OpenStreetMap tiles (empty keeps the app's default).
+      MAP_TILE_URL: ${{ inputs.map_tile_url || '' }}
+      FIREBASE_API_KEY: ${{ !inputs.push_simulator_url && secrets.FIREBASE_API_KEY || '' }}
+      FIREBASE_APP_ID: ${{ !inputs.push_simulator_url && secrets.FIREBASE_APP_ID || '' }}
+      FIREBASE_STAFF_APP_ID: ${{ !inputs.push_simulator_url && secrets.FIREBASE_STAFF_APP_ID || '' }}
       # «ء-حماية شريك» (Yamen 2026-12-07): the partner app's own app id in the same Firebase project.
-      FIREBASE_PARTNERS_APP_ID: ${{ secrets.FIREBASE_PARTNERS_APP_ID }}
-      FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
-      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      FIREBASE_PARTNERS_APP_ID: ${{ !inputs.push_simulator_url && secrets.FIREBASE_PARTNERS_APP_ID || '' }}
+      FIREBASE_MESSAGING_SENDER_ID: ${{ !inputs.push_simulator_url && secrets.FIREBASE_MESSAGING_SENDER_ID || '' }}
+      FIREBASE_PROJECT_ID: ${{ !inputs.push_simulator_url && secrets.FIREBASE_PROJECT_ID || '' }}
       KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -108,7 +121,9 @@ jobs:
             --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
             --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
             --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
-            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
+            --dart-define=PUSH_SIMULATOR_URL="$PUSH_SIMULATOR_URL" \
+            ${MAP_TILE_URL:+--dart-define=MAP_TILE_URL="$MAP_TILE_URL"}
 
       - name: Build the staff app
         run: |
@@ -120,7 +135,9 @@ jobs:
             --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
             --dart-define=FIREBASE_APP_ID="$FIREBASE_STAFF_APP_ID" \
             --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
-            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
+            --dart-define=PUSH_SIMULATOR_URL="$PUSH_SIMULATOR_URL" \
+            ${MAP_TILE_URL:+--dart-define=MAP_TILE_URL="$MAP_TILE_URL"}
 
       - name: Build the partner app
         # «ء-حماية شريك» (PTN-V): the partner bodies' members, the same staff sign-in and the same /body routes.
@@ -132,7 +149,9 @@ jobs:
             --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
             --dart-define=FIREBASE_APP_ID="$FIREBASE_PARTNERS_APP_ID" \
             --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
-            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
+            --dart-define=PUSH_SIMULATOR_URL="$PUSH_SIMULATOR_URL" \
+            ${MAP_TILE_URL:+--dart-define=MAP_TILE_URL="$MAP_TILE_URL"}
 
       - name: Name and checksum
         run: |

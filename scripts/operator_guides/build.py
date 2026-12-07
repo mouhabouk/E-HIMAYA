@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Builds the four operator guides of the national platform in PDF and Word (Yamen, 2026-12-07):
+"""Builds the operator guides of the national platform in PDF and Word (Yamen, 2026-12-07):
 
   1. دليل الإجراءات        docs/operator-guides/01-procedures.md   the steps from day one to the platform in service
   2. دليل المنظومة          docs/operator-guides/02-system.md       what the platform is, its glossary, one card per component
   3. مرجع الأوامر           docs/operator-guides/03-commands.md     every command of every phase
   4. دليل استكشاف الأعطال   docs/install-guide.md §19               taken as it is on every run, with a numbered index
+  5. دليل العرض على الحاسوب الشخصي docs/operator-guides/05-laptop-demo.md  the committee demonstration on a Windows laptop
   6. دليل التركيز في DMZ    docs/install-guide.md §20               taken as it is (Yamen, 2026-12-07: «دليلا فنيا لتركيزه واختيار dmz»)
 
 Nothing is written twice: guide 4 is §19 of the install guide itself (kept by the troubleshooting thread), the services
@@ -42,6 +43,8 @@ GUIDES = [
     ("2-دليل-المنظومة", "دليل المنظومة", "المصطلحات والبطاقة الوصفية لكل مكوّن", "02-system.md"),
     ("3-مرجع-الأوامر", "مرجع الأوامر", "كل أمر في كل مرحلة", "03-commands.md"),
     ("4-دليل-استكشاف-الأعطال", "دليل استكشاف الأعطال", "من السؤال إلى القرار", None),
+    ("5-دليل-العرض-على-الحاسوب-الشخصي", "دليل العرض على الحاسوب الشخصي",
+     "العرض أمام اللجنة على حاسوب Windows، دون الخادم ودون إنترنت", "05-laptop-demo.md"),
     ("6-دليل-التركيز-في-DMZ", "دليل التركيز في منطقة DMZ", "محلي أم على الإنترنت، والجداران، وجدار التطبيقات، وكشف التسلل", "§20"),
 ]
 
@@ -175,7 +178,7 @@ def troubleshooting_md() -> str:
             index.append(f"| **{h[2]}** | **{label}** |")
     intro = (
         f"# {title}\n\n"
-        "**الدليل الرابع من أربعة.** هو القسم 19 من `docs/install-guide.md` كما هو، يُؤخذ منه عند كل بناء للأدلة، فكل حالة "
+        f"**الدليل الرابع من {len(GUIDES)}.** هو القسم 19 من `docs/install-guide.md` كما هو، يُؤخذ منه عند كل بناء للأدلة، فكل حالة "
         "تُضاف هناك تظهر هنا. الإشارات بالعلامة § إلى أقسام `install-guide.md`، وأرقام الحالات هي أرقامها هناك.\n\n"
         "**طريقة الاستعمال:** ابدأ دائما بالفحص بالطبقات (19.0) لتعرف الطبقة التي تفشل، ثم افتح الحالة التي تطابق ما تراه "
         "في الفهرس أسفله. في كل حالة: السؤال، ثم الأوامر، ثم جدول قرار «إذا كانت النتيجة كذا فافعل كذا».\n\n"
@@ -291,7 +294,7 @@ def build_html(md: Path, out: Path, number: int, title: str, subtitle: str, meta
     tpl = md.with_suffix(".tpl.html")
     css = CSS.replace("{fonts}", FONTS.as_uri())
     logo = f'<img src="{LOGO.as_uri()}" alt="">' if LOGO.exists() else ""
-    tpl.write_text(TEMPLATE.replace("$css$", css).replace("$logo$", logo).replace("$number$", str(number)).replace("$total$", str(max(int(g[0].split("-")[0]) for g in GUIDES)))
+    tpl.write_text(TEMPLATE.replace("$css$", css).replace("$logo$", logo).replace("$number$", str(number)).replace("$total$", str(len(GUIDES)))
                    .replace("$subtitle$", subtitle).replace("$meta$", meta), encoding="utf-8")
     run(["pandoc", str(md), "-f", "gfm", "-t", "html5", "-s", "--toc", "--toc-depth=2", "--template", str(tpl),
          "--metadata", f"title={title}", "-o", str(out)])
@@ -396,6 +399,11 @@ def check() -> list[str]:
         for ref in sorted(set(re.findall(r"§(\d+(?:\.\d+)*)", text))):
             if ref not in heads:
                 errors.append(f"{name}: §{ref} is not a section of docs/install-guide.md")
+    # Guide 5 follows the demonstration script: a new subcommand of scripts/demo.sh is named there (and in docs/demo.md).
+    demo = (ROOT / "scripts/demo.sh").read_text(encoding="utf-8")
+    for cmd in re.findall(r"^  ([a-z]+)\)$", demo, re.M):
+        if f"demo.sh {cmd}" not in guides["05-laptop-demo.md"]:
+            errors.append(f"scripts/demo.sh {cmd}: not named in 05-laptop-demo.md")
     for name, text in guides.items():
         for marker in re.findall(r"<!-- generated:(\w+) -->", text):
             if marker not in ("services", "scripts"):

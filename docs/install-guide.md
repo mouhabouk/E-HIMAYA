@@ -12,7 +12,7 @@
 
 > للعمل على حاسوب Windows عبر WSL2 انظر [`docs/install-guide-wsl.md`](install-guide-wsl.md).
 > الصورة الكاملة (المنظومة المتكاملة والمنظومة المستقلة والمتجر، ورفع وسم [SIM]): [`docs/operations-guide.md`](operations-guide.md).
-> أدلة التشغيل الأربعة (الإجراءات، المنظومة والمصطلحات، الأوامر، الأعطال) بصيغتي PDF و Word: [`docs/operator-guides/`](operator-guides/README.md).
+> أدلة التشغيل الخمسة (الإجراءات، المنظومة والمصطلحات، الأوامر، الأعطال، العرض على الحاسوب الشخصي) بصيغتي PDF و Word: [`docs/operator-guides/`](operator-guides/README.md).
 >
 > الأوامر مكتوبة لـ Ubuntu Server 24.04 LTS. ما يحمل الشارة **[SIM]** محاكاة للتجربة فقط، ولا يُشغَّل في الإنتاج
 > (الواجهة البرمجية ترفض الإقلاع إذا وجدت محاكيا مفعّلا مع `APP_ENV=production`).
@@ -1497,7 +1497,8 @@ flutter build apk --release --flavor partners -t lib/main_partners.dart \
 
 **3. البناء:** GitHub ← Actions ← APK ← «Run workflow» (الفرع `main`):
 `api_base_url` = `https://<API_HOST>`، `auth_base_url` = `https://<AUTH_HOST>`، `sms_number` اختياري، ويُؤشَّر
-`trust_user_ca` إن كان الخادم بشهادة داخلية (`CADDY_TLS=internal`). يستغرق 20 إلى 40 دقيقة. لا يُطلق تشغيل ثانٍ أثناءه (يلغي الأول).
+`trust_user_ca` إن كان الخادم بشهادة داخلية (`CADDY_TLS=internal`). للعرض دون إنترنت فقط (`docs/demo.md`):
+`push_simulator_url` (الإشعارات من محاكي الحاسوب، ويُترك Firebase) و `map_tile_url` (خادم الخرائط المحلي). يستغرق 20 إلى 40 دقيقة. لا يُطلق تشغيل ثانٍ أثناءه (يلغي الأول).
 
 **4. التنزيل:** من متصفح حاسوب **مسجَّل الدخول في GitHub**: صفحة التشغيل (علامة ✓ خضراء) ← أسفلها «Artifacts» ←
 `e-himaya-apk`، فيُنزَّل ملف مضغوط (حوالي 170 ميغا) فيه ملفات APK الثلاثة. يبقى الملف 30 يوما ثم يحذفه GitHub؛ تُحفظ نسخة
@@ -2247,6 +2248,9 @@ $DC logs --since 10m api 2>&1 | grep -iE 'otp_sms' | tail -5
 |---|---|---|---|
 | اختبارات الواجهة البرمجية محليا (دون Docker) تفشل في الحجب: `test_buildings` يجيب `200` بدل `403` أو `404` | `psql "$DATABASE_URL" -c "select current_user"` | `ehimaya` (مالك القاعدة، يتجاوز أمان مستوى الصفوف) | `DATABASE_URL` على الدور `ehimaya_app`، و `MIGRATION_DATABASE_URL` على المالك `ehimaya`، كما في `.github/workflows/ci.yml`. القاعدة المحلية: `postgresql-16` و `postgresql-16-postgis-3` و `postgresql-16-pgvector`، ثم `initdb` و `infra/postgres/initdb/20-ehimaya.sh` |
 | عطل في المنظومة المستقلة (`./eh`، المتجر، الحزم، سجل التدقيق) | — | — | `standalone/docs/الدليل.md` §16 (نفس الصيغة) |
+| `scripts/demo.sh up` على حاسوب Windows (WSL) يفشل بـ `cannot assign requested address` | `ip -4 addr \| grep <DEMO_LAN_IP>` داخل Ubuntu | لا شيء | الشبكة المعكوسة غير مفعّلة (`networkingMode=mirrored` في `.wslconfig`، Windows 11 22H2 أو أحدث) أو الحاسوب ليس على شبكة العرض بعنوانه الثابت: دليل التشغيل الخامس (`docs/operator-guides/05-laptop-demo.md`)، القسمان 3.2 و 9.2 |
+| العرض على حاسوب WSL: المتصفح على الحاسوب يفتح اللوحة والهاتف لا يصل (مهلة) | `Get-NetFirewallHyperVRule` في PowerShell | لا قاعدة `EHimaya-Demo-*` | جدار Hyper-V يمنع الوارد إلى WSL: القواعد في الدليل الخامس، القسم 9.4، و `Get-NetConnectionProfile` على `Private` |
+| العرض على حاسوب 8 غ.ب: حاوية تتوقف `exit code: 137` أو البناء `Killed` | `free -h` و `docker stats --no-stream` | `available` أقل من 300 م.ب | `OPENSEARCH_HEAP=512m` و `OPENSEARCH_MEM_LIMIT=1g` في `.env.demo`، لا ملفات `ai` ولا `vision` ولا `monitoring`، وإغلاق برامج Windows؛ ثم `scripts/demo.sh start` (الدليل الخامس، القسمان 1 و 8) |
 
 ### 19.10 تطبيقات الهاتف: التنزيل والتثبيت
 
