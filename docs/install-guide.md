@@ -1034,6 +1034,14 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml up
 ترتيب الإقلاع: `postgres` ثم `db-roles` ثم `migrate` ثم `api` و `worker` ثم `caddy`. الواجهة البرمجية ترفض الإقلاع إذا
 بقي أي سر قيمة مثال أو أقصر من 16 حرفا، وتسمّي الإعداد المعني دون أن تطبع قيمته.
 
+#### دعم تقني (القسم 11)
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| `Container ehimaya-caddy-1 Error ... no configured subnet contains IP address 172.31.250.10` | الشبكة `ehimaya_default` أنشأها التشغيل التطويري (القسم 7) دون نطاق الإنتاج، وDocker لا يغيّر شبكة موجودة | السكربت 09 يكتشفها ويعيد إنشاءها (الأحجام تبقى). يدويا: `down --remove-orphans` بكل الملفات الشخصية (دون `-v`)، ثم `docker network ls \| grep ehimaya` فارغ، ثم 09 من جديد، ثم `up -d` للملفات `ai` و `vision` و `routing` |
+| الخطوة 7/7 تتوقف بـ «/health/ready لا يجيب 200» مع `CADDY_TLS=internal` | `curl` على الخادم لا يثق بشهادة Caddy الداخلية | السكربت 09 الحالي يفحص بجذر Caddy؛ يدويا: `docker compose ... exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > /tmp/caddy-root.crt` ثم `curl --cacert /tmp/caddy-root.crt https://<API_HOST>/health/ready` |
+| الشاشة مجمّدة أثناء البناء، وساعة شريط `tmux` واقفة | اتصال SSH انقطع؛ البناء مستمر داخل `tmux` | `ssh` من جديد ثم `tmux attach -t <الجلسة>` (لا `tmux new`: يجيب `duplicate session`) |
+
 ### 11.5 فحوص بعد النشر
 
 ```bash

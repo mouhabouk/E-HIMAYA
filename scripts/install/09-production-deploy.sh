@@ -70,7 +70,31 @@ else
 fi
 
 step "5/7 البناء والتشغيل"
+# A server first run in development (§7) holds the network ehimaya_default without the production subnet; Docker does
+# not change an existing network, so Caddy's fixed address is refused («no configured subnet contains IP address»).
+# The containers are stopped and the network removed (volumes kept), then the optional services that ran come back.
+net=ehimaya_default
+want=$(env_value EDGE_SUBNET); want=${want:-172.31.250.0/24}
+have=$(docker network inspect "$net" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null || true)
+extra=()
+if [ -n "$have" ] && [ "$have" != "$want" ]; then
+  warn "الشبكة $net بنطاق $have لا $want: إيقاف الحاويات وحذف الشبكة (الأحجام تبقى)"
+  base=$("${cmd[@]}" config --services | sort)
+  mapfile -t extra < <(comm -13 <(echo "$base") \
+    <(docker ps --filter label=com.docker.compose.project=ehimaya --format '{{.Label "com.docker.compose.service"}}' | sort -u) |
+    grep -vE '^(mailpit|notify-sim|stream-sim|call-sim)$' || true)
+  all=(--profile ai --profile vision --profile routing --profile terrain --profile sensors --profile drones
+    --profile dev-tools --profile sim --profile maps --profile monitoring --profile logs)
+  "${cmd[@]}" "${all[@]}" down --remove-orphans
+  docker network rm "$net" 2>/dev/null || true
+fi
 "${cmd[@]}" up -d --build --wait
+if [ "${#extra[@]}" -gt 0 ]; then
+  prof=()
+  for p in ai vision routing sensors drones maps; do prof+=(--profile "$p"); done
+  "${cmd[@]}" "${prof[@]}" up -d "${extra[@]}"
+  ok "عادت الخدمات الاختيارية: ${extra[*]}"
+fi
 
 step "6/7 روابط العودة في Keycloak"
 kcadm() { "${cmd[@]}" exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@"; }
