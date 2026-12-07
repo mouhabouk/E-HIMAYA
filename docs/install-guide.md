@@ -84,6 +84,7 @@
 | 15 | التحديث | قبل النشر: `git pull --ff-only` ثم `up -d --build` ثم اختبار الدخان (`12-upgrade.sh` لخادم الإنتاج فقط)؛ لا يُعدَّل على الخادم إلا `.env` | خادم لا يطابق المستودع | 13.3 |
 | 16 | عند أي عطل | الطبقات بالترتيب (§19.0): الطرفية، الشبكة، الأسماء، المنفذ، الحاويات، الواجهة البرمجية، المتصفح؛ تُصلَح أول طبقة تفشل | إعادة أوامر عشوائيا، و `restart` بدل `up -d` بعد تغيير `.env` | 19 |
 | 17 | تطبيقات الهاتف | تُبنى على GitHub (Actions ← APK ← Run workflow بعناوين الخادم، و`trust_user_ca` للشهادة الداخلية) بعد أسرار Firebase، وتُنزَّل من «Artifacts» بمتصفح حاسوب مسجَّل الدخول | تنصيب أدوات Android على حاسوب، ورابط تنزيل «لا يعمل» | 14.4 |
+| 18 | أجهزة المستعملين (الإنتاج الداخلي) | تأخذ DNS خادم AD من DHCP (أو سطر `hosts` مؤقتا)، وتثق بجذر Caddy (`Cert:\LocalMachine\Root`)، ثم 09 كاملا حتى «6/7» قبل فتح اللوحة | `Non-existent domain`، تحذير الشهادة، `redirect_uri` غير صالح | 11 |
 
 ## 1. العتاد
 
@@ -1044,6 +1045,11 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml up
 | `dependency failed to start: container ehimaya-telephony-1 is unhealthy`، وفي سجله `TELEPHONY_EXTERNAL_HOST must be an IPv4 address (ICE candidates)` | الحقل فارغ في `.env`، فيضع ملف الإنتاج اسم `API_HOST` مكانه، وAsterisk يشترط عنوانا | `TELEPHONY_EXTERNAL_HOST=<عنوان IPv4 للخادم>` في `.env` (السكربت 09 يضعه من `API_HOST`)، ثم 09 من جديد |
 | الخطوة 7/7 تتوقف بـ «/health/ready لا يجيب 200» مع `CADDY_TLS=internal` | `curl` على الخادم لا يثق بشهادة Caddy الداخلية | السكربت 09 الحالي يفحص بجذر Caddy؛ يدويا: `docker compose ... exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > /tmp/caddy-root.crt` ثم `curl --cacert /tmp/caddy-root.crt https://<API_HOST>/health/ready` |
 | الشاشة مجمّدة أثناء البناء، وساعة شريط `tmux` واقفة | اتصال SSH انقطع؛ البناء مستمر داخل `tmux` | `ssh` من جديد ثم `tmux attach -t <الجلسة>` (لا `tmux new`: يجيب `duplicate session`) |
+| إعادة 09 تتوقف عند «3/7» بـ ``sed: -e expression #1, char NN: unknown option to `s'`` | قيمة `TUSD_CORS_ORIGIN_REGEX` تحتوي `\|`، وكان `set_env` يعوّض السطر بـ sed بالفاصل نفسه (التشغيل الأول يضيف السطر فلا يظهر الخلل) | `set_env` الحالي (00-common.sh) يكتب القيمة كما هي. على نسخة قديمة: `cp .env .env.bak` ثم `sed -i '/^TUSD_CORS_ORIGIN_REGEX=/d' .env` ثم 09 من جديد |
+| `command not found` لأمر Windows (`Resolve-DnsName` أو `Test-NetConnection` أو `Import-Certificate`) | الأمر كُتب داخل جلسة الخادم (Linux) | نافذة PowerShell جديدة على الحاسوب (السطر يبدأ بـ `PS C:\`)، ويُلصق الأمر وحده دون رسالة الخطأ السابقة |
+| `nslookup dashboard.<المنطقة>` من الحاسوب: `Non-existent domain`، والخادم المسؤول هو الموجّه لا خادم AD | DHCP يوزّع الموجّه كخادم DNS، والموجّه لا يعرف المنطقة | دائما: DHCP يوزّع عنوان خادم AD، أو الموجّه يحيل المنطقة إليه (يشمل الهواتف على Wi-Fi). مؤقتا لحاسوب واحد، من PowerShell بصفة المسؤول: `Add-Content C:\Windows\System32\drivers\etc\hosts "<IP الخادم> api.<المنطقة> dashboard.<المنطقة> portal.<المنطقة> auth.<المنطقة> media.<المنطقة>"` ثم `ping -n 1 dashboard.<المنطقة>` يُظهر عنوان الخادم |
+| تحذير الشهادة في المتصفح مع `CADDY_TLS=internal` | الحاسوب لا يثق بجذر Caddy | من PowerShell بصفة المسؤول: `scp <مستخدم>@<IP الخادم>:/tmp/caddy-root.crt $env:USERPROFILE\Downloads\` ثم `Import-Certificate -FilePath $env:USERPROFILE\Downloads\caddy-root.crt -CertStoreLocation Cert:\LocalMachine\Root`، ثم إغلاق المتصفح كليا (Firefox له مخزنه الخاص) |
+| صفحة Keycloak «Paramètre invalide : redirect_uri» عند فتح اللوحة | الخطوة 6/7 من 09 لم تُنفَّذ (توقف السكربت قبلها)، فعميل اللوحة لا يعرف إلا روابط التطوير | 09 من جديد حتى «6/7» و `✔ ehimaya-dashboard → https://...`، ثم إعادة تحميل الصفحة |
 
 ### 11.5 فحوص بعد النشر
 

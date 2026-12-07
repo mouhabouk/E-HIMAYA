@@ -51,8 +51,14 @@ env_value() {
 set_env() {
   local name=$1 value=$2
   if grep -qE "^$name=" "$ENV_FILE"; then
-    # الفاصل | لأن القيم قد تحتوي / (روابط، base64)؛ والقيم المولّدة لا تحتوي |.
-    sed -i "s|^$name=.*|$name=$value|" "$ENV_FILE"
+    # awk takes the value as it is (ENVIRON): a value may hold |, / or & (TUSD_CORS_ORIGIN_REGEX holds |), which a sed
+    # replacement would read as syntax («unknown option to `s'» on a second run of 09, guide §11). cat > keeps the
+    # file's owner and mode.
+    local tmp
+    tmp=$(mktemp)
+    NAME="$name=" VALUE=$value awk 'index($0, ENVIRON["NAME"]) == 1 { print ENVIRON["NAME"] ENVIRON["VALUE"]; next } { print }' \
+      "$ENV_FILE" >"$tmp" && cat "$tmp" >"$ENV_FILE"
+    rm -f "$tmp"
   else
     printf '%s=%s\n' "$name" "$value" >>"$ENV_FILE"
   fi
