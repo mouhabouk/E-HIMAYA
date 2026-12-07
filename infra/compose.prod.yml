@@ -444,7 +444,7 @@ services:
   # its dashboards are code (infra/grafana). Reached only through Caddy on GRAFANA_HOST; signs in through Keycloak
   # (client ehimaya-grafana, created by keycloak-sync) and asks the API who may see what (the permissions catalogue).
   grafana:
-    image: grafana/grafana:13.2.7@sha256:9fd7619deb8923fc422f2183c3f82fc8dc2f668fd2b54b087336f597cfd92b0d
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
     profiles: ["monitoring"]
     restart: unless-stopped
     environment:
@@ -501,7 +501,7 @@ services:
   # Who may open each folder of dashboards in Grafana itself (infra/grafana/grafana-folders.sh): the technical folder
   # the system and security administrators only, the rooms' and committees' folder every role. Same image, one shot.
   grafana-init:
-    image: grafana/grafana:13.2.7@sha256:9fd7619deb8923fc422f2183c3f82fc8dc2f668fd2b54b087336f597cfd92b0d
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
     profiles: ["monitoring"]
     restart: on-failure:5
     entrypoint: ["/bin/sh", "/opt/ehimaya/grafana-folders.sh"]
