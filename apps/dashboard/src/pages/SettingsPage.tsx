@@ -18,6 +18,7 @@ import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { errorMessageKey, isApiError } from "../lib/api";
 import { canReadAppFeedback } from "../lib/appFeedback";
+import { DEFAULT_IDLE_MINUTES, IDLE_MINUTES_RANGE, useCan } from "../lib/features";
 import { useFormat } from "../lib/hooks";
 import {
   ACCESS_INFO_DAYS_RANGE,
@@ -166,6 +167,8 @@ function SettingCard({
         )}
         <div role="status" aria-live="polite">
           {saved && !mutation.isPending && <p className="alert alert--ok">{t("aiSettings.saved")}</p>}
+          {/* Kept on the saved setting in the cache: the card is drawn again with its new version. */}
+          {setting.warning && <p className="alert alert--warn">{t(`settings.warning.${setting.warning}`)}</p>}
         </div>
         {mutation.isError && (
           <p className="alert alert--error" role="alert">
@@ -241,6 +244,7 @@ export function SettingsPage() {
   const fmt = useFormat();
   const { api } = useServices();
   const query = usePlatformSettings();
+  const canIdle = useCan("settings.idle_timeout", true);
   const specs = useQuery({ queryKey: p9Keys.thresholdSpecs, queryFn: ({ signal }) => api.thresholdSpecs(signal), staleTime: Infinity });
 
   if (query.isPending) return <Loading />;
@@ -267,6 +271,7 @@ export function SettingsPage() {
   const auditors = settingOf(items, "orgs.payment_auditors");
   const capExport = settingOf(items, "alerts.cap");
   const sites = settingOf(items, SITES_SETTING);
+  const idle = settingOf(items, "security.staff_idle_minutes");
   const anyEditable = items.some((s) => s.editable);
   const seconds = t("settings.seconds");
 
@@ -395,6 +400,19 @@ export function SettingsPage() {
           initial={{ hours: String(typeof checkMax.value === "number" ? checkMax.value : 24) }}
           toValue={(v) => Number(v.hours)}
           validate={(v) => validateIntRange(Number(v.hours === "" ? Number.NaN : v.hours), CHECK_MAX_HOURS_RANGE)}
+        />
+      )}
+
+      {idle && canIdle && (
+        <SettingCard
+          key={`${idle.key}-${idle.version}`}
+          setting={idle}
+          title={t("settings.idleTimeout.title")}
+          help={t("settings.idleTimeout.help")}
+          fields={[{ name: "minutes", label: t("settings.idleTimeout.label"), unit: t("settings.minutes"), ...IDLE_MINUTES_RANGE }]}
+          initial={{ minutes: String(typeof idle.value === "number" ? idle.value : DEFAULT_IDLE_MINUTES) }}
+          toValue={(v) => Number(v.minutes)}
+          validate={(v) => validateIntRange(Number(v.minutes === "" ? Number.NaN : v.minutes), IDLE_MINUTES_RANGE)}
         />
       )}
 

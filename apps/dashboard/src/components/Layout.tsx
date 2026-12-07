@@ -22,6 +22,7 @@ import { NoAccessPage } from "../pages/NoAccessPage";
 import { AlertFollowUpToasts } from "./AlertFollowUpToasts";
 import { ActiveGrantBanner } from "./BreakGlass";
 import { AnnouncementBanner } from "./Announcement";
+import { IdleLogout } from "./IdleLogout";
 import { EnvironmentStrip } from "./EnvironmentStrip";
 import { LevelBanner } from "./LevelBanner";
 import { SoftphoneDock } from "./Softphone";
@@ -367,6 +368,7 @@ export function Layout() {
       <div className="shell__body">
         <LevelBanner />
         <AnnouncementBanner />
+        <IdleLogout />
         {canRequestBreakGlass(identity.roles) && (
           <div className="shell__banner">
             <ActiveGrantBanner />

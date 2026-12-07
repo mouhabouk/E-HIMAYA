@@ -4640,6 +4640,14 @@
       "title": "Comités après l'activation seulement",
       "help": "Activé, un compte de comité n'écrit rien (niveaux, directives) avant que le chef de la salle centrale active la gestion de crise sur une intervention ; la salle note d'ici là ses instructions. Ses droits restent sur le compte et prennent effet à l'activation.",
       "label": "Appliquer « comités après l'activation seulement »"
+    },
+    "idleTimeout": {
+      "title": "Délai d'inactivité avant déconnexion",
+      "help": "Après ce délai sans activité dans le tableau de bord, la session se ferme ; la connexion suivante redemande le mot de passe et le code du second facteur. Le délai reste appliqué à tous même si cette carte est masquée.",
+      "label": "Délai d'inactivité"
+    },
+    "warning": {
+      "keycloak_not_applied": "Valeur enregistrée et appliquée par le tableau de bord, mais Keycloak a refusé la modification (le compte de service doit avoir manage-realm, voir le guide d'installation)."
     }
   },
   "accounts": {
@@ -15827,5 +15835,9 @@
       "level": "Niveau sonore",
       "noDevice": "Impossible d'ouvrir l'entrée audio : vérifiez l'adaptateur et l'autorisation du micro."
     }
+  },
+  "idle": {
+    "warning": "Aucune activité depuis un moment : la session se fermera dans {{seconds}} secondes et le second facteur sera redemandé.",
+    "stay": "Rester connecté"
   }
 }

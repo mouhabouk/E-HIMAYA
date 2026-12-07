@@ -17781,3 +17781,14 @@ body::after {
   font-weight: 600;
   color: var(--muted);
 }
+
+/* Idle timeout of the staff sessions (2026-12-07): the last minute before the automatic sign-out, above the page. */
+.idle-warning {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

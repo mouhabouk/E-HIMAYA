@@ -507,6 +507,20 @@ IDEAS: tuple[Idea, ...] = (
         ("calls",),
     ),
     Idea(
+        "staff_idle_timeout",
+        _n("مهلة الخمول قبل الخروج الآلي", "Délai d'inactivité des sessions", "Staff session idle timeout"),
+        ("IDLE",),
+        "os",
+        ("settings.idle_timeout",),
+        also=(
+            _n(
+                "تبقى المهلة سارية بآخر قيمة محفوظة (حدّ أمني)",
+                "Le délai reste appliqué à sa dernière valeur (plancher de sécurité)",
+                "The timeout keeps applying at its last value (a security floor)",
+            ),
+        ),
+    ),
+    Idea(
         "call_transcription",
         _n("تفريغ المكالمات", "Transcription des appels", "Call transcription"),
         ("CALL2",),

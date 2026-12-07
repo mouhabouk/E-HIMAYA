@@ -43076,6 +43076,11 @@
             "title": "Hidden",
             "type": "array"
           },
+          "idle_minutes": {
+            "default": 20,
+            "title": "Idle Minutes",
+            "type": "integer"
+          },
           "lent": {
             "additionalProperties": {
               "type": "string"
@@ -105788,6 +105793,17 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning"
           }
         },
         "required": [

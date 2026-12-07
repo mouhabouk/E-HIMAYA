@@ -697,6 +697,20 @@ $KC set-password -r ehimaya-staff --username <الاسم> --new-password "$P" --
 `http://localhost:8080/realms/ehimaya-staff/account`: كلمة مرور جديدة، ثم رمز QR في تطبيق المصادقة (Google أو Microsoft
 Authenticator).
 
+**مهلة الخمول (2026-12-07):** المصادقة الثنائية تُطلب عند الدخول فقط. بعد مدة دون نشاط (20 دقيقة مبدئيًا) تُغلق اللوحة
+الجلسة، ويُطلب رمز المصادقة الثنائية من جديد. يغيّر مدير النظام أو مسؤول الأمن المدة من «الإعدادات» ← «مهلة الخمول قبل الخروج
+الآلي» (من دقيقتين إلى 8 ساعات). تطبّق اللوحة القيمة في كل الحالات. ولكي يغلق Keycloak أيضًا جلسة تُرك تبويبها مغلقًا، يحتاج
+حساب الخدمة `ehimaya-account-admin` الدور `manage-realm`. هذا الدور غير ممنوح في ملف الفضاء لأنه أوسع من إدارة الحسابات،
+فيُمنح بقرار من المسؤول (اختياري):
+
+```bash
+$KC add-roles -r ehimaya-staff --uusername service-account-ehimaya-account-admin \
+  --cclientid realm-management --rolename manage-realm
+```
+
+دون هذا الدور تُحفظ القيمة وتظهر في البطاقة ملاحظة «Keycloak لم يقبل تغييرها»، ويبقى Keycloak على مهلته (20 دقيقة في ملف
+الفضاء).
+
 ## 9. الملفات الاختيارية
 
 كل ملف يُضاف بـ `--profile` إلى أمر التشغيل نفسه:
@@ -2086,6 +2100,8 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 | `knowledge.cli status` يُظهر `report: unembedded 2` بعد تشغيل `ai` والفهرسة | `$DC exec api python -m app.modules.knowledge.cli status` | `procedure` بـ `unembedded: 0` و `report` لا | طبيعي: معنى البلاغ يُحسب عند وصوله بخدمة `ai`، وبلاغات اختبار الدخان وصلت قبلها؛ كل بلاغ جديد يُحسب آليا |
 | `ai` و `vision` و `ollama` بحالة `healthy` و `api` لا تستعملها | `$DC exec api printenv AI_SERVICE_URL VISION_SERVICE_URL OLLAMA_URL` | أسطر فارغة | `api` أُنشئت قبل إضافة العناوين إلى `.env`: `$DC up -d api worker` ثم أعد `printenv` (19.3.4) |
 | خدمة `ai` لا تبدأ | `$DC --profile ai logs --tail 50 ai` | تنزيل النماذج جارٍ | انتظر (عدة GB أول مرة، القسم 9) |
+| بطاقة «مهلة الخمول» تقول إن Keycloak لم يقبل التغيير | `$DC logs api 2>&1` وابحث عن `keycloak.session_idle_refused` | `reason: http_403` | حساب الخدمة دون `manage-realm`: امنحه كما في القسم 8، ثم احفظ المدة من جديد |
+| | | `token_401` أو `ConnectError` | سر `KEYCLOAK_ADMIN_CLIENT_SECRET` أو `KEYCLOAK_ADMIN_URL` (القسم 6.1)، ثم `$DC up -d api` |
 
 ### 19.8 جهاز المطوّر والمنظومة المستقلة
 

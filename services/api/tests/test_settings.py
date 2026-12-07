@@ -68,7 +68,11 @@ async def test_defaults_present(client: httpx.AsyncClient, staff: Staff) -> None
         "fire.readiness",
     }
     security = _items((await client.get(URL, headers=staff(["security_admin"], gouvernorat=None))).json())
-    assert {k for k, v in security.items() if v["editable"]} == {"anonymous.report_quota", "alerts.four_eyes"}
+    assert {k for k, v in security.items() if v["editable"]} == {
+        "anonymous.report_quota",
+        "alerts.four_eyes",
+        "security.staff_idle_minutes",
+    }
 
 
 async def test_readers_and_anonymous_callers(client: httpx.AsyncClient, citizen: dict[str, str]) -> None:

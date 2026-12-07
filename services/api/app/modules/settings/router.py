@@ -9,12 +9,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
 from app.core.security import CurrentPrincipal, Principal
+from app.modules.access import keycloak
 from app.modules.features import service as features
 from app.modules.settings import domain, service, thresholds
 from app.modules.settings.models import PlatformSetting
 
 router = APIRouter(prefix="/api/v1/staff/settings", tags=["staff", "settings"])
 Session = Annotated[AsyncSession, Depends(get_session)]
+IDLE_FEATURE = "settings.idle_timeout"
 
 
 async def _staff(principal: CurrentPrincipal) -> Principal:
@@ -33,6 +35,8 @@ class SettingOut(BaseModel):
     updated_by_name: str | None
     updated_at: datetime | None
     editable: bool
+    # Set when the change was saved but not carried everywhere (``keycloak_not_applied`` for the idle timeout).
+    warning: str | None = None
 
 
 class ThresholdSpec(BaseModel):
@@ -90,7 +94,15 @@ async def put_setting(
     ):
         # The menu order is saved by the menu page and by the systems page (their look): one of their keys is needed.
         raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
+    if key == domain.STAFF_IDLE_MINUTES and await features.as_for(principal, IDLE_FEATURE) is None:
+        # The idle timeout is its own tab of the settings page, revealed or withheld from the permissions page.
+        raise HTTPException(status.HTTP_403_FORBIDDEN, features.FEATURE_HIDDEN)
     row = await service.update(session, principal, key, body.value, body.version, body.reason.strip())
     await session.commit()
     service.invalidate(key)
-    return _out(row, principal)
+    out = _out(row, principal)
+    if key == domain.STAFF_IDLE_MINUTES:
+        # The dashboard applies the value in any case; Keycloak also ends a session left without a dashboard open.
+        if await keycloak.apply_session_idle(int(row.value) * 60) != "applied":
+            out.warning = "keycloak_not_applied"
+    return out

@@ -234,7 +234,8 @@ const STALE: Readonly<Record<string, readonly QueryKey[]>> = {
     ["account-requests"],
   ],
   beach: [["coastal"], ["layers"]],
-  setting: [["platform-settings"], ["sync"]],
+  // The idle timeout of the staff sessions travels with the caller's features (`idle_minutes`).
+  setting: [["platform-settings"], ["sync"], ["features", "mine"]],
   features: [["features"]],
   resource_request: [["resource-requests"]],
   shift_exchange: [["shift-exchange"]],

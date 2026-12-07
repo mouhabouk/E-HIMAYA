@@ -4640,6 +4640,14 @@
       "title": "Committees only after activation",
       "help": "On, a committee account writes nothing (levels, directives) until the head of the central room activates crisis management on an intervention; until then the room writes down its instructions. Its permissions stay on the account and take effect at the activation.",
       "label": "Turn on «committees only after activation»"
+    },
+    "idleTimeout": {
+      "title": "Idle timeout before automatic sign-out",
+      "help": "After this time without any activity on the dashboard the session closes; the next sign-in asks for the password and the second-factor code again. The timeout keeps applying to everyone even when this card is withheld.",
+      "label": "Idle time"
+    },
+    "warning": {
+      "keycloak_not_applied": "Saved and applied by the dashboard, but Keycloak refused the change (the service account needs manage-realm, see the install guide)."
     }
   },
   "accounts": {
@@ -15827,5 +15835,9 @@
       "level": "Sound level",
       "noDevice": "Could not open the audio input: check the adapter and the microphone permission."
     }
+  },
+  "idle": {
+    "warning": "No activity for a while: the session will close in {{seconds}} seconds and the second factor will be asked again.",
+    "stay": "Stay signed in"
   }
 }

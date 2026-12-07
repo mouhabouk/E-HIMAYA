@@ -62,6 +62,8 @@ class Mine(BaseModel):
     announcement: Announcement | None = None
     # The systems suspended for the caller (2026-11-13), with the administrator's message.
     suspended: dict[str, "SystemMessage"] = {}
+    # Minutes without activity before the dashboard signs the member out (setting ``security.staff_idle_minutes``).
+    idle_minutes: int = 20
 
 
 class Hidden(BaseModel):

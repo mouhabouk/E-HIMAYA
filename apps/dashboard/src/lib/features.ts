@@ -240,6 +240,22 @@ export function useAnnouncement(): Announcement | null {
   return q.data?.announcement ?? null;
 }
 
+/** Minutes without activity before the dashboard signs out (setting `security.staff_idle_minutes`, 20 by default). */
+export function useIdleMinutes(): number {
+  const { api } = useServices();
+  const { user } = useAuth();
+  const q = useQuery({
+    queryKey: ["features", "mine", user?.identity.subject ?? ""],
+    queryFn: ({ signal }) => api.myFeatures(signal),
+    enabled: user !== null,
+    staleTime: 60_000,
+  });
+  return q.data?.idle_minutes ?? DEFAULT_IDLE_MINUTES;
+}
+
+export const DEFAULT_IDLE_MINUTES = 20;
+export const IDLE_MINUTES_RANGE = { min: 2, max: 480 } as const;
+
 /** Open to the caller: held through their roles or granted, and not hidden. */
 export function allowed(access: FeatureAccess, key: string | null, byRole: boolean): boolean {
   if (key === null) return byRole;

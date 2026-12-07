@@ -77,6 +77,12 @@ FORECAST_SOURCES = sources_config.SETTING
 INCIDENT_SITES = sites.SETTING
 # Data sync (Yamen 2026-11-17): the period of each screen and app, live or polled, and the rules against double updates.
 DATA_SYNC = data_sync.SETTING
+# Idle timeout of the staff sessions (Yamen 2026-12-07: «المصادقة الثنائية عند التسجيل الأول فقط وبعد ذلك time out
+# يستطيع المدير تغييره»): minutes without activity before the dashboard signs the member out; the next sign-in asks for
+# the password and the second factor again. Also written to the staff realm of Keycloak (``ssoSessionIdleTimeout``).
+STAFF_IDLE_MINUTES = "security.staff_idle_minutes"
+STAFF_IDLE_RANGE = (2, 480)
+STAFF_IDLE_DEFAULT = 20
 SURFACES = ("citizen_app", "field_app", "portal", "dashboard")
 # The groups of the menu: the first screen («home») and the 20 systems of the menu's one source (Yamen 2026-11-13).
 MENU_GROUPS: tuple[str, ...] = ("home", *(s.key for s in menu_systems()))
@@ -457,6 +463,7 @@ DEFAULTS: dict[str, Any] = {
     FORECAST_SOURCES: sources_config.DEFAULT_SETTINGS,
     INCIDENT_SITES: sites.DEFAULT_SETTINGS,
     DATA_SYNC: data_sync.DEFAULT_SETTINGS,
+    STAFF_IDLE_MINUTES: STAFF_IDLE_DEFAULT,
     ANNOUNCEMENT: {
         "active": False,
         "tone": "info",
@@ -493,6 +500,7 @@ EDITORS: dict[str, frozenset[Role]] = {
     FORECAST_SOURCES: frozenset({Role.SYSADMIN}),
     INCIDENT_SITES: frozenset({Role.SYSADMIN}),
     DATA_SYNC: frozenset({Role.SYSADMIN}),
+    STAFF_IDLE_MINUTES: frozenset({Role.SYSADMIN, Role.SECURITY_ADMIN}),
 }
 # Keys no one may change in phase 9: enabling them needs a formal approval outside the platform (§7.4).
 FORMAL_APPROVAL = frozenset({NOTIFY_REAL_SEND})
@@ -521,6 +529,7 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     FORECAST_SOURCES: sources_config.validate_settings,
     INCIDENT_SITES: sites.validate_settings,
     DATA_SYNC: data_sync.validate_settings,
+    STAFF_IDLE_MINUTES: _int_between(*STAFF_IDLE_RANGE),
     ANNOUNCEMENT: lambda v: Announcement.model_validate(v).model_dump(mode="json"),
     CAP_EXPORT: lambda v: CapExport.model_validate(v).model_dump(mode="json"),
 }
