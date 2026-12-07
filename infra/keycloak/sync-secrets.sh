@@ -120,3 +120,44 @@ for realm in master ehimaya-staff ehimaya-public; do
     exit 1
   fi
 done
+
+# The Grafana client (profile "monitoring", docs/monitoring/grafana.md): created when GRAFANA_OAUTH_SECRET and
+# GRAFANA_HOST are set in .env, then kept in sync (secret, address) at every start. Its tokens carry the audience of
+# the API, the second factor (amr) and the scope of the account: Grafana asks the API who signs in
+# (/api/v1/monitoring/grafana-user), and the API answers from the permissions catalogue.
+if [ -n "${GRAFANA_OAUTH_SECRET:-}" ] && [ -n "${GRAFANA_HOST:-}" ]; then
+  if ! [[ $GRAFANA_OAUTH_SECRET =~ ^[A-Za-z0-9._~+/=-]{16,}$ ]]; then
+    say "GRAFANA_OAUTH_SECRET must be at least 16 letters, digits or ._~+/=- (openssl rand -hex 32)"
+    exit 1
+  fi
+  if ! [[ $GRAFANA_HOST =~ ^[A-Za-z0-9.-]+(:[0-9]+)?$ ]]; then
+    say "GRAFANA_HOST must be a host name (grafana.example.tn)"
+    exit 1
+  fi
+  GCLIENT=ehimaya-grafana
+  settings=$(printf '"enabled":true,"publicClient":false,"clientAuthenticatorType":"client-secret","secret":"%s","standardFlowEnabled":true,"directAccessGrantsEnabled":false,"implicitFlowEnabled":false,"serviceAccountsEnabled":false,"redirectUris":["https://%s/login/generic_oauth"],"webOrigins":["https://%s"],"attributes":{"pkce.code.challenge.method":"S256","post.logout.redirect.uris":"https://%s/*"}' \
+    "$GRAFANA_OAUTH_SECRET" "$GRAFANA_HOST" "$GRAFANA_HOST" "$GRAFANA_HOST")
+  mapper() { # name, type, config
+    printf '{"name":"%s","protocol":"openid-connect","protocolMapper":"%s","config":%s}' "$1" "$2" "$3"
+  }
+  attr() {
+    printf '{"user.attribute":"%s","claim.name":"%s","jsonType.label":"String","access.token.claim":"true","id.token.claim":"true","userinfo.token.claim":"true","introspection.token.claim":"true"}' "$1" "$1"
+  }
+  mappers="[$(mapper audience-ehimaya-api oidc-audience-mapper '{"included.client.audience":"ehimaya-api","access.token.claim":"true","id.token.claim":"false","introspection.token.claim":"true"}'),$(mapper attr-gouvernorat_code oidc-usermodel-attribute-mapper "$(attr gouvernorat_code)"),$(mapper attr-scope_level oidc-usermodel-attribute-mapper "$(attr scope_level)"),$(mapper amr oidc-amr-mapper '{"access.token.claim":"true","id.token.claim":"true","introspection.token.claim":"true"}')]"
+  gid=$("$KCADM" get clients -r "$REALM" -q "clientId=$GCLIENT" --fields id --format csv --noquotes 2>/dev/null)
+  # The secret goes through stdin, never the command line.
+  if [ -z "$gid" ]; then
+    if printf '{"clientId":"%s","name":"e-Himaya monitoring (Grafana)",%s,"protocolMappers":%s}' "$GCLIENT" "$settings" "$mappers" \
+      | "$KCADM" create clients -r "$REALM" -f - >/dev/null; then
+      say "client $GCLIENT created for https://$GRAFANA_HOST"
+    else
+      say "could not create the client $GCLIENT"
+      exit 1
+    fi
+  elif printf '{%s}' "$settings" | "$KCADM" update "clients/$gid" -r "$REALM" -f - >/dev/null; then
+    say "client $GCLIENT in sync with .env"
+  else
+    say "could not update the client $GCLIENT"
+    exit 1
+  fi
+fi

@@ -15839,5 +15839,19 @@
   "idle": {
     "warning": "Aucune activité depuis un moment : la session se fermera dans {{seconds}} secondes et le second facteur sera redemandé.",
     "stay": "Rester connecté"
+  },
+  "grafana": {
+    "title": "Tableaux de supervision (Grafana)",
+    "boards": "Tableaux",
+    "signIn": "Se connecter à Grafana",
+    "reload": "Actualiser",
+    "open": "Ouvrir dans une fenêtre",
+    "off": "La supervision n'est pas active sur ce serveur (profil monitoring et GRAFANA_PUBLIC_URL).",
+    "note": "Données de Prometheus (et de Loki pour les journaux). La première fois, cliquez une fois sur « Se connecter à Grafana » : la connexion unique s'ouvre dans une fenêtre, puis le tableau revient ici.",
+    "tab": "Tableaux de supervision",
+    "logsTab": "Journaux",
+    "theme": "Fond",
+    "dark": "Sombre",
+    "light": "Clair"
   }
 }

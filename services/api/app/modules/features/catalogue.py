@@ -763,6 +763,17 @@ CATALOGUE: tuple[Spec, ...] = (
             "DELETE /places/{place_id}",
             act_as=R.OPERATOR,
         ),
+        # The platform pulse on the operations room wall view (map/room, the room's large screen; Grafana,
+        # app/modules/monitoring).
+        tab(
+            "map.room_grafana",
+            (
+                "نبض المنظومة على شاشة القاعة",
+                "Pouls de la plateforme au mur de la salle",
+                "Platform pulse on the room wall",
+            ),
+            "GET /monitoring/room",
+        ),
         # OS5 (Yamen 2026-11-17): the layer «طاقة المستشفيات» of the interactive map (the cards, and the live status
         # inside an activated crisis axis).
         tab(
@@ -1982,6 +1993,13 @@ CATALOGUE: tuple[Spec, ...] = (
         ),
         # Self-audit item 3 (2026-12-04): the search of the one register of directives.
         button("command.search", ("البحث", "Recherche", "Search")),
+        # The platform pulse (Grafana, app/modules/monitoring): the health of reception and of the services for the
+        # commander, in light or dark as the screen is.
+        tab(
+            "command.grafana",
+            ("نبض المنظومة (Grafana)", "Pouls de la plateforme (Grafana)", "Platform pulse (Grafana)"),
+            "GET /monitoring/command",
+        ),
     ),
     page(
         "disasters",
@@ -3949,6 +3967,13 @@ CATALOGUE: tuple[Spec, ...] = (
         ("سجلات المنظومة", "Journaux système", "System logs"),
         (),
         button("system_logs.search", ("البحث", "Recherche", "Search")),
+        # The monitoring dashboards (Grafana fed by Prometheus, Yamen 2026-12-07; app/modules/monitoring): every
+        # dashboard of the platform, framed in this page. Hidden, the tab leaves and Grafana refuses the sign-in.
+        tab(
+            "system_logs.grafana",
+            ("لوحات المراقبة", "Tableaux de supervision", "Monitoring dashboards"),
+            "GET /monitoring/technical",
+        ),
         flags="national fixed",
     ),
     # The «تطوير النظام» menu (Yamen, 2026-11-09): the SQL window and the repository map.

@@ -13,7 +13,7 @@ ARG VITE_API_BASE_URL \
     VITE_OIDC_CLIENT_ID \
     VITE_MAP_STYLE_URL \
     VITE_TUS_ENDPOINT
-ARG CSP_MEDIA_SRC= CSP_MAP_SRC= CSP_STREAM_SRC= CSP_TELEPHONY_SRC=
+ARG CSP_MEDIA_SRC= CSP_MAP_SRC= CSP_STREAM_SRC= CSP_TELEPHONY_SRC= CSP_FRAME_SRC=
 # The softphone (phase 7) needs the microphone on the dashboard's own origin.
 ARG CSP_MICROPHONE=self
 RUN npm run build && find dist -name '*.map' -delete

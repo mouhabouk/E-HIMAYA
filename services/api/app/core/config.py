@@ -471,6 +471,9 @@ class Settings(BaseSettings):
     # Loki (profile "logs" of compose.prod.yml): the logs of every container, read by the system administrator's
     # window (/api/v1/admin/logs). Unset: the window says the collection is not running.
     loki_url: str | None = None
+    # Grafana (profile "monitoring", app/modules/monitoring): its public address (https://GRAFANA_HOST), framed by the
+    # dashboard in the system logs page, the command screen and the room's wall. Unset: those places say it is off.
+    grafana_public_url: str | None = None
     # The SQL window of the system administrator (Yamen, 2026-11-09; docs/sql/console.md): read-only queries on the
     # databases named here, "name=postgresql://user:password@host:port/db" separated by commas (URL-encode a comma
     # in a password as %2C). Empty: one target "main" on DATABASE_URL. Give it a role that may only SELECT
@@ -567,6 +570,7 @@ class Settings(BaseSettings):
         "ai_service_url",
         "ai_service_token",
         "loki_url",
+        "grafana_public_url",
         "metrics_token",
         "tusd_hook_secret",
         "certificate_signing_key",

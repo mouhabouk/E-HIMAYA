@@ -23,3 +23,5 @@ COPY ehimaya-roles.sh /usr/local/bin/ehimaya-roles.sh
 # WAL archiving (phase 10 §2.1), switched on by the production compose file.
 COPY ehimaya-archive-wal /usr/local/bin/ehimaya-archive-wal
 COPY initdb/ /docker-entrypoint-initdb.d/
+# Client authentication with the backup's replication connection (used by compose.prod.yml).
+COPY pg_hba.conf /etc/postgresql/ehimaya_hba.conf

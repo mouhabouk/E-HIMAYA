@@ -36,6 +36,9 @@ x-api-prod-env: &api-prod-env
   ROUTING_URL: ${ROUTING_URL:-http://routing:8002}
   # The logs window (profile "logs"): http://loki:3100 once Loki runs; empty, the window says it is off.
   LOKI_URL: ${LOKI_URL:-}
+  # The monitoring dashboards (profile "monitoring"): https://GRAFANA_HOST once Grafana runs (10-monitoring.sh writes
+  # it); empty, the dashboard's frames say monitoring is off.
+  GRAFANA_PUBLIC_URL: ${GRAFANA_PUBLIC_URL:-}
   # The SQL window (docs/sql/console.md): empty, it reads the API's own database; a SELECT-only role is advised.
   SQL_CONSOLE_TARGETS: ${SQL_CONSOLE_TARGETS:-}
   DATABASE_URL: postgresql+asyncpg://${EHIMAYA_DB_RUNTIME_USER:-ehimaya_app}:${EHIMAYA_DB_RUNTIME_PASSWORD:?set EHIMAYA_DB_RUNTIME_PASSWORD}@postgres:5432/${EHIMAYA_DB_NAME:-ehimaya}
@@ -86,6 +89,9 @@ services:
       PORTAL_HOST: ${PORTAL_HOST}
       AUTH_HOST: ${AUTH_HOST}
       MEDIA_HOST: ${MEDIA_HOST}
+      # Grafana (profile "monitoring"): under the same domain as DASHBOARD_HOST, so that its frames in the dashboard
+      # keep their session (same site). Default grafana.<DASHBOARD_HOST>; answers 502 while the profile is stopped.
+      GRAFANA_HOST: ${GRAFANA_HOST:-grafana.${DASHBOARD_HOST}}
       # "internal" = certificates from Caddy's own CA (demo, test domains); an e-mail address = Let's Encrypt/ZeroSSL.
       CADDY_TLS: ${CADDY_TLS:-internal}
       # Who may open the Keycloak admin console (CIDRs, space-separated). Default: private networks only.
@@ -136,6 +142,8 @@ services:
         CSP_TELEPHONY_SRC: wss://${API_HOST}
         # Permissions-Policy microphone=(self): the softphone's microphone, on the dashboard origin only.
         CSP_MICROPHONE: self
+        # The monitoring dashboards framed in the system logs page, the command screen and the room's wall.
+        CSP_FRAME_SRC: https://${GRAFANA_HOST:-grafana.${DASHBOARD_HOST}}
     image: ehimaya/dashboard:prod
     restart: unless-stopped
     read_only: true
@@ -212,6 +220,10 @@ services:
       KC_HEALTH_ENABLED: "true"
       # Prometheus metrics on the management port (9000), scraped on the internal network (phase 10 §2.3).
       KC_METRICS_ENABLED: "true"
+      # Sign-ins and their failures by realm and client, for the monitoring dashboard «الهوية والدخول».
+      KC_EVENT_METRICS_USER_ENABLED: "true"
+      KC_EVENT_METRICS_USER_TAGS: realm,clientId
+      KC_EVENT_METRICS_USER_EVENTS: login,logout,refresh_token,code_to_token,update_credential,reset_password
       KC_HOSTNAME_STRICT: "true"
     ports: !reset []
     healthcheck:
@@ -290,6 +302,9 @@ services:
       - archive_command=/usr/local/bin/ehimaya-archive-wal %p %f
       - -c
       - archive_timeout=60
+      # The nightly base backup connects for replication from the backup container (infra/postgres/pg_hba.conf).
+      - -c
+      - hba_file=/etc/postgresql/ehimaya_hba.conf
     volumes:
       - pgdata:/var/lib/postgresql/data
       - pgarchive:/archive
@@ -390,6 +405,90 @@ services:
       - --collector.textfile.directory=/metrics
     volumes:
       - backupmetrics:/metrics:ro
+  # The server itself (CPU, memory, disks, network) for the monitoring dashboards: read-only views of the host.
+  node-exporter:
+    image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+)($$|/)
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+  # Each container's CPU, memory and network (cAdvisor), read from the Docker host, read-only.
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1@sha256:3de2bd5203120b866d74a9b283b2ffb8ec382fbf9dc321814700c6ea6f44ec57
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=15s
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.service,com.docker.compose.project
+      - --disable_metrics=advtcp,cpu_topology,cpuset,hugetlb,memory_numa,percpu,process,referenced_memory,resctrl,sched,tcp,udp
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+  # The monitoring dashboards (docs/monitoring/grafana.md): Grafana reads Prometheus (and Loki of the profile "logs"),
+  # its dashboards are code (infra/grafana). Reached only through Caddy on GRAFANA_HOST; signs in through Keycloak
+  # (client ehimaya-grafana, created by keycloak-sync) and asks the API who may see what (the permissions catalogue).
+  grafana:
+    image: grafana/grafana:13.2.7@sha256:9fd7619deb8923fc422f2183c3f82fc8dc2f668fd2b54b087336f597cfd92b0d
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    environment:
+      GF_SERVER_ROOT_URL: https://${GRAFANA_HOST:-grafana.${DASHBOARD_HOST}}/
+      GF_SERVER_ENFORCE_DOMAIN: "false"
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      # Break-glass account only: the sign-in form and basic auth are off, so it is reached by
+      # `grafana cli admin reset-admin-password` inside the container (10-monitoring.sh writes a random one).
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_SECURITY_COOKIE_SAMESITE: lax
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_SECURITY_CONTENT_SECURITY_POLICY: "true"
+      GF_SECURITY_CONTENT_SECURITY_POLICY_TEMPLATE: "script-src 'self' 'unsafe-eval' 'unsafe-inline' 'strict-dynamic' $$NONCE;object-src 'none';font-src 'self';style-src 'self' 'unsafe-inline' blob:;img-src * data:;base-uri 'self';connect-src 'self' grafana.com ws://$$ROOT_PATH wss://$$ROOT_PATH;manifest-src 'self';media-src 'none';form-action 'self' https://${AUTH_HOST};frame-ancestors 'self' https://${DASHBOARD_HOST};"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_DEFAULT_THEME: dark
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_OAUTH_AUTO_LOGIN: "true"
+      GF_AUTH_LOGIN_MAXIMUM_INACTIVE_LIFETIME_DURATION: 8h
+      GF_AUTH_LOGIN_MAXIMUM_LIFETIME_DURATION: 1d
+      GF_AUTH_SIGNOUT_REDIRECT_URL: https://${AUTH_HOST}/realms/ehimaya-staff/protocol/openid-connect/logout?client_id=ehimaya-grafana
+      GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
+      GF_AUTH_GENERIC_OAUTH_NAME: e-Himaya
+      GF_AUTH_GENERIC_OAUTH_CLIENT_ID: ehimaya-grafana
+      # Also written into Keycloak by keycloak-sync (client ehimaya-grafana); empty, the sign-in is refused.
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ${GRAFANA_OAUTH_SECRET:-}
+      GF_AUTH_GENERIC_OAUTH_SCOPES: openid profile email
+      GF_AUTH_GENERIC_OAUTH_USE_PKCE: "true"
+      GF_AUTH_GENERIC_OAUTH_AUTH_URL: https://${AUTH_HOST}/realms/ehimaya-staff/protocol/openid-connect/auth
+      GF_AUTH_GENERIC_OAUTH_TOKEN_URL: http://keycloak:8080/realms/ehimaya-staff/protocol/openid-connect/token
+      # Who signs in, and with which role: the API answers from the permissions catalogue (Admin, Viewer, or 403).
+      GF_AUTH_GENERIC_OAUTH_API_URL: http://api:8000/api/v1/monitoring/grafana-user
+      GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH: login
+      GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH: name
+      GF_AUTH_GENERIC_OAUTH_EMAIL_ATTRIBUTE_PATH: email
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: grafana_role
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT: "true"
+      GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_LOG_MODE: console
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    depends_on:
+      - prometheus
   valkey:
     ports: !reset []
   nats:
@@ -441,5 +540,6 @@ volumes:
   pgarchive:
   backupmetrics:
   prometheusdata:
+  grafanadata:
   lokidata:
   alloydata:

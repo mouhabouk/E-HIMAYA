@@ -44,6 +44,15 @@ def _n(ar: str, fr: str, en: str) -> Names:
 
 
 IDEAS: tuple[Idea, ...] = (
+    # ---------------------------------------------------------------- monitoring (Grafana, Yamen 2026-12-07)
+    Idea(
+        "grafana",
+        _n("لوحات المراقبة Grafana", "Tableaux de supervision Grafana", "Grafana monitoring dashboards"),
+        ("GRAF",),
+        "gov",
+        ("system_logs.grafana", "command.grafana", "map.room_grafana"),
+        also=(_n("الدخول إلى Grafana نفسه", "La connexion à Grafana", "Signing in to Grafana itself"),),
+    ),
     # ---------------------------------------------------------------- the open ideas wave (os)
     Idea(
         "call_cards",

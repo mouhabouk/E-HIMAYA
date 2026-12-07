@@ -204,6 +204,9 @@ services:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:?set KEYCLOAK_ADMIN_CLIENT_SECRET}
+      # The Grafana client (profile "monitoring" of compose.prod.yml): created once both are set.
+      GRAFANA_HOST: ${GRAFANA_HOST:-}
+      GRAFANA_OAUTH_SECRET: ${GRAFANA_OAUTH_SECRET:-}
     volumes:
       - ./keycloak/sync-secrets.sh:/opt/ehimaya/sync-secrets.sh:ro
     healthcheck:

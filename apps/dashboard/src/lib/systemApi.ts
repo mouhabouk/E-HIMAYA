@@ -98,8 +98,59 @@ export interface ChangeFilters {
 const clean = (v: string | undefined | null) =>
   v && v.trim() ? v.trim() : undefined;
 
+/** Where the Grafana dashboards are framed (app/modules/monitoring): each place a catalogue key. */
+export type MonitoringPlace = "technical" | "command" | "room";
+export const MONITORING_KEYS: Record<MonitoringPlace, string> = {
+  technical: "system_logs.grafana",
+  command: "command.grafana",
+  room: "map.room_grafana",
+};
+
+export interface MonitoringBoard {
+  uid: string;
+  name_ar: string;
+  name_fr: string;
+  name_en: string;
+  path: string;
+}
+
+export interface MonitoringFrames {
+  /** The public address of Grafana; null while it is not set up (GRAFANA_PUBLIC_URL). */
+  url: string | null;
+  boards: MonitoringBoard[];
+}
+
+/** A dashboard's address in a frame: kiosk (no Grafana menus), the dashboard's own theme, its refresh. */
+export function grafanaFrameUrl(
+  base: string,
+  board: MonitoringBoard,
+  dark: boolean,
+  lang: string,
+  wall = false,
+): string {
+  const url = new URL(`${base.replace(/\/+$/, "")}${board.path}`);
+  url.searchParams.set("orgId", "1");
+  url.searchParams.set("kiosk", "");
+  url.searchParams.set("theme", dark ? "dark" : "light");
+  url.searchParams.set("refresh", "30s");
+  url.searchParams.set(
+    "lang",
+    lang === "ar" ? "en-US" : lang === "fr" ? "fr-FR" : "en-US",
+  );
+  // The system already picks Prometheus and Loki: the board's own variables
+  // and links stay out of the frame, and the wall screen hides the time picker.
+  url.searchParams.set("_dash.hideVariables", "");
+  url.searchParams.set("_dash.hideLinks", "");
+  if (wall) url.searchParams.set("_dash.hideTimePicker", "");
+  return url.toString().replace(/=(&|$)/g, "$1");
+}
+
 export function systemApi(api: ApiClient) {
   return {
+    monitoringFrames: (place: MonitoringPlace, signal?: AbortSignal) =>
+      api.request<MonitoringFrames>(`/api/v1/staff/monitoring/${place}`, {
+        signal,
+      }),
     systemLogs: (f: LogFilters, signal?: AbortSignal) =>
       api.request<LogPage>(`${A}/logs`, {
         query: {
@@ -146,6 +197,8 @@ export function systemApi(api: ApiClient) {
 }
 
 export const systemKeys = {
+  monitoring: (place: MonitoringPlace) =>
+    ["system", "monitoring", place] as const,
   logs: (f: LogFilters) => ["system", "logs", f] as const,
   logSummary: (hours: number) => ["system", "logs", "summary", hours] as const,
   changes: (f: ChangeFilters) => ["system", "changes", f] as const,

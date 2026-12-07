@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import { useAuth } from "../context/auth";
 import { useServices } from "../context/services";
 import { ErrorBox, Loading } from "../components/Feedback";
+import { GrafanaFrame } from "../components/GrafanaFrame";
 import { Bars, Clock, DirectiveForm, DirectiveItem, FigureTiles, LevelPill, Panel, SimBadge } from "../components/crisis/CrisisBits";
 import { crisisKeys, flatten, type Axis } from "../lib/crisis";
 import { displayName, isSimulated } from "../lib/crisisText";
@@ -311,6 +312,9 @@ export function CommandPage() {
             ))}
         </div>
       </section>
+
+      {/* The platform pulse (Grafana, catalogue key command.grafana): the health of reception and services. */}
+      <GrafanaFrame place="command" height={640} />
 
       {issuing && (
         <div className="ops-drawer" role="dialog" aria-modal="false" aria-label={t("crisis.directive.new")}>

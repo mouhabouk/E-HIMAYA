@@ -15839,5 +15839,19 @@
   "idle": {
     "warning": "No activity for a while: the session will close in {{seconds}} seconds and the second factor will be asked again.",
     "stay": "Stay signed in"
+  },
+  "grafana": {
+    "title": "Monitoring dashboards (Grafana)",
+    "boards": "Dashboards",
+    "signIn": "Sign in to Grafana",
+    "reload": "Reload",
+    "open": "Open in a window",
+    "off": "Monitoring is not running on this server (profile monitoring and GRAFANA_PUBLIC_URL).",
+    "note": "Data from Prometheus (and Loki for logs). The first time, press «Sign in to Grafana» once: single sign-on opens in a window of its own, then the dashboard comes back here.",
+    "tab": "Monitoring dashboards",
+    "logsTab": "Logs",
+    "theme": "Background",
+    "dark": "Dark",
+    "light": "Day"
   }
 }

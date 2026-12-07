@@ -64,6 +64,7 @@ async def create_report(
         raise
     if created:
         metrics.REPORT_INGEST_SECONDS.labels(reporter_kind=reporter.kind.value).observe(time.perf_counter() - started)
+        metrics.REPORTS_RECEIVED.labels(category=str(row.report.category), reporter_kind=reporter.kind.value).inc()
         if row.report.verification_reason is not None:
             metrics.REPORTS_FLAGGED.labels(reason=row.report.verification_reason).inc()
     if not created:

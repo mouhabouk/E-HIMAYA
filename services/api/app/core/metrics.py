@@ -73,6 +73,27 @@ REPORTS_FLAGGED = Counter(
     ["reason"],
     registry=REGISTRY,
 )
+# The monitoring dashboards (Grafana, infra/grafana): every answer, by area of the API (the first segments of its
+# route template, never the path itself), method and status class; and how long the answers took.
+HTTP_REQUESTS = Counter(
+    "ehimaya_http_requests_total",
+    "Answers of the API, by area (route group), method and status class (2xx, 3xx, 4xx, 5xx).",
+    ["area", "method", "code"],
+    registry=REGISTRY,
+)
+HTTP_REQUEST_SECONDS = Histogram(
+    "ehimaya_http_request_duration_seconds",
+    "Time to answer a request, by area (route group).",
+    ["area"],
+    buckets=(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0),
+    registry=REGISTRY,
+)
+REPORTS_RECEIVED = Counter(
+    "ehimaya_reports_received_total",
+    "New reports stored (POST /api/v1/reports), by category and reporter kind.",
+    ["category", "reporter_kind"],
+    registry=REGISTRY,
+)
 MEDIA_QUARANTINED = Counter(
     "ehimaya_media_quarantined_total",
     "Uploaded media quarantined by the verification worker, by reason.",
@@ -89,6 +110,29 @@ SELECT 'notify', count(*), coalesce(extract(epoch FROM now() - min(created_at)),
 UNION ALL
 SELECT 'ai', count(*), 0 FROM ai.analysis WHERE state IN ('pending', 'running')
 """
+
+
+_METHODS = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
+_GROUPED = {"staff", "admin", "public", "field", "crew"}
+
+
+def area_of(route: str) -> str:
+    """The area of a route template: ``/api/v1/staff/crisis/{id}`` → ``staff/crisis``, ``/api/v1/reports`` →
+    ``reports``, ``/health/live`` → ``health``. Bounded by the routes of the code (an unknown path is ``unmatched``)."""
+    if route == "unmatched":
+        return route
+    parts = [p for p in route.split("/") if p and not p.startswith("{")]
+    if parts[:2] == ["api", "v1"]:
+        parts = parts[2:]
+    if not parts:
+        return "root"
+    if parts[0].lstrip("@") in _GROUPED and len(parts) > 1:
+        return f"{parts[0].lstrip('@')}/{parts[1]}"
+    return parts[0].lstrip("@")
+
+
+def method_of(method: str) -> str:
+    return method if method in _METHODS else "other"
 
 
 async def refresh_queues(session: AsyncSession) -> None:
