@@ -723,7 +723,7 @@ $KC add-roles -r ehimaya-staff --uusername service-account-ehimaya-account-admin
 | `routing` | Valhalla 3.9.1 + خريطة تونس (Geofabrik) | حساب المسارات والوقت إلى الموقع | تنزيل الخريطة وبناؤها مرة واحدة |
 | `terrain` | نموذج التضاريس Copernicus GLO-90 | انتشار الحرائق واتجاه الجريان | نحو 115 MB |
 | `sim` **[SIM]** | محاكيات البث والمكالمات | العروض والتجارب فقط | — |
-| `monitoring` | Prometheus 3.5 و Alertmanager 0.28.1 و node-exporter 1.9.1 | الإنتاج (القسم 11.6) | خفيف |
+| `monitoring` | Prometheus و Alertmanager و `backup-metrics` (node-exporter لمقاييس النسخ الاحتياطي) | الإنتاج (القسم 11.6) | خفيف |
 
 ```bash
 docker compose --env-file .env -f infra/compose.yml --profile ai up -d
@@ -1117,13 +1117,30 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml ru
 
 ### 11.6 المراقبة
 
+بالسكربت: `scripts/install/10-monitoring.sh`. يدويا:
+
 ```bash
 mkdir -p infra/monitoring/secrets
 grep '^METRICS_TOKEN=' .env | cut -d= -f2- > infra/monitoring/secrets/metrics_token
 grep '^MEDIAMTX_API_PASSWORD=' .env | cut -d= -f2- > infra/monitoring/secrets/mediamtx_api_password
 chmod 0400 infra/monitoring/secrets/*
+sudo chown 65534:65534 infra/monitoring/secrets/*      # Prometheus يعمل بالمستخدم nobody داخل حاويته
 docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --profile monitoring up -d
 ```
+
+التحقق: كل أهداف Prometheus بحالة `up` (الخدمات `prometheus` و `alertmanager` و `backup-metrics`):
+
+```bash
+docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --profile monitoring exec -T prometheus \
+  wget -qO- http://localhost:9090/api/v1/targets | python3 -c 'import json,sys; [print(t["labels"]["job"], t["health"], t["lastError"][:80]) for t in json.load(sys.stdin)["data"]["activeTargets"]]'
+```
+
+#### دعم تقني (القسم 11.6)
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| أهداف `api` و `worker`: `unable to read authorization credentials`، و `mediamtx`: `unable to read basic auth password` | ملفا الأسرار 0400 يملكهما مستخدم الخادم، وPrometheus يعمل بالمستخدم `nobody` (65534) | `sudo chown 65534:65534 infra/monitoring/secrets/*` (تبقى 0400)، وبعد نصف دقيقة الأهداف `up`؛ السكربت 10 الحالي يفعل ذلك |
+| السكربت 10 لا يُظهر `node-exporter` | الخدمة اسمها `backup-metrics` (مقاييس النسخ الاحتياطي فقط) | لا شيء: تُفحص بـ `ps backup-metrics` |
 
 قواعد التنبيه في `infra/monitoring/alerts.yml` (منها `WalArchiveLag` و `BaseBackupMissing`)، ووجهة الإشعار في
 `infra/monitoring/alertmanager.yml`.
