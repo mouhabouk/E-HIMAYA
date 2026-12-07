@@ -200,7 +200,8 @@
 | `liaison.agreement` | `partners_agreement` |
 | `liaison.party` | `partners_party` |
 | `liaison.share` و`liaison.inbound` | `partners_exchange` (الاتجاه خارج/داخل) |
-| الحادثة، الطلبات (PTN-01)، التكليفات، تعليمات الأزمة | `opscentres_incident`، `opscentres_request` (يتّسع إلى جهة↔جهة↔قاعة بأحداث حالته)، `opscentres_assignment`، `opscentres_directive` |
+| الحادثة، التكليفات، تعليمات الأزمة | `opscentres_incident`، `opscentres_assignment`، `opscentres_directive` |
+| `liaison.share` و`liaison.inbound` عبر الربط الآلي (PTN-01)، ومواقع الفرق `partner_body_requests.teams` (PTN-03) | `partners.request` (الاتجاه داخل/خارج، النوع share/notify/incident/support، و`ext_ref` = معرّف المشاركة أو `req-<id>`)، ومواقع الفرق `partners.team` داخل الطلب؛ `opscentres_request` لا يتّسع (2026-12-07) |
 | مكالمات القاعة | `partners_call` محلي فقط |
 
 - **الهوية:** جدول واحد في نواة المنصة `ir_link` (model, res_id, source, ext_id) يربط السجل المحلي بمعرّف المنظومة المتكاملة؛ السجل الذي لا سطر له فيه محلي. الجسر يكتب الربط بـ `PUT /api/sync/link/<model>/integrated/<ext_id>` (مدير المنظومة فقط)، وقراءة السجل تعيد `_link`؛ والسجل المربوط لا يتغيّر إلا عبر الجسر.
