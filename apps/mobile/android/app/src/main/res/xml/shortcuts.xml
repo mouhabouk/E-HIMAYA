@@ -21,7 +21,7 @@
         android:shortcutLongLabel="@string/shortcut_sos_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="tn.ehimaya.app"
+            android:targetPackage="tn.ehimaya.citoyen"
             android:targetClass="tn.ehimaya.app.MainActivity">
             <extra android:name="shortcut" android:value="sos_message" />
         </intent>
@@ -34,7 +34,7 @@
         android:shortcutLongLabel="@string/shortcut_report_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="tn.ehimaya.app"
+            android:targetPackage="tn.ehimaya.citoyen"
             android:targetClass="tn.ehimaya.app.MainActivity">
             <extra android:name="shortcut" android:value="report" />
         </intent>

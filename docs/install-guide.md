@@ -1814,6 +1814,7 @@ curl -sSIL http://api.site.himaya/health/ready | grep -iE '^(HTTP|location)'
 | النتيجة | المعنى | ما تفعله |
 |---|---|---|
 | `Invalid parameter: redirect_uri` | عنوان اللوحة أو البوابة غير مسجّل في عميل Keycloak | Keycloak، الفضاء `ehimaya-staff` (والبوابة `ehimaya-public`)، Clients، عميل اللوحة: Valid redirect URIs = `https://<DASHBOARD_HOST>/*` و Web origins = `https://<DASHBOARD_HOST>` (`docs/deploy-production.md`) |
+| `Invalid parameter: redirect_uri` عند الدخول من تطبيق المواطن على الهاتف | عميل `ehimaya-mobile` ما زال يحمل رابط العودة القديم `tn.ehimaya.app:/oauth2redirect` (تثبيت سابق لـ 2026-12-07، حين صار معرّف التطبيق `tn.ehimaya.citoyen`) | أعد `scripts/install/09-production-deploy.sh` (الخطوة 6/7 تضبطه)، أو يدويًا: Keycloak، الفضاء `ehimaya-public`، Clients، `ehimaya-mobile`: Valid redirect URIs = `tn.ehimaya.citoyen:/oauth2redirect` |
 | `400` من الواجهة البرمجية مع `detail` | معطيات ناقصة أو بصيغة خاطئة | اقرأ `detail`: يسمّي الحقل |
 
 #### 19.5.5 `401 Unauthorized`
