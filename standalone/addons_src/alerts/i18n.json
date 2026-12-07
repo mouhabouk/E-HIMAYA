@@ -1,0 +1,526 @@
+{
+ "Consignes": {
+  "en": "Instructions (French)",
+  "fr": "Consignes"
+ },
+ "Texte": {
+  "en": "Text (French)",
+  "fr": "Texte"
+ },
+ "Titre": {
+  "en": "Title (French)",
+  "fr": "Titre"
+ },
+ "آخر من عدّله": {
+  "en": "Last edited by",
+  "fr": "Dernière modification par"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أمطار غزيرة": {
+  "en": "Heavy rain",
+  "fr": "Fortes pluies"
+ },
+ "أنشأه": {
+  "en": "Created by",
+  "fr": "Créé par"
+ },
+ "إشعار أو تنبيه": {
+  "en": "Notice or alert",
+  "fr": "Avis ou alerte"
+ },
+ "إشعار إعلامي": {
+  "en": "Information notice",
+  "fr": "Avis d'information"
+ },
+ "إلغاء": {
+  "en": "Cancel",
+  "fr": "Annuler"
+ },
+ "اطّلع عليه بعد النشر": {
+  "en": "Seen after publication by",
+  "fr": "Vue après publication par"
+ },
+ "اطّلعت عليه بعد النشر": {
+  "en": "I saw it after publication",
+  "fr": "Je l'ai vue après publication"
+ },
+ "الأطباء": {
+  "en": "Doctors",
+  "fr": "Les médecins"
+ },
+ "الإخلاء": {
+  "en": "Evacuation",
+  "fr": "Évacuation"
+ },
+ "الإرسال": {
+  "en": "Sending",
+  "fr": "Envoi"
+ },
+ "الإشعارات الإعلامية والتنبيهات الجغرافية العاجلة بمراجعة شخص ثان، توزيعها وصندوق المواطن، وتصديرها CAP 1.2": {
+  "en": "Information notices and urgent geographic alerts with second-person review, their distribution and the citizen inbox, and their CAP 1.2 export",
+  "fr": "Avis d'information et alertes géographiques urgentes avec revue par une seconde personne, leur diffusion et la boîte du citoyen, et leur export CAP 1.2"
+ },
+ "الإلغاء": {
+  "en": "Cancellation",
+  "fr": "Annulation"
+ },
+ "الاحتماء": {
+  "en": "Shelter",
+  "fr": "S'abriter"
+ },
+ "الاستجابة (CAP)": {
+  "en": "Response (CAP)",
+  "fr": "Réponse (CAP)"
+ },
+ "الاستعجال (CAP)": {
+  "en": "Urgency (CAP)",
+  "fr": "Urgence (CAP)"
+ },
+ "الاستعداد": {
+  "en": "Prepare",
+  "fr": "Se préparer"
+ },
+ "الانتهاء": {
+  "en": "Expiry",
+  "fr": "Expiration"
+ },
+ "البريد": {
+  "en": "E-mail",
+  "fr": "E-mail"
+ },
+ "التجنب": {
+  "en": "Avoid",
+  "fr": "Éviter"
+ },
+ "التطبيق": {
+  "en": "Application",
+  "fr": "Application"
+ },
+ "التطبيق، رسائل قصيرة، البريد": {
+  "en": "App, SMS, e-mail",
+  "fr": "Application, SMS, e-mail"
+ },
+ "التقييم": {
+  "en": "Assessment",
+  "fr": "Évaluation"
+ },
+ "التنبيه": {
+  "en": "Alert",
+  "fr": "L'alerte"
+ },
+ "التنفيذ": {
+  "en": "Execute",
+  "fr": "Exécuter"
+ },
+ "الجمهور": {
+  "en": "Audience",
+  "fr": "Public"
+ },
+ "الجميع": {
+  "en": "Everyone",
+  "fr": "Tous"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحساب": {
+  "en": "Account",
+  "fr": "Compte"
+ },
+ "الحساب المستهدف": {
+  "en": "Target account",
+  "fr": "Compte destinataire"
+ },
+ "الخطر": {
+  "en": "Hazard",
+  "fr": "Risque"
+ },
+ "الخطورة": {
+  "en": "Severity",
+  "fr": "Gravité"
+ },
+ "الرسالة": {
+  "en": "Message",
+  "fr": "Message"
+ },
+ "العنوان": {
+  "en": "Address",
+  "fr": "Adresse"
+ },
+ "الغرض": {
+  "en": "Purpose",
+  "fr": "Objet"
+ },
+ "الفئة": {
+  "en": "Category",
+  "fr": "Catégorie"
+ },
+ "القناة": {
+  "en": "Channel",
+  "fr": "Le canal"
+ },
+ "القنوات": {
+  "en": "Channels",
+  "fr": "Canaux"
+ },
+ "المتابعة": {
+  "en": "Follow-up",
+  "fr": "Suivi"
+ },
+ "المتطوعون": {
+  "en": "Volunteers",
+  "fr": "Les volontaires"
+ },
+ "المركز: الطول": {
+  "en": "Centre: longitude",
+  "fr": "Centre : longitude"
+ },
+ "المركز: العرض": {
+  "en": "Centre: latitude",
+  "fr": "Centre : latitude"
+ },
+ "المستلمون": {
+  "en": "Recipients",
+  "fr": "Destinataires"
+ },
+ "المعتمدية": {
+  "en": "Delegation",
+  "fr": "La délégation"
+ },
+ "المعرّف": {
+  "en": "Identifier",
+  "fr": "Identifiant"
+ },
+ "المنطقة": {
+  "en": "Zone",
+  "fr": "Zone"
+ },
+ "الموضوع": {
+  "en": "Subject",
+  "fr": "Objet"
+ },
+ "النسخة": {
+  "en": "Version",
+  "fr": "Version"
+ },
+ "النشر": {
+  "en": "Publish",
+  "fr": "Publier"
+ },
+ "النص": {
+  "en": "Text",
+  "fr": "Texte"
+ },
+ "النوع": {
+  "en": "Kind",
+  "fr": "Nature"
+ },
+ "الوضع": {
+  "en": "Situation",
+  "fr": "Situation"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "اليقين (CAP)": {
+  "en": "Certainty (CAP)",
+  "fr": "Certitude (CAP)"
+ },
+ "بحر هائج": {
+  "en": "Rough sea",
+  "fr": "Mer agitée"
+ },
+ "تجربة": {
+  "en": "Test",
+  "fr": "Essai"
+ },
+ "تسرّب مواد خطرة": {
+  "en": "Hazardous materials leak",
+  "fr": "Fuite de matières dangereuses"
+ },
+ "تكوين": {
+  "en": "Training",
+  "fr": "Formation"
+ },
+ "تم": {
+  "en": "Done",
+  "fr": "Fait"
+ },
+ "تنبيه": {
+  "en": "Alert",
+  "fr": "Alerte"
+ },
+ "تنبيه جغرافي عاجل": {
+  "en": "Urgent geographic alert",
+  "fr": "Alerte géographique urgente"
+ },
+ "توزيع على قناة": {
+  "en": "Distribution on a channel",
+  "fr": "Diffusion sur un canal"
+ },
+ "توعية": {
+  "en": "Awareness",
+  "fr": "Sensibilisation"
+ },
+ "تُرك": {
+  "en": "Dropped",
+  "fr": "Abandonné"
+ },
+ "جوي": {
+  "en": "Weather",
+  "fr": "Météo"
+ },
+ "حذف المسودة": {
+  "en": "Delete the draft",
+  "fr": "Supprimer le brouillon"
+ },
+ "حريق غابات": {
+  "en": "Forest fire",
+  "fr": "Feu de forêt"
+ },
+ "حساب واحد": {
+  "en": "One account",
+  "fr": "Un seul compte"
+ },
+ "خطر": {
+  "en": "Hazard",
+  "fr": "Danger"
+ },
+ "دائرة حول نقطة": {
+  "en": "Circle around a point",
+  "fr": "Cercle autour d'un point"
+ },
+ "رسائل قصيرة": {
+  "en": "SMS",
+  "fr": "SMS"
+ },
+ "رسالة CAP": {
+  "en": "CAP message",
+  "fr": "Message CAP"
+ },
+ "رسالة في صندوق المواطن": {
+  "en": "Citizen inbox message",
+  "fr": "Message dans la boîte du citoyen"
+ },
+ "رفع التنبيه": {
+  "en": "Alert withdrawal",
+  "fr": "Levée de l'alerte"
+ },
+ "رياح قوية": {
+  "en": "Strong winds",
+  "fr": "Vents forts"
+ },
+ "رُفع التنبيه": {
+  "en": "Alert withdrawn",
+  "fr": "Alerte levée"
+ },
+ "سبب الاستعجال": {
+  "en": "Reason for urgency",
+  "fr": "Motif de l'urgence"
+ },
+ "سبب الاستعجال (إن نشرته وحدك)": {
+  "en": "Reason for urgency (if you publish it alone)",
+  "fr": "Motif de l'urgence (si vous la publiez seul)"
+ },
+ "عاصفة رعدية": {
+  "en": "Thunderstorm",
+  "fr": "Orage"
+ },
+ "غرفة الإنشاء": {
+  "en": "Creating room",
+  "fr": "Salle de création"
+ },
+ "فعلي": {
+  "en": "Actual",
+  "fr": "Réel"
+ },
+ "فوري": {
+  "en": "Immediate",
+  "fr": "Immédiate"
+ },
+ "في الانتظار": {
+  "en": "Waiting",
+  "fr": "En attente"
+ },
+ "فيضان": {
+  "en": "Flood",
+  "fr": "Inondation"
+ },
+ "قرأتها": {
+  "en": "I have read it",
+  "fr": "Je l'ai lu"
+ },
+ "قُرئت": {
+  "en": "Read",
+  "fr": "Lu"
+ },
+ "كامل البلاد": {
+  "en": "The whole country",
+  "fr": "Tout le pays"
+ },
+ "لإشعار حساب واحد": {
+  "en": "For a notice to one account",
+  "fr": "Pour l'avis à un seul compte"
+ },
+ "لا": {
+  "en": "No",
+  "fr": "Non"
+ },
+ "لا شيء": {
+  "en": "None",
+  "fr": "Aucune"
+ },
+ "لاحق": {
+  "en": "Future",
+  "fr": "Future"
+ },
+ "للإشعار الإعلامي": {
+  "en": "For the information notice",
+  "fr": "Pour l'avis d'information"
+ },
+ "للإشعار الإعلامي؛ التنبيه للجميع": {
+  "en": "For the information notice; the alert goes to everyone",
+  "fr": "Pour l'avis d'information ; l'alerte va à tous"
+ },
+ "للتنبيه: التعليمات (تُصدَّر في CAP)": {
+  "en": "For the alert: the instructions (exported in CAP)",
+  "fr": "Pour l'alerte : les consignes (exportées en CAP)"
+ },
+ "للتنبيه: خلال الأيام التي يسمح بها الإعداد": {
+  "en": "For the alert: within the days the setting allows",
+  "fr": "Pour l'alerte : dans le nombre de jours autorisé par le paramètre"
+ },
+ "ما يفعله الناس": {
+  "en": "What people should do",
+  "fr": "Ce que les gens font"
+ },
+ "متوسطة": {
+  "en": "Medium",
+  "fr": "Moyenne"
+ },
+ "متوقع": {
+  "en": "Expected",
+  "fr": "Attendue"
+ },
+ "مرتفعة": {
+  "en": "High",
+  "fr": "Élevée"
+ },
+ "مرجّح": {
+  "en": "Likely",
+  "fr": "Probable"
+ },
+ "مسودة": {
+  "en": "Draft",
+  "fr": "Brouillon"
+ },
+ "معتمدية": {
+  "en": "Delegation",
+  "fr": "Délégation"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "ملغى": {
+  "en": "Cancelled",
+  "fr": "Annulé"
+ },
+ "ممكن": {
+  "en": "Possible",
+  "fr": "Possible"
+ },
+ "مناخي": {
+  "en": "Climate",
+  "fr": "Climat"
+ },
+ "منتهٍ": {
+  "en": "Expired",
+  "fr": "Expirée"
+ },
+ "منخفضة": {
+  "en": "Low",
+  "fr": "Faible"
+ },
+ "منشور": {
+  "en": "Published",
+  "fr": "Publiée"
+ },
+ "موجة برد": {
+  "en": "Cold wave",
+  "fr": "Vague de froid"
+ },
+ "موجة حر": {
+  "en": "Heat wave",
+  "fr": "Vague de chaleur"
+ },
+ "مُعاين": {
+  "en": "Observed",
+  "fr": "Observée"
+ },
+ "نشاط": {
+  "en": "Activity",
+  "fr": "Activité"
+ },
+ "نشر": {
+  "en": "Publish",
+  "fr": "Publier"
+ },
+ "نشره": {
+  "en": "Published by",
+  "fr": "Publiée par"
+ },
+ "نصف القطر (كم)": {
+  "en": "Radius (km)",
+  "fr": "Rayon (km)"
+ },
+ "نعم": {
+  "en": "Yes",
+  "fr": "Oui"
+ },
+ "نُشر دون شخص ثان": {
+  "en": "Published without a second person",
+  "fr": "Publiée sans seconde personne"
+ },
+ "وثيقة CAP 1.2": {
+  "en": "CAP 1.2 document",
+  "fr": "Document CAP 1.2"
+ },
+ "وقت الإلغاء": {
+  "en": "Cancellation time",
+  "fr": "Heure d'annulation"
+ },
+ "وقت الاطلاع": {
+  "en": "Time seen",
+  "fr": "Heure de la consultation"
+ },
+ "وقت النشر": {
+  "en": "Publication time",
+  "fr": "Heure de publication"
+ },
+ "ولاية": {
+  "en": "Governorate",
+  "fr": "Gouvernorat"
+ },
+ "ينتهي في": {
+  "en": "Expires on",
+  "fr": "Expire le"
+ },
+ "يوم عالمي": {
+  "en": "World day",
+  "fr": "Journée mondiale"
+ },
+ "يُرفع التنبيه عن الهواتف التي عرضته": {
+  "en": "The alert is withdrawn from the phones that showed it",
+  "fr": "L'alerte est retirée des téléphones qui l'ont affichée"
+ },
+ "يُقترح من الخطر إن بقي فارغا": {
+  "en": "Suggested from the hazard if left empty",
+  "fr": "Proposée d'après le danger si laissée vide"
+ }
+}

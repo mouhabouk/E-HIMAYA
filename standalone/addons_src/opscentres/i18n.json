@@ -1,0 +1,670 @@
+{
+ "1 إلى 5؛ تبلغ الخطورة الحرجة فتصير القيادة مركزية": {
+  "en": "1 to 5; at critical severity the command becomes central",
+  "fr": "De 1 à 5 ; à la gravité critique le commandement devient central"
+ },
+ "آليات ثقيلة": {
+  "en": "Heavy machinery",
+  "fr": "Engins lourds"
+ },
+ "أجاب": {
+  "en": "Answered by",
+  "fr": "Répondu par"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أزمة": {
+  "en": "Crisis",
+  "fr": "Crise"
+ },
+ "أصدر الأمر": {
+  "en": "Order issued by",
+  "fr": "Ordre émis par"
+ },
+ "أصدرها": {
+  "en": "Issued by",
+  "fr": "Émise par"
+ },
+ "أضافها": {
+  "en": "Added by",
+  "fr": "Ajouté par"
+ },
+ "أقرّ بها": {
+  "en": "Acknowledged by",
+  "fr": "Accusée par"
+ },
+ "أقرّت بها": {
+  "en": "Acknowledged by",
+  "fr": "Ont accusé réception"
+ },
+ "أمر التكليف": {
+  "en": "Assignment order",
+  "fr": "Ordre d'engagement"
+ },
+ "أُحيل": {
+  "en": "Referred",
+  "fr": "Transféré"
+ },
+ "أُدمج في": {
+  "en": "Merged into",
+  "fr": "Fusionné dans"
+ },
+ "أُلغي": {
+  "en": "Cancelled",
+  "fr": "Annulé"
+ },
+ "إصابات جماعية": {
+  "en": "Mass casualties",
+  "fr": "Victimes multiples"
+ },
+ "إصابة بليغة": {
+  "en": "Serious injury",
+  "fr": "Blessure grave"
+ },
+ "إضافة ولاية مشاركة": {
+  "en": "Add a participating governorate",
+  "fr": "Ajouter un gouvernorat participant"
+ },
+ "إقرار بتعليمة": {
+  "en": "Instruction acknowledgement",
+  "fr": "Accusé de réception d'une consigne"
+ },
+ "إلى الولاية": {
+  "en": "To the governorate",
+  "fr": "Au gouvernorat"
+ },
+ "إنذار كاذب": {
+  "en": "False alarm",
+  "fr": "Fausse alerte"
+ },
+ "الإقرار بالاستلام": {
+  "en": "Acknowledge",
+  "fr": "Accuser réception"
+ },
+ "الإلغاء": {
+  "en": "Cancellation",
+  "fr": "Annulation"
+ },
+ "الاستعجال": {
+  "en": "Urgency",
+  "fr": "Urgence"
+ },
+ "الانطلاق": {
+  "en": "Departure",
+  "fr": "Départ"
+ },
+ "البداية": {
+  "en": "Start",
+  "fr": "Début"
+ },
+ "التاريخ": {
+  "en": "Date",
+  "fr": "Date"
+ },
+ "التحرير": {
+  "en": "Release",
+  "fr": "Libération"
+ },
+ "التسليم": {
+  "en": "Handover",
+  "fr": "Passation"
+ },
+ "التصنيف": {
+  "en": "Classification",
+  "fr": "Classification"
+ },
+ "التعليمة": {
+  "en": "Instruction",
+  "fr": "La consigne"
+ },
+ "الحادث": {
+  "en": "Incident",
+  "fr": "L'incident"
+ },
+ "الحادث الذي يُدمج فيه": {
+  "en": "Incident to merge into",
+  "fr": "Incident d'accueil de la fusion"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحوادث وتكليف الوسائل، الدعم بين الولايات، التعليمات، المستويات العملياتية والمناوبات": {
+  "en": "Incidents and assignment of means, support between governorates, instructions, operational levels and shifts",
+  "fr": "Incidents et engagement des moyens, appui entre gouvernorats, consignes, niveaux opérationnels et permanences"
+ },
+ "الخطورة": {
+  "en": "Severity",
+  "fr": "Gravité"
+ },
+ "الدور": {
+  "en": "Role",
+  "fr": "Rôle"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "العدد": {
+  "en": "Count",
+  "fr": "Nombre"
+ },
+ "العمادة": {
+  "en": "Sector (imada)",
+  "fr": "Le secteur (imada)"
+ },
+ "العنوان": {
+  "en": "Address",
+  "fr": "Adresse"
+ },
+ "الغرفة الطالبة": {
+  "en": "Requesting room",
+  "fr": "Salle demandeuse"
+ },
+ "الفريق": {
+  "en": "Team",
+  "fr": "Équipe"
+ },
+ "القاعدة الآلية": {
+  "en": "Automatic rule",
+  "fr": "Règle automatique"
+ },
+ "المركز": {
+  "en": "Centre",
+  "fr": "Le centre"
+ },
+ "المستوى": {
+  "en": "Level",
+  "fr": "Niveau"
+ },
+ "المستوى العملياتي": {
+  "en": "Operational level",
+  "fr": "Niveau opérationnel"
+ },
+ "المستوى العملياتي للولاية": {
+  "en": "Operational level of the governorate",
+  "fr": "Niveau opérationnel du gouvernorat"
+ },
+ "المعتمدية": {
+  "en": "Delegation",
+  "fr": "La délégation"
+ },
+ "النتيجة": {
+  "en": "Result",
+  "fr": "Résultat"
+ },
+ "الهاتف": {
+  "en": "Phone",
+  "fr": "Téléphone"
+ },
+ "الوحدة": {
+  "en": "Unit",
+  "fr": "L'unité"
+ },
+ "الوحدة الحاضنة": {
+  "en": "Host unit",
+  "fr": "Unité d'accueil"
+ },
+ "الوسيلة": {
+  "en": "Means",
+  "fr": "Moyen"
+ },
+ "الوصول": {
+  "en": "Arrival",
+  "fr": "Arrivée"
+ },
+ "الولايات المعنية": {
+  "en": "Governorates concerned",
+  "fr": "Gouvernorats concernés"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "الولاية الرئيسية": {
+  "en": "Main governorate",
+  "fr": "Gouvernorat principal"
+ },
+ "الولاية المطلوبة": {
+  "en": "Governorate asked",
+  "fr": "Gouvernorat sollicité"
+ },
+ "انزلاق": {
+  "en": "Slide",
+  "fr": "Glissement"
+ },
+ "انزلاق تربة": {
+  "en": "Landslide",
+  "fr": "Glissement de terrain"
+ },
+ "انهيار مبنى": {
+  "en": "Building collapse",
+  "fr": "Effondrement d'immeuble"
+ },
+ "بئر": {
+  "en": "Well",
+  "fr": "Puits"
+ },
+ "تحديد مستوى القيادة": {
+  "en": "Set the command level",
+  "fr": "Fixer le niveau de commandement"
+ },
+ "تسرب أثناء النقل": {
+  "en": "Leak in transport",
+  "fr": "Fuite pendant le transport"
+ },
+ "تسرب صناعي": {
+  "en": "Industrial leak",
+  "fr": "Fuite industrielle"
+ },
+ "تسرب غاز": {
+  "en": "Gas leak",
+  "fr": "Fuite de gaz"
+ },
+ "تسرب كيميائي": {
+  "en": "Chemical leak",
+  "fr": "Fuite chimique"
+ },
+ "تصنيفات الصنف وحدها، أو «أخرى»": {
+  "en": "The type's own classes only, or «Other»",
+  "fr": "Les classes du type seulement, ou « Autre »"
+ },
+ "تعليمة": {
+  "en": "Instruction",
+  "fr": "Consigne"
+ },
+ "تكليف": {
+  "en": "Assignment",
+  "fr": "Engagement"
+ },
+ "جارية": {
+  "en": "Ongoing",
+  "fr": "En cours"
+ },
+ "جهوي": {
+  "en": "Regional",
+  "fr": "Régional"
+ },
+ "جهوية": {
+  "en": "Regional",
+  "fr": "Régional"
+ },
+ "حادث": {
+  "en": "Incident",
+  "fr": "Incident"
+ },
+ "حادث سكة حديدية": {
+  "en": "Railway accident",
+  "fr": "Accident ferroviaire"
+ },
+ "حادث طريق": {
+  "en": "Road accident",
+  "fr": "Accident de la route"
+ },
+ "حادث مرور": {
+  "en": "Road accident",
+  "fr": "Accident de la route"
+ },
+ "حادث نقل مواد خطرة": {
+  "en": "Hazardous materials transport accident",
+  "fr": "Accident de transport de matières dangereuses"
+ },
+ "حالة صحية": {
+  "en": "Medical emergency",
+  "fr": "Urgence médicale"
+ },
+ "حالة قلبية": {
+  "en": "Cardiac emergency",
+  "fr": "Urgence cardiaque"
+ },
+ "حدده": {
+  "en": "Set by",
+  "fr": "Fixé par"
+ },
+ "حريق": {
+  "en": "Fire",
+  "fr": "Incendie"
+ },
+ "حريق سكني": {
+  "en": "House fire",
+  "fr": "Incendie d'habitation"
+ },
+ "حريق صناعي": {
+  "en": "Industrial fire",
+  "fr": "Incendie industriel"
+ },
+ "حريق غابات": {
+  "en": "Forest fire",
+  "fr": "Feu de forêt"
+ },
+ "حريق مركبة": {
+  "en": "Vehicle fire",
+  "fr": "Feu de véhicule"
+ },
+ "حريق مزروعات": {
+  "en": "Crop fire",
+  "fr": "Feu de cultures"
+ },
+ "حُرر": {
+  "en": "Released",
+  "fr": "Libéré"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "داعمة": {
+  "en": "Supporting",
+  "fr": "En appui"
+ },
+ "دمج في حادث آخر": {
+  "en": "Merge into another incident",
+  "fr": "Fusionner dans un autre incident"
+ },
+ "رئيس المناوبة": {
+  "en": "Shift leader",
+  "fr": "Chef de permanence"
+ },
+ "رمز الغرفة الطالبة": {
+  "en": "Requesting room code",
+  "fr": "Code de la salle demandeuse"
+ },
+ "رمز الوسيلة أو تسميتها؛ لا تُكلف الوسيلة نفسها مرتين في آن واحد": {
+  "en": "Code or name of the means; a means is never assigned twice at the same time",
+  "fr": "Code ou désignation du moyen ; un moyen n'est jamais engagé deux fois en même temps"
+ },
+ "رُفض": {
+  "en": "Refused",
+  "fr": "Refusé"
+ },
+ "زورق": {
+  "en": "Boat",
+  "fr": "Embarcation"
+ },
+ "سبب مستوى القيادة": {
+  "en": "Reason for the command level",
+  "fr": "Motif du niveau de commandement"
+ },
+ "سد أو بحيرة": {
+  "en": "Dam or lake",
+  "fr": "Barrage ou lac"
+ },
+ "سقوط صخور": {
+  "en": "Rockfall",
+  "fr": "Chute de pierres"
+ },
+ "سيارة إسعاف": {
+  "en": "Ambulance",
+  "fr": "Ambulance"
+ },
+ "سيل جارف": {
+  "en": "Flash flood",
+  "fr": "Crue torrentielle"
+ },
+ "شاحنة إطفاء": {
+  "en": "Fire engine",
+  "fr": "Camion d'incendie"
+ },
+ "شاطئ": {
+  "en": "Beach",
+  "fr": "Plage"
+ },
+ "صادرة": {
+  "en": "Issued",
+  "fr": "Émise"
+ },
+ "صدر الأمر": {
+  "en": "Order issued",
+  "fr": "Ordre émis"
+ },
+ "صهريج ماء": {
+  "en": "Water tanker",
+  "fr": "Citerne d'eau"
+ },
+ "طائرة مسيّرة": {
+  "en": "Drone",
+  "fr": "Drone"
+ },
+ "طلب الدعم": {
+  "en": "Support request",
+  "fr": "La demande d'appui"
+ },
+ "طلب دعم بين الولايات": {
+  "en": "Support request between governorates",
+  "fr": "Demande d'appui entre gouvernorats"
+ },
+ "طلبه": {
+  "en": "Requested by",
+  "fr": "Demandé par"
+ },
+ "عاجلة": {
+  "en": "Urgent",
+  "fr": "Urgente"
+ },
+ "عادي": {
+  "en": "Normal",
+  "fr": "Normal"
+ },
+ "عادية": {
+  "en": "Normal",
+  "fr": "Normale"
+ },
+ "عدد الأعوان": {
+  "en": "Number of staff",
+  "fr": "Nombre d'agents"
+ },
+ "عولج": {
+  "en": "Handled",
+  "fr": "Traité"
+ },
+ "غرق": {
+  "en": "Drowning",
+  "fr": "Noyade"
+ },
+ "غيرها": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "فارغ: إلى كل الولايات": {
+  "en": "Empty: to every governorate",
+  "fr": "Vide : à tous les gouvernorats"
+ },
+ "فتحه": {
+  "en": "Opened by",
+  "fr": "Ouvert par"
+ },
+ "فورية": {
+  "en": "Immediate",
+  "fr": "Immédiate"
+ },
+ "في الطريق": {
+  "en": "On the way",
+  "fr": "En route"
+ },
+ "في المكان": {
+  "en": "On scene",
+  "fr": "Sur place"
+ },
+ "فيضان": {
+  "en": "Flood",
+  "fr": "Inondation"
+ },
+ "فيضان حضري": {
+  "en": "Urban flood",
+  "fr": "Inondation urbaine"
+ },
+ "فيضان وادٍ": {
+  "en": "River flood",
+  "fr": "Crue d'oued"
+ },
+ "قبول وتكليف وحدة": {
+  "en": "Accept and assign a unit",
+  "fr": "Accepter et engager une unité"
+ },
+ "قيادة محددة يدويا": {
+  "en": "Command set by hand",
+  "fr": "Commandement fixé manuellement"
+ },
+ "قُبل": {
+  "en": "Accepted",
+  "fr": "Accepté"
+ },
+ "كارثة": {
+  "en": "Disaster",
+  "fr": "Catastrophe"
+ },
+ "محضر التسليم": {
+  "en": "Handover report",
+  "fr": "Procès-verbal de passation"
+ },
+ "محلي": {
+  "en": "Local",
+  "fr": "Local"
+ },
+ "مدمج": {
+  "en": "Merged",
+  "fr": "Fusionné"
+ },
+ "مركز عمليات": {
+  "en": "Operations centre",
+  "fr": "Centre des opérations"
+ },
+ "مركزية": {
+  "en": "Central",
+  "fr": "Central"
+ },
+ "مستوى القيادة": {
+  "en": "Command level",
+  "fr": "Niveau de commandement"
+ },
+ "مسودة": {
+  "en": "Draft",
+  "fr": "Brouillon"
+ },
+ "مشاركة": {
+  "en": "Participating",
+  "fr": "Participant"
+ },
+ "مطفأة كبيرة": {
+  "en": "Large extinguisher",
+  "fr": "Grand extincteur"
+ },
+ "مغلق": {
+  "en": "Closed",
+  "fr": "Clôturé"
+ },
+ "مغلقة": {
+  "en": "Closed",
+  "fr": "Clôturée"
+ },
+ "مفتوح": {
+  "en": "Open",
+  "fr": "Ouvert"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "ملاحظة الجواب": {
+  "en": "Answer note",
+  "fr": "Note de la réponse"
+ },
+ "من الموقع؛ تقود غرفتها الحادث": {
+  "en": "From the location; its room leads the incident",
+  "fr": "D'après la position ; sa salle dirige l'incident"
+ },
+ "مناوبة": {
+  "en": "Shift",
+  "fr": "Permanence"
+ },
+ "منذ": {
+  "en": "Since",
+  "fr": "Depuis"
+ },
+ "مُسلَّمة": {
+  "en": "Handed over",
+  "fr": "Remise"
+ },
+ "نجدة عاجلة": {
+  "en": "Urgent rescue",
+  "fr": "Secours urgent"
+ },
+ "نص التعليمة": {
+  "en": "Instruction text",
+  "fr": "Texte de la consigne"
+ },
+ "نوع الوسيلة": {
+  "en": "Means type",
+  "fr": "Type de moyen"
+ },
+ "هاتف رئيس الفريق": {
+  "en": "Team leader's phone",
+  "fr": "Téléphone du chef d'équipe"
+ },
+ "وحدات جاهزة": {
+  "en": "Units ready",
+  "fr": "Unités prêtes"
+ },
+ "وسيلة إنقاذ": {
+  "en": "Rescue means",
+  "fr": "Moyen de sauvetage"
+ },
+ "وسيلة قيادة": {
+  "en": "Command vehicle",
+  "fr": "Moyen de commandement"
+ },
+ "وطني": {
+  "en": "National",
+  "fr": "National"
+ },
+ "وقت الأمر": {
+  "en": "Order time",
+  "fr": "Heure de l'ordre"
+ },
+ "وقت الإصدار": {
+  "en": "Issue time",
+  "fr": "Heure d'émission"
+ },
+ "وقت الإضافة": {
+  "en": "Time added",
+  "fr": "Heure d'ajout"
+ },
+ "وقت الإغلاق": {
+  "en": "Time closed",
+  "fr": "Heure de clôture"
+ },
+ "وقت الإقرار": {
+  "en": "Acknowledgement time",
+  "fr": "Heure de l'accusé"
+ },
+ "وقت الجواب": {
+  "en": "Answer time",
+  "fr": "Heure de la réponse"
+ },
+ "وقت الطلب": {
+  "en": "Request time",
+  "fr": "Heure de la demande"
+ },
+ "وقت الفتح": {
+  "en": "Opening time",
+  "fr": "Heure d'ouverture"
+ },
+ "ولاية مشاركة في حادث": {
+  "en": "Governorate taking part in an incident",
+  "fr": "Gouvernorat participant à un incident"
+ },
+ "ينتظر الجواب": {
+  "en": "Awaiting answer",
+  "fr": "En attente de réponse"
+ }
+}

@@ -123,7 +123,7 @@
   // ------------------------------------------------------------------ server
   async function api(path, opts = {}) {
     const r = await fetch(path, { method: opts.method || 'GET', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-EH': '1' }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+      headers: { 'Content-Type': 'application/json', 'X-EH': '1', 'X-Lang': S.lang }, body: opts.body ? JSON.stringify(opts.body) : undefined });
     const data = r.headers.get('content-type')?.includes('json') ? await r.json() : null;
     if (r.status === 401 && !opts.quiet) { location.hash = '#/login'; throw new Error('401'); }
     if (!r.ok) throw new Error((data && (data.error || data.detail)) || r.statusText);
@@ -431,7 +431,7 @@
 
   // ------------------------------------------------------------------ a system: overview, list, form
   const fieldsCache = {};
-  async function fieldsOf(model) { return (fieldsCache[model] ||= await api(`/api/m/${model}/fields`)); }
+  async function fieldsOf(model) { const k = `${S.lang}:${model}`; return (fieldsCache[k] ||= await api(`/api/m/${model}/fields`)); }  // the labels follow the language
   function appMenus(app, cur) {
     const m = [{ href: `#/app/${app.key}`, label: t('overview'), on: !cur }];
     app.menus.forEach((x) => m.push({ href: `#/app/${app.key}/${x.model}`, label: nm(x.name), on: cur === x.model }));
@@ -496,7 +496,7 @@
     void byf;
   }
   const xhr = async (path, body, headers) => {
-    const r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'X-EH': '1', ...headers }, body });
+    const r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'X-EH': '1', 'X-Lang': S.lang, ...headers }, body });
     const data = await r.json().catch(() => null);
     if (!r.ok) throw new Error((data && (data.error || data.detail)) || r.statusText);
     return data;

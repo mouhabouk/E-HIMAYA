@@ -1,0 +1,334 @@
+{
+ "أحمر": {
+  "en": "Red",
+  "fr": "Rouge"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أخضر": {
+  "en": "Green",
+  "fr": "Vert"
+ },
+ "أشهر الموسم": {
+  "en": "Season months",
+  "fr": "Mois de la saison"
+ },
+ "أصفر": {
+  "en": "Yellow",
+  "fr": "Jaune"
+ },
+ "أقرّه": {
+  "en": "Acknowledged by",
+  "fr": "Confirmée par"
+ },
+ "أقصى حرارة °C": {
+  "en": "Maximum temperature °C",
+  "fr": "Température maximale °C"
+ },
+ "أقصى نقاط الحالات": {
+  "en": "Maximum case points",
+  "fr": "Maximum des points des cas"
+ },
+ "أمواج": {
+  "en": "Waves",
+  "fr": "Vagues"
+ },
+ "أُقرّ": {
+  "en": "Acknowledged",
+  "fr": "Confirmée"
+ },
+ "أُنقذ": {
+  "en": "Rescued",
+  "fr": "Sauvé"
+ },
+ "إقرار": {
+  "en": "Acknowledge",
+  "fr": "Confirmer"
+ },
+ "إنقاذ": {
+  "en": "Rescue",
+  "fr": "Sauvetage"
+ },
+ "اتجاه الرياح (من)": {
+  "en": "Wind direction (from)",
+  "fr": "Direction du vent (provenance)"
+ },
+ "اتجاه عرض البحر (درجة)": {
+  "en": "Offshore direction (degrees)",
+  "fr": "Direction du large (degrés)"
+ },
+ "الأشخاص": {
+  "en": "People",
+  "fr": "Personnes"
+ },
+ "الأمواج (م)": {
+  "en": "Waves (m)",
+  "fr": "Houle (m)"
+ },
+ "الإقرار": {
+  "en": "Acknowledgement",
+  "fr": "Confirmation"
+ },
+ "الاكتظاظ": {
+  "en": "Crowd",
+  "fr": "Affluence"
+ },
+ "التيار (كم/س)": {
+  "en": "Current (km/h)",
+  "fr": "Courant (km/h)"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحر (°C)": {
+  "en": "Heat (°C)",
+  "fr": "Chaleur (°C)"
+ },
+ "الحراسة": {
+  "en": "Guarding",
+  "fr": "Surveillance"
+ },
+ "الحراسة إلى": {
+  "en": "Guarded until",
+  "fr": "Surveillance jusqu'à"
+ },
+ "الحراسة من": {
+  "en": "Guarded from",
+  "fr": "Surveillance de"
+ },
+ "الخطر": {
+  "en": "Hazard",
+  "fr": "Risque"
+ },
+ "الراية": {
+  "en": "Flag",
+  "fr": "Drapeau"
+ },
+ "الرياح (كم/س)": {
+  "en": "Wind (km/h)",
+  "fr": "Vent (km/h)"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "السبّاحون المنقذون": {
+  "en": "Lifeguards",
+  "fr": "Maîtres-nageurs sauveteurs"
+ },
+ "السن": {
+  "en": "Age",
+  "fr": "Âge"
+ },
+ "الشاطئ": {
+  "en": "Beach",
+  "fr": "La plage"
+ },
+ "الشواطئ وحراستها ورايتها، ظروف البحر اليومية وخطر الغرق المحسوب بقواعد معلنة، تنبيهات الشواطئ، وعمليات الإنقاذ": {
+  "en": "Beaches, their guarding and flag, daily sea conditions and the drowning risk computed by published rules, beach alerts and rescues",
+  "fr": "Les plages, leur surveillance et leur drapeau, les conditions de mer quotidiennes et le risque de noyade calculé par des règles publiées, les alertes plage et les sauvetages"
+ },
+ "العوامل": {
+  "en": "Factors",
+  "fr": "Facteurs"
+ },
+ "القواعد": {
+  "en": "Rules",
+  "fr": "Les règles"
+ },
+ "النتيجة": {
+  "en": "Result",
+  "fr": "Résultat"
+ },
+ "النقاط": {
+  "en": "Points",
+  "fr": "Points"
+ },
+ "الوقت": {
+  "en": "Time",
+  "fr": "Heure"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "اليوم": {
+  "en": "Day",
+  "fr": "Jour"
+ },
+ "تنبيه شاطئ": {
+  "en": "Beach alert",
+  "fr": "Alerte plage"
+ },
+ "تيار ساحب": {
+  "en": "Rip current",
+  "fr": "Courant d'arrachement"
+ },
+ "تيار قوي (كم/س)": {
+  "en": "Strong current (km/h)",
+  "fr": "Courant fort (km/h)"
+ },
+ "حرارة البحر °C": {
+  "en": "Sea temperature °C",
+  "fr": "Température de la mer °C"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "خطر اليوم": {
+  "en": "Today's risk",
+  "fr": "Risque du jour"
+ },
+ "دون منقذ": {
+  "en": "No lifeguard",
+  "fr": "Sans sauveteur"
+ },
+ "رفع الراية": {
+  "en": "Raise the flag",
+  "fr": "Hisser le drapeau"
+ },
+ "رياح قوية من البحر (كم/س)": {
+  "en": "Strong onshore wind (km/h)",
+  "fr": "Fort vent de mer (km/h)"
+ },
+ "رياح من البحر (كم/س)": {
+  "en": "Onshore wind (km/h)",
+  "fr": "Vent de mer (km/h)"
+ },
+ "زاوية رياح البحر (درجة)": {
+  "en": "Onshore wind angle (degrees)",
+  "fr": "Angle du vent de mer (degrés)"
+ },
+ "سباحة خارج الحراسة": {
+  "en": "Swimming outside guarded hours",
+  "fr": "Baignade hors surveillance"
+ },
+ "سبب الراية": {
+  "en": "Reason for the flag",
+  "fr": "Motif du drapeau"
+ },
+ "سنوات حالات الغرق": {
+  "en": "Years of drownings",
+  "fr": "Années des noyades"
+ },
+ "شاطئ": {
+  "en": "Beach",
+  "fr": "Plage"
+ },
+ "شرائح الأمواج (م:نقاط)": {
+  "en": "Wave bands (m:points)",
+  "fr": "Tranches de houle (m:points)"
+ },
+ "ظروف البحر اليومية": {
+  "en": "Daily sea conditions",
+  "fr": "Conditions de mer quotidiennes"
+ },
+ "عتبة الأحمر": {
+  "en": "Red threshold",
+  "fr": "Seuil du rouge"
+ },
+ "عتبة الأصفر": {
+  "en": "Yellow threshold",
+  "fr": "Seuil du jaune"
+ },
+ "عدّلها": {
+  "en": "Changed by",
+  "fr": "Modifiée par"
+ },
+ "قارب": {
+  "en": "Boat",
+  "fr": "Bateau"
+ },
+ "قليل": {
+  "en": "Light",
+  "fr": "Faible"
+ },
+ "قواعد خطر الغرق": {
+  "en": "Drowning risk rules",
+  "fr": "Règles du risque de noyade"
+ },
+ "كان": {
+  "en": "Was",
+  "fr": "Était"
+ },
+ "كثيف": {
+  "en": "Dense",
+  "fr": "Dense"
+ },
+ "متوسط": {
+  "en": "Medium",
+  "fr": "Moyen"
+ },
+ "محروس": {
+  "en": "Guarded",
+  "fr": "Surveillée"
+ },
+ "مفتوح": {
+  "en": "Open",
+  "fr": "Ouvert"
+ },
+ "ملاحظات": {
+  "en": "Remarks",
+  "fr": "Remarques"
+ },
+ "من الشاطئ نحو البحر: 0 شمال، 90 شرق": {
+  "en": "From the beach towards the sea: 0 north, 90 east",
+  "fr": "De la plage vers la mer : 0 nord, 90 est"
+ },
+ "منقذ حاضر": {
+  "en": "Lifeguard present",
+  "fr": "Sauveteur présent"
+ },
+ "نقاط الاكتظاظ": {
+  "en": "Crowd points",
+  "fr": "Points de l'affluence"
+ },
+ "نقاط التيار": {
+  "en": "Current points",
+  "fr": "Points du courant"
+ },
+ "نقاط الخطر": {
+  "en": "Risk points",
+  "fr": "Points de risque"
+ },
+ "نقاط الرياح القوية": {
+  "en": "Strong wind points",
+  "fr": "Points du vent fort"
+ },
+ "نقاط الموسم": {
+  "en": "Season points",
+  "fr": "Points de la saison"
+ },
+ "نقاط رياح البحر": {
+  "en": "Onshore wind points",
+  "fr": "Points du vent de mer"
+ },
+ "نقاط غياب الحراسة": {
+  "en": "Unguarded points",
+  "fr": "Points de l'absence de surveillance"
+ },
+ "نقاط كل حالة": {
+  "en": "Points per case",
+  "fr": "Points par cas"
+ },
+ "نُقل للمستشفى": {
+  "en": "Taken to hospital",
+  "fr": "Transféré à l'hôpital"
+ },
+ "وعكة": {
+  "en": "Faintness",
+  "fr": "Malaise"
+ },
+ "وفاة": {
+  "en": "Death",
+  "fr": "Décès"
+ }
+}

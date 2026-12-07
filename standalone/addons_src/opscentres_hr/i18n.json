@@ -1,0 +1,54 @@
+{
+ "التكليف": {
+  "en": "Assignment",
+  "fr": "L'engagement"
+ },
+ "الدور": {
+  "en": "Role",
+  "fr": "Rôle"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "العون": {
+  "en": "Staff member",
+  "fr": "L'agent"
+ },
+ "تحرير العون": {
+  "en": "Release the staff member",
+  "fr": "Libérer l'agent"
+ },
+ "رئيس الفريق": {
+  "en": "Team leader",
+  "fr": "Chef d'équipe"
+ },
+ "سائق": {
+  "en": "Driver",
+  "fr": "Conducteur"
+ },
+ "ضمّه": {
+  "en": "Added by",
+  "fr": "Ajouté par"
+ },
+ "عون": {
+  "en": "Staff member",
+  "fr": "Agent"
+ },
+ "عون في طاقم تكليف": {
+  "en": "Staff member in an assignment crew",
+  "fr": "Agent dans l'équipage d'un engagement"
+ },
+ "وحدة جسر: أعوان التدخل الحاضرون اليوم يُضَمّون إلى طاقم تكليف، ولا يُكلَّف العون في مكانين، ويتحرر الطاقم آليا مع التكليف": {
+  "en": "Bridge module: intervention staff present today join an assignment crew; a staff member is never assigned in two places, and the crew is released with the assignment",
+  "fr": "Module passerelle : les agents d'intervention présents aujourd'hui rejoignent l'équipage d'un engagement ; un agent n'est jamais engagé à deux endroits, et l'équipage est libéré automatiquement avec l'engagement"
+ },
+ "وقت التحرير": {
+  "en": "Release time",
+  "fr": "Heure de libération"
+ },
+ "وقت الضم": {
+  "en": "Time added",
+  "fr": "Heure d'ajout"
+ }
+}

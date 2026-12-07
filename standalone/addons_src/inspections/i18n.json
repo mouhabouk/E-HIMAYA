@@ -1,0 +1,702 @@
+{
+ "HH:MM": {
+  "en": "HH:MM",
+  "fr": "HH:MM"
+ },
+ "أعدّه": {
+  "en": "Prepared by",
+  "fr": "Préparé par"
+ },
+ "أمر المهمة": {
+  "en": "Mission order",
+  "fr": "L'ordre de mission"
+ },
+ "أمر مهمة": {
+  "en": "Mission order",
+  "fr": "Ordre de mission"
+ },
+ "أُرسل": {
+  "en": "Sent",
+  "fr": "Envoyé"
+ },
+ "أُعلم": {
+  "en": "Notified",
+  "fr": "Notifié"
+ },
+ "إعادة التفعيل": {
+  "en": "Reactivate",
+  "fr": "Réactiver"
+ },
+ "إغلاق الحساب": {
+  "en": "Close the account",
+  "fr": "Fermer le compte"
+ },
+ "إلغاء": {
+  "en": "Cancel",
+  "fr": "Annuler"
+ },
+ "إلى الجهوية": {
+  "en": "To regional",
+  "fr": "Vers la régionale"
+ },
+ "إلى المركزية": {
+  "en": "To central",
+  "fr": "Vers la centrale"
+ },
+ "استرجاع": {
+  "en": "Restore",
+  "fr": "Restaurer"
+ },
+ "اسم دخول المستخدم الذي يباشر به المتفقد مهامه": {
+  "en": "Sign-in name the inspector works with",
+  "fr": "Identifiant de connexion avec lequel l'inspecteur exerce ses missions"
+ },
+ "الأقسام": {
+  "en": "Sections",
+  "fr": "Sections"
+ },
+ "الأولوية": {
+  "en": "Priority",
+  "fr": "Priorité"
+ },
+ "الإبلاغ عن فقدان الهاتف": {
+  "en": "Report the phone lost",
+  "fr": "Signaler la perte du téléphone"
+ },
+ "الإجابة": {
+  "en": "Answer",
+  "fr": "Réponse"
+ },
+ "الإعلام": {
+  "en": "Notification",
+  "fr": "Notification"
+ },
+ "الاسم": {
+  "en": "Name",
+  "fr": "Nom"
+ },
+ "البداية": {
+  "en": "Start",
+  "fr": "Début"
+ },
+ "البريد": {
+  "en": "E-mail",
+  "fr": "E-mail"
+ },
+ "البصمة SHA-256": {
+  "en": "SHA-256 fingerprint",
+  "fr": "Empreinte SHA-256"
+ },
+ "البند": {
+  "en": "Item",
+  "fr": "L'item"
+ },
+ "البنود المجابة": {
+  "en": "Items answered",
+  "fr": "Items répondus"
+ },
+ "التاريخ": {
+  "en": "Date",
+  "fr": "Date"
+ },
+ "التحقق من البصمة": {
+  "en": "Check the fingerprint",
+  "fr": "Vérifier l'empreinte"
+ },
+ "الترتيب": {
+  "en": "Order",
+  "fr": "Ordre"
+ },
+ "التفقد": {
+  "en": "Check-in",
+  "fr": "Pointage"
+ },
+ "التفقدات الدورية للوحدات وغرف العمليات: نموذج الحساب، المتفقدون، أوامر المهمة، التقارير المختومة، وما تقرؤه الغرف": {
+  "en": "Periodic inspections of units and operations rooms: scoring model, inspectors, mission orders, sealed reports and what the rooms read",
+  "fr": "Inspections périodiques des unités et des salles des opérations : modèle de notation, inspecteurs, ordres de mission, rapports scellés et ce que lisent les salles"
+ },
+ "التقرير": {
+  "en": "Report",
+  "fr": "Le rapport"
+ },
+ "التوصيات العالية إلى": {
+  "en": "High recommendations to",
+  "fr": "Recommandations élevées vers"
+ },
+ "التوصيات العامة إلى": {
+  "en": "General recommendations to",
+  "fr": "Recommandations générales vers"
+ },
+ "التوصيات المتوسطة إلى": {
+  "en": "Medium recommendations to",
+  "fr": "Recommandations moyennes vers"
+ },
+ "التوصيات المنخفضة إلى": {
+  "en": "Low recommendations to",
+  "fr": "Recommandations faibles vers"
+ },
+ "التوصيات الموجّهة": {
+  "en": "Recommendations addressed",
+  "fr": "Recommandations adressées"
+ },
+ "التوصية": {
+  "en": "Recommendation",
+  "fr": "La recommandation"
+ },
+ "التوقيع": {
+  "en": "Signature",
+  "fr": "Signature"
+ },
+ "الجهوية": {
+  "en": "Regional",
+  "fr": "Régionale"
+ },
+ "الجهوية: التفقد": {
+  "en": "Regional: the inspection",
+  "fr": "Régionale : l'inspection"
+ },
+ "الجهوية: الحكم": {
+  "en": "Regional: the verdict",
+  "fr": "Régionale : le verdict"
+ },
+ "الجهوية: النقطة": {
+  "en": "Regional: the score",
+  "fr": "Régionale : la note"
+ },
+ "الحاضرون": {
+  "en": "Present",
+  "fr": "Présents"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحالة قبل الحذف": {
+  "en": "State before deletion",
+  "fr": "État avant suppression"
+ },
+ "الحكم": {
+  "en": "Verdict",
+  "fr": "Verdict"
+ },
+ "الخلاصة": {
+  "en": "Summary",
+  "fr": "Synthèse"
+ },
+ "الساعة": {
+  "en": "Time",
+  "fr": "Heure"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "السياسة": {
+  "en": "Policy",
+  "fr": "La politique"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "العنوان": {
+  "en": "Address",
+  "fr": "Adresse"
+ },
+ "الغرف التي تقرؤها": {
+  "en": "Rooms that read it",
+  "fr": "Salles qui la lisent"
+ },
+ "الغرفة": {
+  "en": "Room",
+  "fr": "Salle"
+ },
+ "الغرفة الجهوية": {
+  "en": "Regional room",
+  "fr": "La salle régionale"
+ },
+ "الغرفة الجهوية: التفقد": {
+  "en": "Regional room: the inspection",
+  "fr": "Salle régionale : l'inspection"
+ },
+ "الغرفة الجهوية: الحكم": {
+  "en": "Regional room: the verdict",
+  "fr": "Salle régionale : le verdict"
+ },
+ "الغرفة الجهوية: النقطة": {
+  "en": "Regional room: the score",
+  "fr": "Salle régionale : la note"
+ },
+ "الغرفة المركزية": {
+  "en": "Central room",
+  "fr": "Salle centrale"
+ },
+ "الغرفة المركزية: التفقد": {
+  "en": "Central room: the inspection",
+  "fr": "Salle centrale : l'inspection"
+ },
+ "الغرفة المركزية: الحكم": {
+  "en": "Central room: the verdict",
+  "fr": "Salle centrale : le verdict"
+ },
+ "الغرفة المركزية: النقطة": {
+  "en": "Central room: the score",
+  "fr": "Salle centrale : la note"
+ },
+ "الغرفتان": {
+  "en": "Both rooms",
+  "fr": "Les deux salles"
+ },
+ "القاعة": {
+  "en": "Room",
+  "fr": "La salle"
+ },
+ "المتفقد": {
+  "en": "Inspector",
+  "fr": "L'inspecteur"
+ },
+ "المحاور والبنود والأوزان والمستويات (JSON)": {
+  "en": "Axes, items, weights and levels (JSON)",
+  "fr": "Axes, items, poids et niveaux (JSON)"
+ },
+ "المحور": {
+  "en": "Axis",
+  "fr": "L'axe"
+ },
+ "المرجع": {
+  "en": "Reference",
+  "fr": "Référence"
+ },
+ "المركزية": {
+  "en": "Central",
+  "fr": "Centrale"
+ },
+ "المركزية: التفقد": {
+  "en": "Central: the inspection",
+  "fr": "Centrale : l'inspection"
+ },
+ "المركزية: الحكم": {
+  "en": "Central: the verdict",
+  "fr": "Centrale : le verdict"
+ },
+ "المركزية: النقطة": {
+  "en": "Central: the score",
+  "fr": "Centrale : la note"
+ },
+ "المعرف": {
+  "en": "Staff number",
+  "fr": "Matricule"
+ },
+ "المغادرة": {
+  "en": "Leaving",
+  "fr": "Départ"
+ },
+ "المقر": {
+  "en": "Site",
+  "fr": "Le site"
+ },
+ "المقرات": {
+  "en": "Sites",
+  "fr": "Sites"
+ },
+ "المكان": {
+  "en": "Place",
+  "fr": "Le lieu"
+ },
+ "الملاحظات": {
+  "en": "Observations",
+  "fr": "Observations"
+ },
+ "الملخص": {
+  "en": "Summary",
+  "fr": "Résumé"
+ },
+ "المنتظرون": {
+  "en": "Expected",
+  "fr": "Attendus"
+ },
+ "المنشأة": {
+  "en": "Establishment",
+  "fr": "L'établissement"
+ },
+ "النتيجة": {
+  "en": "Result",
+  "fr": "Résultat"
+ },
+ "النسخة": {
+  "en": "Version",
+  "fr": "Version"
+ },
+ "النقطة": {
+  "en": "Point",
+  "fr": "Le point"
+ },
+ "النقطة السابقة للمكان": {
+  "en": "Place's previous score",
+  "fr": "Note précédente du lieu"
+ },
+ "النموذج": {
+  "en": "Model",
+  "fr": "Le modèle"
+ },
+ "النوع": {
+  "en": "Kind",
+  "fr": "Nature"
+ },
+ "الهاتف": {
+  "en": "Phone",
+  "fr": "Téléphone"
+ },
+ "الهيكل": {
+  "en": "Organisation",
+  "fr": "Structure"
+ },
+ "الوحدة": {
+  "en": "Unit",
+  "fr": "L'unité"
+ },
+ "الوزن": {
+  "en": "Weight",
+  "fr": "Poids"
+ },
+ "الوصل": {
+  "en": "Receipt",
+  "fr": "Récépissé"
+ },
+ "الوصول": {
+  "en": "Arrival",
+  "fr": "Arrivée"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "بدء التفقد": {
+  "en": "Start the inspection",
+  "fr": "Commencer l'inspection"
+ },
+ "برمجه": {
+  "en": "Scheduled by",
+  "fr": "Programmé par"
+ },
+ "بند التفقد": {
+  "en": "Inspection item",
+  "fr": "Item d'inspection"
+ },
+ "تاريخ التفقد": {
+  "en": "Inspection date",
+  "fr": "Date de l'inspection"
+ },
+ "تطبيق على كل التقارير": {
+  "en": "Apply to every report",
+  "fr": "Appliquer à tous les rapports"
+ },
+ "تفعيل": {
+  "en": "Activate",
+  "fr": "Activer"
+ },
+ "تقرير تفقد": {
+  "en": "Inspection report",
+  "fr": "Rapport d'inspection"
+ },
+ "تمرين الخروج (ثانية)": {
+  "en": "Turnout drill (seconds)",
+  "fr": "Exercice d'évacuation (secondes)"
+ },
+ "توصية": {
+  "en": "Recommendation",
+  "fr": "Recommandation"
+ },
+ "توصية عامة لأمر المهمة": {
+  "en": "General recommendation of the mission order",
+  "fr": "Recommandation générale de l'ordre de mission"
+ },
+ "توقيع وإرسال": {
+  "en": "Sign and send",
+  "fr": "Signer et envoyer"
+ },
+ "جارية": {
+  "en": "Ongoing",
+  "fr": "En cours"
+ },
+ "جارٍ": {
+  "en": "Ongoing",
+  "fr": "En cours"
+ },
+ "حذف إلى السلة": {
+  "en": "Move to the bin",
+  "fr": "Mettre à la corbeille"
+ },
+ "حساب الدخول": {
+  "en": "Sign-in account",
+  "fr": "Compte de connexion"
+ },
+ "خارجي": {
+  "en": "External",
+  "fr": "Externe"
+ },
+ "داخلي": {
+  "en": "Internal",
+  "fr": "Interne"
+ },
+ "دوري": {
+  "en": "Periodic",
+  "fr": "Périodique"
+ },
+ "ذُكّر": {
+  "en": "Reminded",
+  "fr": "Rappelé"
+ },
+ "رفض": {
+  "en": "Refuse",
+  "fr": "Refuser"
+ },
+ "زيارة (الإصدار الأول)": {
+  "en": "Visit (first version)",
+  "fr": "Visite (première version)"
+ },
+ "سبب الإلغاء": {
+  "en": "Cancellation reason",
+  "fr": "Motif de l'annulation"
+ },
+ "سبب الحذف": {
+  "en": "Reason for deletion",
+  "fr": "Motif de suppression"
+ },
+ "سبب الرفض": {
+  "en": "Reason for refusal",
+  "fr": "Motif du refus"
+ },
+ "سحب": {
+  "en": "Withdraw",
+  "fr": "Retirer"
+ },
+ "سياسة الإطلاع": {
+  "en": "Visibility policy",
+  "fr": "Politique de consultation"
+ },
+ "عالية": {
+  "en": "High",
+  "fr": "Élevée"
+ },
+ "عامة": {
+  "en": "General",
+  "fr": "Générale"
+ },
+ "غادرت": {
+  "en": "Left",
+  "fr": "Parti"
+ },
+ "غير مطابق": {
+  "en": "Not compliant",
+  "fr": "Non conforme"
+ },
+ "غير مطابقة": {
+  "en": "Not compliant",
+  "fr": "Non conforme"
+ },
+ "غير مفعّل": {
+  "en": "Inactive",
+  "fr": "Inactif"
+ },
+ "فجئي": {
+  "en": "Unannounced",
+  "fr": "Inopiné"
+ },
+ "في الانتظار": {
+  "en": "Waiting",
+  "fr": "En attente"
+ },
+ "في السلة": {
+  "en": "In the bin",
+  "fr": "À la corbeille"
+ },
+ "قاعة العمليات المركزية": {
+  "en": "Central operations room",
+  "fr": "Salle centrale des opérations"
+ },
+ "قاعة عمليات": {
+  "en": "Operations room",
+  "fr": "Salle des opérations"
+ },
+ "قاعة عمليات جهوية": {
+  "en": "Regional operations room",
+  "fr": "Salle régionale des opérations"
+ },
+ "قرّره": {
+  "en": "Decided by",
+  "fr": "Décidé par"
+ },
+ "لا": {
+  "en": "No",
+  "fr": "Non"
+ },
+ "لا أحد": {
+  "en": "Nobody",
+  "fr": "Personne"
+ },
+ "للمتفقد الخارجي": {
+  "en": "For the external inspector",
+  "fr": "Pour l'inspecteur externe"
+ },
+ "لم يبدأ": {
+  "en": "Not started",
+  "fr": "Pas commencé"
+ },
+ "ما تقرؤه الغرف": {
+  "en": "What the rooms read",
+  "fr": "Ce que lisent les salles"
+ },
+ "مبرمجة": {
+  "en": "Scheduled",
+  "fr": "Programmée"
+ },
+ "متفقد": {
+  "en": "Inspector",
+  "fr": "Inspecteur"
+ },
+ "متوسطة": {
+  "en": "Medium",
+  "fr": "Moyenne"
+ },
+ "مختوم": {
+  "en": "Sealed",
+  "fr": "Scellé"
+ },
+ "مرفوض": {
+  "en": "Rejected",
+  "fr": "Rejeté"
+ },
+ "مسؤول الوحدة الموقِّع": {
+  "en": "Unit officer who signed",
+  "fr": "Responsable signataire de l'unité"
+ },
+ "مطابق": {
+  "en": "Compliant",
+  "fr": "Conforme"
+ },
+ "مطابقة": {
+  "en": "Compliant",
+  "fr": "Conforme"
+ },
+ "مطابقة باحتراز": {
+  "en": "Compliant with reservations",
+  "fr": "Conforme avec réserve"
+ },
+ "مغلق": {
+  "en": "Closed",
+  "fr": "Clôturé"
+ },
+ "مفتاح المكان": {
+  "en": "Place key",
+  "fr": "Clé du lieu"
+ },
+ "مفتاح بند النموذج (اختياري)": {
+  "en": "Model item key (optional)",
+  "fr": "Clé de l'item du modèle (facultatif)"
+ },
+ "مفصّلة": {
+  "en": "Detailed",
+  "fr": "Détaillée"
+ },
+ "مفعّل": {
+  "en": "Active",
+  "fr": "Actif"
+ },
+ "مقر في أمر المهمة": {
+  "en": "Mission order site",
+  "fr": "Site de l'ordre de mission"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "ملغاة": {
+  "en": "Cancelled",
+  "fr": "Annulée"
+ },
+ "ملغى": {
+  "en": "Cancelled",
+  "fr": "Annulé"
+ },
+ "من أقسام النموذج، مفصولة بفاصلة؛ فارغ: كل الأقسام": {
+  "en": "Model sections, comma separated; empty: every section",
+  "fr": "Sections du modèle, séparées par une virgule ; vide : toutes les sections"
+ },
+ "منجزة": {
+  "en": "Done",
+  "fr": "Réalisée"
+ },
+ "منخفضة": {
+  "en": "Low",
+  "fr": "Faible"
+ },
+ "منشأة (الإصدار الأول)": {
+  "en": "Establishment (first version)",
+  "fr": "Établissement (première version)"
+ },
+ "نتيجة تفقد مُطلعة": {
+  "en": "Visible inspection result",
+  "fr": "Résultat d'inspection consulté"
+ },
+ "نسخة جديدة": {
+  "en": "New version",
+  "fr": "Nouvelle version"
+ },
+ "نشط": {
+  "en": "Active",
+  "fr": "Actif"
+ },
+ "نص أمر المهمة": {
+  "en": "Mission order text",
+  "fr": "Texte de l'ordre de mission"
+ },
+ "نص البند": {
+  "en": "Item text",
+  "fr": "Texte de l'item"
+ },
+ "نعم": {
+  "en": "Yes",
+  "fr": "Oui"
+ },
+ "نموذج الحساب": {
+  "en": "Scoring model",
+  "fr": "Modèle de notation"
+ },
+ "نهاية الحساب": {
+  "en": "Account end",
+  "fr": "Fin du compte"
+ },
+ "نهاية الحساب (للخارجي)": {
+  "en": "Account end (external)",
+  "fr": "Fin du compte (externe)"
+ },
+ "هاتف مفقود": {
+  "en": "Lost phone",
+  "fr": "Téléphone perdu"
+ },
+ "وحدة": {
+  "en": "Unit",
+  "fr": "Unité"
+ },
+ "وصلت": {
+  "en": "Arrived",
+  "fr": "Arrivé"
+ },
+ "يُختم التقرير ولا يتغير بعد ذلك؟": {
+  "en": "The report is sealed and never changes afterwards?",
+  "fr": "Le rapport est scellé et ne change plus ensuite ?"
+ },
+ "يُعاد ما تقرؤه الغرف من كل تقارير غرف العمليات حسب السياسة؟": {
+  "en": "Recompute what the rooms read of every operations room report according to the policy?",
+  "fr": "Recalculer ce que les salles lisent de tous les rapports des salles des opérations selon la politique ?"
+ },
+ "يُغلق الحساب نهائيا؟": {
+  "en": "Close the account for good?",
+  "fr": "Fermer le compte définitivement ?"
+ },
+ "—": {
+  "en": "—",
+  "fr": "—"
+ }
+}

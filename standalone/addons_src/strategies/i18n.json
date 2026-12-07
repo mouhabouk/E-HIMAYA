@@ -1,0 +1,478 @@
+{
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أسباب المستوى": {
+  "en": "Reasons for the level",
+  "fr": "Motifs du niveau"
+ },
+ "أغلقه": {
+  "en": "Closed by",
+  "fr": "Clôturé par"
+ },
+ "أُلغي": {
+  "en": "Cancelled",
+  "fr": "Annulé"
+ },
+ "إجراء": {
+  "en": "Action",
+  "fr": "Action"
+ },
+ "إرجاع إلى عادي": {
+  "en": "Back to normal",
+  "fr": "Revenir à normal"
+ },
+ "إلغاء": {
+  "en": "Cancel",
+  "fr": "Annuler"
+ },
+ "إلى": {
+  "en": "To",
+  "fr": "À"
+ },
+ "إنهاء البرنامج": {
+  "en": "End the programme",
+  "fr": "Terminer le programme"
+ },
+ "الأجل": {
+  "en": "Deadline",
+  "fr": "Échéance"
+ },
+ "الأسباب": {
+  "en": "Reasons",
+  "fr": "Les motifs"
+ },
+ "الأشخاص": {
+  "en": "People",
+  "fr": "Personnes"
+ },
+ "الأعوان": {
+  "en": "Staff",
+  "fr": "Agents"
+ },
+ "الإجراء": {
+  "en": "Action",
+  "fr": "Mesure"
+ },
+ "الإغلاق بالتقرير": {
+  "en": "Close with the report",
+  "fr": "Clôturer avec le rapport"
+ },
+ "الامتحانات الوطنية": {
+  "en": "National exams",
+  "fr": "Examens nationaux"
+ },
+ "البداية": {
+  "en": "Start",
+  "fr": "Début"
+ },
+ "البرنامج": {
+  "en": "Programme",
+  "fr": "Le programme"
+ },
+ "التأمين": {
+  "en": "Event cover",
+  "fr": "La couverture"
+ },
+ "التحقق من البصمة": {
+  "en": "Check the fingerprint",
+  "fr": "Vérifier l'empreinte"
+ },
+ "الترتيب": {
+  "en": "Order",
+  "fr": "Ordre"
+ },
+ "الحالات": {
+  "en": "Cases",
+  "fr": "Cas"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحضور المتوقع": {
+  "en": "Expected attendance",
+  "fr": "Affluence attendue"
+ },
+ "الدروس": {
+  "en": "Lessons",
+  "fr": "Leçons"
+ },
+ "الرابط": {
+  "en": "Link",
+  "fr": "Lien"
+ },
+ "الرمز": {
+  "en": "Code",
+  "fr": "Code"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الصفحة": {
+  "en": "Page",
+  "fr": "Page"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "العنصر": {
+  "en": "Item",
+  "fr": "L'élément"
+ },
+ "الغرف الجهوية": {
+  "en": "Regional rooms",
+  "fr": "Salles régionales"
+ },
+ "الغرفة المركزية": {
+  "en": "Central room",
+  "fr": "Salle centrale"
+ },
+ "المرجع": {
+  "en": "Reference",
+  "fr": "Référence"
+ },
+ "المسؤول": {
+  "en": "Owner",
+  "fr": "Responsable"
+ },
+ "المستوى": {
+  "en": "Level",
+  "fr": "Niveau"
+ },
+ "المشرف": {
+  "en": "Supervisor",
+  "fr": "Responsable"
+ },
+ "المصادقة": {
+  "en": "Approval",
+  "fr": "Validation"
+ },
+ "المفتاح": {
+  "en": "Key",
+  "fr": "Clé"
+ },
+ "المكان": {
+  "en": "Place",
+  "fr": "Le lieu"
+ },
+ "الملخص": {
+  "en": "Summary",
+  "fr": "Résumé"
+ },
+ "المنقذون المبرمجون": {
+  "en": "Lifeguards scheduled",
+  "fr": "Sauveteurs programmés"
+ },
+ "المنقذون المعلنون في الملف": {
+  "en": "Lifeguards declared in the file",
+  "fr": "Sauveteurs déclarés au dossier"
+ },
+ "المنقذون في المكان": {
+  "en": "Lifeguards on site",
+  "fr": "Sauveteurs sur place"
+ },
+ "الميزانية (د)": {
+  "en": "Budget (TND)",
+  "fr": "Budget (DT)"
+ },
+ "النسخة": {
+  "en": "Version",
+  "fr": "Version"
+ },
+ "النص": {
+  "en": "Text",
+  "fr": "Texte"
+ },
+ "النقاط": {
+  "en": "Points",
+  "fr": "Points"
+ },
+ "النقاط المعلنة في الملف": {
+  "en": "Points declared in the file",
+  "fr": "Points déclarés au dossier"
+ },
+ "النهاية": {
+  "en": "End",
+  "fr": "Fin"
+ },
+ "النوع": {
+  "en": "Kind",
+  "fr": "Nature"
+ },
+ "الوسائل": {
+  "en": "Means",
+  "fr": "Les moyens"
+ },
+ "الوقت": {
+  "en": "Time",
+  "fr": "Heure"
+ },
+ "الولايات": {
+  "en": "Governorates",
+  "fr": "Gouvernorats"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "انتهى": {
+  "en": "Ended",
+  "fr": "Terminé"
+ },
+ "بداية التأمين": {
+  "en": "Start of the cover",
+  "fr": "Début de la couverture"
+ },
+ "برنامج آخر": {
+  "en": "Other programme",
+  "fr": "Autre programme"
+ },
+ "برنامج موسمي": {
+  "en": "Seasonal programme",
+  "fr": "Programme saisonnier"
+ },
+ "بصمة التقرير": {
+  "en": "Report fingerprint",
+  "fr": "Empreinte du rapport"
+ },
+ "تأمين": {
+  "en": "Event cover",
+  "fr": "Couverture"
+ },
+ "تظاهرة كبرى": {
+  "en": "Major event",
+  "fr": "Grand événement"
+ },
+ "تقرير المهمة": {
+  "en": "Mission report",
+  "fr": "Rapport de mission"
+ },
+ "تمرين": {
+  "en": "Exercise",
+  "fr": "Exercice"
+ },
+ "تنبيه": {
+  "en": "Alert",
+  "fr": "Alerte"
+ },
+ "جارٍ": {
+  "en": "Ongoing",
+  "fr": "En cours"
+ },
+ "حالة": {
+  "en": "Case",
+  "fr": "Cas"
+ },
+ "حروف لاتينية صغيرة وأرقام: national_strategy": {
+  "en": "Lowercase Latin letters and digits: national_strategy",
+  "fr": "Lettres latines minuscules et chiffres : national_strategy"
+ },
+ "حضور وقائي": {
+  "en": "Preventive presence",
+  "fr": "Présence préventive"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "دون موقع": {
+  "en": "No location",
+  "fr": "Sans position"
+ },
+ "رابط موقع رسمي (https://) أو صفحة في المنظومة (/#/app/...)": {
+  "en": "Link to an official site (https://) or a page of the platform (/#/app/...)",
+  "fr": "Lien vers un site officiel (https://) ou une page de la plateforme (/#/app/...)"
+ },
+ "رفع إلى تظاهرة كبرى": {
+  "en": "Raise to a major event",
+  "fr": "Passer en grand événement"
+ },
+ "سجل": {
+  "en": "Entry",
+  "fr": "Entrée"
+ },
+ "سجل التأمين": {
+  "en": "Event cover log",
+  "fr": "Journal de la couverture"
+ },
+ "شهر رمضان": {
+  "en": "Month of Ramadan",
+  "fr": "Mois de Ramadan"
+ },
+ "صادق عليه": {
+  "en": "Approved by",
+  "fr": "Validé par"
+ },
+ "ظاهر": {
+  "en": "Shown",
+  "fr": "Visible"
+ },
+ "عادي": {
+  "en": "Normal",
+  "fr": "Normal"
+ },
+ "عنصر الاستراتيجيات": {
+  "en": "Strategy item",
+  "fr": "Élément des stratégies"
+ },
+ "فريد في البرنامج": {
+  "en": "Unique in the programme",
+  "fr": "Unique dans le programme"
+ },
+ "قائد الميدان": {
+  "en": "Field commander",
+  "fr": "Chef sur le terrain"
+ },
+ "قائمة الاستراتيجيات والمراجع، البرامج الموسمية بنقاطها ونسخها، إجراءات البرامج، والتأمينات بتقاريرها الموقّعة ببصمة": {
+  "en": "List of strategies and references, seasonal programmes with their points and versions, programme actions, and event covers with their fingerprinted reports",
+  "fr": "Liste des stratégies et références, programmes saisonniers avec leurs points et leurs versions, actions des programmes, et couvertures avec leurs rapports signés par empreinte"
+ },
+ "قيد الإنجاز": {
+  "en": "In progress",
+  "fr": "En cours"
+ },
+ "كتبه": {
+  "en": "Written by",
+  "fr": "Écrit par"
+ },
+ "كل الغرف": {
+  "en": "Every room",
+  "fr": "Toutes les salles"
+ },
+ "للحالة: عدد الأشخاص، دون أسماء": {
+  "en": "For a case: number of people, no names",
+  "fr": "Pour un cas : nombre de personnes, sans noms"
+ },
+ "لم يبدأ": {
+  "en": "Not started",
+  "fr": "Pas commencé"
+ },
+ "لمن": {
+  "en": "For whom",
+  "fr": "Pour qui"
+ },
+ "مؤجلة": {
+  "en": "Postponed",
+  "fr": "Reportée"
+ },
+ "مبرمج": {
+  "en": "Scheduled",
+  "fr": "Programmé"
+ },
+ "متأخر": {
+  "en": "Late",
+  "fr": "En retard"
+ },
+ "مخفي": {
+  "en": "Hidden",
+  "fr": "Masqué"
+ },
+ "مركز حراسة شاطئ": {
+  "en": "Beach guard post",
+  "fr": "Poste de surveillance de plage"
+ },
+ "مركز متقدم": {
+  "en": "Forward centre",
+  "fr": "Centre avancé"
+ },
+ "مركز مراقبة غابية": {
+  "en": "Forest lookout post",
+  "fr": "Poste de surveillance forestière"
+ },
+ "مشروع": {
+  "en": "Draft",
+  "fr": "Projet"
+ },
+ "مصادق عليه": {
+  "en": "Approved",
+  "fr": "Validé"
+ },
+ "مغلق": {
+  "en": "Closed",
+  "fr": "Clôturé"
+ },
+ "مغلقة": {
+  "en": "Closed",
+  "fr": "Clôturée"
+ },
+ "مفتوحة": {
+  "en": "Open",
+  "fr": "Ouverte"
+ },
+ "مقارنة المجاميع": {
+  "en": "Totals check",
+  "fr": "Comparaison des totaux"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "من": {
+  "en": "From",
+  "fr": "De"
+ },
+ "منجز": {
+  "en": "Done",
+  "fr": "Réalisé"
+ },
+ "موسم الأمطار والبرد": {
+  "en": "Rain and cold season",
+  "fr": "Saison des pluies et du froid"
+ },
+ "موسم الاصطياف والشواطئ": {
+  "en": "Summer and beach season",
+  "fr": "Saison estivale et plages"
+ },
+ "موسم حرائق الغابات": {
+  "en": "Forest fire season",
+  "fr": "Saison des feux de forêt"
+ },
+ "ندوة تحسيسية": {
+  "en": "Awareness session",
+  "fr": "Séance de sensibilisation"
+ },
+ "نسبة الإنجاز %": {
+  "en": "Completion %",
+  "fr": "Taux de réalisation %"
+ },
+ "نص الصفحة؛ أو رابط": {
+  "en": "Page text; or a link",
+  "fr": "Texte de la page ; ou un lien"
+ },
+ "نقطة إسعاف": {
+  "en": "First aid point",
+  "fr": "Point de secours"
+ },
+ "نقطة برنامج": {
+  "en": "Programme point",
+  "fr": "Point du programme"
+ },
+ "نقطة تمركز": {
+  "en": "Staging point",
+  "fr": "Point de pré-positionnement"
+ },
+ "هاتف المشرف": {
+  "en": "Supervisor's phone",
+  "fr": "Téléphone du responsable"
+ },
+ "وقت الإغلاق": {
+  "en": "Time closed",
+  "fr": "Heure de clôture"
+ },
+ "وقت المصادقة": {
+  "en": "Approval time",
+  "fr": "Heure de validation"
+ },
+ "يقارن بمجموع النقاط": {
+  "en": "Compared with the total of the points",
+  "fr": "Comparé au total des points"
+ }
+}

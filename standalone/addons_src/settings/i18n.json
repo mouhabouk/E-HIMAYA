@@ -1,0 +1,166 @@
+{
+ "آخر من غيّره": {
+  "en": "Last changed by",
+  "fr": "Dernière modification par"
+ },
+ "أمتار": {
+  "en": "Metres",
+  "fr": "Mètres"
+ },
+ "أيام": {
+  "en": "Days",
+  "fr": "Jours"
+ },
+ "أُعيد إلى حدوده": {
+  "en": "Brought back within its limits",
+  "fr": "Ramené dans ses limites"
+ },
+ "التطبيق": {
+  "en": "Application",
+  "fr": "Application"
+ },
+ "الحد الأدنى": {
+  "en": "Minimum",
+  "fr": "Minimum"
+ },
+ "الحد الأقصى": {
+  "en": "Maximum",
+  "fr": "Maximum"
+ },
+ "الرجوع إلى الافتراضي": {
+  "en": "Back to the default",
+  "fr": "Revenir à la valeur par défaut"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الشرح": {
+  "en": "Explanation",
+  "fr": "Explication"
+ },
+ "العتبات الوطنية بحدودها وسجل تغييرها، والمراجع الجغرافية": {
+  "en": "National thresholds with their limits and change history, and the geographic references",
+  "fr": "Les seuils nationaux avec leurs limites et l'historique de leurs changements, et les référentiels géographiques"
+ },
+ "العتبة": {
+  "en": "Threshold",
+  "fr": "Seuil"
+ },
+ "القيمة": {
+  "en": "Value",
+  "fr": "Valeur"
+ },
+ "القيمة الافتراضية": {
+  "en": "Default value",
+  "fr": "Valeur par défaut"
+ },
+ "القيمة الجديدة": {
+  "en": "New value",
+  "fr": "Nouvelle valeur"
+ },
+ "المفتاح": {
+  "en": "Key",
+  "fr": "Clé"
+ },
+ "المنظومة": {
+  "en": "System",
+  "fr": "Le système"
+ },
+ "النوع": {
+  "en": "Kind",
+  "fr": "Nature"
+ },
+ "الوحدة": {
+  "en": "Unit",
+  "fr": "L'unité"
+ },
+ "الوقت": {
+  "en": "Time",
+  "fr": "Heure"
+ },
+ "بعد": {
+  "en": "After",
+  "fr": "Après"
+ },
+ "تتغير بزر «تغيير القيمة» مع السبب": {
+  "en": "Changed with the «Change the value» button, with the reason",
+  "fr": "Se change par le bouton « Changer la valeur », avec le motif"
+ },
+ "تطبقه منظومته": {
+  "en": "Applied by its system",
+  "fr": "Appliqué par son système"
+ },
+ "تغيير": {
+  "en": "Change",
+  "fr": "Changement"
+ },
+ "تغيير القيمة": {
+  "en": "Change the value",
+  "fr": "Changer la valeur"
+ },
+ "تغيير عتبة": {
+  "en": "Threshold change",
+  "fr": "Changement de seuil"
+ },
+ "تغيّر من خارج الإعدادات": {
+  "en": "Changed outside the settings",
+  "fr": "Changé hors des paramètres"
+ },
+ "ثوان": {
+  "en": "Seconds",
+  "fr": "Secondes"
+ },
+ "درجة": {
+  "en": "Degree",
+  "fr": "Degré"
+ },
+ "دقائق": {
+  "en": "Minutes",
+  "fr": "Minutes"
+ },
+ "رجوع إلى الافتراضي": {
+  "en": "Back to the default",
+  "fr": "Retour à la valeur par défaut"
+ },
+ "ساعات": {
+  "en": "Hours",
+  "fr": "Heures"
+ },
+ "عتبة وطنية": {
+  "en": "National threshold",
+  "fr": "Seuil national"
+ },
+ "عدد": {
+  "en": "Number",
+  "fr": "Nombre"
+ },
+ "قبل": {
+  "en": "Before",
+  "fr": "Avant"
+ },
+ "لا تطبقه منظومة": {
+  "en": "Applied by no system",
+  "fr": "Appliqué par aucun système"
+ },
+ "من": {
+  "en": "From",
+  "fr": "De"
+ },
+ "من الإصدار الأول": {
+  "en": "Since the first version",
+  "fr": "Depuis la première version"
+ },
+ "نسبة مئوية": {
+  "en": "Percentage",
+  "fr": "Pourcentage"
+ },
+ "نعم (1) / لا (0)": {
+  "en": "Yes (1) / No (0)",
+  "fr": "Oui (1) / Non (0)"
+ },
+ "وقت آخر تغيير": {
+  "en": "Last change time",
+  "fr": "Heure de la dernière modification"
+ }
+}

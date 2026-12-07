@@ -147,7 +147,7 @@ class GisTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("gis", "2.0.0", "Yamen")
+        P.approve("gis", "2.0.1", "Yamen")
         P.update("gis", "t")
         lay = self.c.get(f"/api/m/gis.survey_campaign/{cid}").json()
         self.assertEqual((lay["state"], lay["radius_m"], lay["points_count"]), ("closed", 50, 2))

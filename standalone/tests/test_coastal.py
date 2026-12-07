@@ -168,7 +168,7 @@ class CoastalTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("coastal", "2.0.0", "Yamen")
+        P.approve("coastal", "2.0.1", "Yamen")
         P.update("coastal", "t")
         self.assertEqual(self.raw("SELECT name, flag FROM coastal_beach"), [("شاطئ حمام الأنف", "yellow")])
         self.assertEqual(self.raw("SELECT persons, outcome FROM coastal_rescue ORDER BY id"), [(3, "hospital"), (1, "saved")])

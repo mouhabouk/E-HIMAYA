@@ -213,7 +213,7 @@ class VisionTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("vision", "2.0.0", "Yamen")
+        P.approve("vision", "2.0.1", "Yamen")
         P.update("vision", "t")
         self.assertEqual(self.raw("SELECT code, kind, fov_deg, status, open_detections FROM vision_camera"), [("TWR-0001", "tower", 360, "active", 1)])
         self.assertEqual(self.raw("SELECT label, family, state, governorate_id, name FROM vision_detection ORDER BY id"),

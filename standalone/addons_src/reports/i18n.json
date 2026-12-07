@@ -1,0 +1,594 @@
+{
+ "0 إلى 100": {
+  "en": "0 to 100",
+  "fr": "De 0 à 100"
+ },
+ "EH-السنة-الولاية-7 أرقام عشوائية: لا يُخمَّن": {
+  "en": "EH-year-governorate-7 random digits: cannot be guessed",
+  "fr": "EH-année-gouvernorat-7 chiffres aléatoires : impossible à deviner"
+ },
+ "أجل التكفل": {
+  "en": "Deadline to take charge",
+  "fr": "Délai de prise en charge"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أدخلته غرفة": {
+  "en": "Entered by room",
+  "fr": "Saisi par la salle"
+ },
+ "أدخله": {
+  "en": "Entered by",
+  "fr": "Saisi par"
+ },
+ "أدخلها": {
+  "en": "Entered by",
+  "fr": "Saisies par"
+ },
+ "أول معالجة": {
+  "en": "First handling",
+  "fr": "Premier traitement"
+ },
+ "أُعيدت بملاحظات": {
+  "en": "Returned with remarks",
+  "fr": "Renvoyée avec remarques"
+ },
+ "إجابات بطاقة النداء": {
+  "en": "Call card answers",
+  "fr": "Réponses à la fiche d'appel"
+ },
+ "إحالة": {
+  "en": "Referral",
+  "fr": "Transfert"
+ },
+ "إحالة إلى ولاية": {
+  "en": "Refer to a governorate",
+  "fr": "Transférer à un gouvernorat"
+ },
+ "إلى": {
+  "en": "To",
+  "fr": "À"
+ },
+ "استقبال البلاغات وتتبع التدخلات من النداء إلى الإغلاق": {
+  "en": "Receiving reports and following interventions from the call to the close",
+  "fr": "Réception des signalements et suivi des interventions, de l'appel à la clôture"
+ },
+ "اسم الطبيب": {
+  "en": "Doctor's name",
+  "fr": "Nom du médecin"
+ },
+ "اسم المبلّغ": {
+  "en": "Caller's name",
+  "fr": "Nom du déclarant"
+ },
+ "اعتمدها": {
+  "en": "Approved by",
+  "fr": "Approuvée par"
+ },
+ "الإجابات": {
+  "en": "Answers",
+  "fr": "Réponses"
+ },
+ "الإنجليزية": {
+  "en": "English",
+  "fr": "Anglais"
+ },
+ "الانطلاق": {
+  "en": "Departure",
+  "fr": "Départ"
+ },
+ "البطاقة": {
+  "en": "Card",
+  "fr": "La fiche"
+ },
+ "البلاغ": {
+  "en": "Report",
+  "fr": "Le signalement"
+ },
+ "التحقق من الموقع": {
+  "en": "Verify the location",
+  "fr": "Vérification de la position"
+ },
+ "التخلي عن التكفل": {
+  "en": "Give up the report",
+  "fr": "Renoncer à la prise en charge"
+ },
+ "التصعيد": {
+  "en": "Escalation",
+  "fr": "Escalade"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الخطوة": {
+  "en": "Step",
+  "fr": "Étape"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "العربية": {
+  "en": "Arabic",
+  "fr": "Arabe"
+ },
+ "العمادة": {
+  "en": "Sector (imada)",
+  "fr": "Le secteur (imada)"
+ },
+ "العنوان": {
+  "en": "Address",
+  "fr": "Adresse"
+ },
+ "العودة": {
+  "en": "Return",
+  "fr": "Retour"
+ },
+ "الغرفة المتكفلة": {
+  "en": "Room in charge",
+  "fr": "Salle en charge"
+ },
+ "الفاعل": {
+  "en": "Actor",
+  "fr": "Auteur"
+ },
+ "الفرنسية": {
+  "en": "French",
+  "fr": "Français"
+ },
+ "اللاسلكي": {
+  "en": "Radio",
+  "fr": "Radio"
+ },
+ "المحتوى (الأسئلة والآثار والتعليمات)": {
+  "en": "Content (questions, effects and instructions)",
+  "fr": "Contenu (questions, effets et consignes)"
+ },
+ "المصدر": {
+  "en": "Source",
+  "fr": "Source"
+ },
+ "المعتمدية": {
+  "en": "Delegation",
+  "fr": "La délégation"
+ },
+ "الملف الطبي": {
+  "en": "Medical file",
+  "fr": "Dossier médical"
+ },
+ "الملف الطبي المرفق": {
+  "en": "Attached medical file",
+  "fr": "Dossier médical joint"
+ },
+ "النتيجة": {
+  "en": "Result",
+  "fr": "Résultat"
+ },
+ "النداء 198": {
+  "en": "Call 198",
+  "fr": "Appel 198"
+ },
+ "النسخة": {
+  "en": "Version",
+  "fr": "Version"
+ },
+ "الوحدة": {
+  "en": "Unit",
+  "fr": "L'unité"
+ },
+ "الوصول": {
+  "en": "Arrival",
+  "fr": "Arrivée"
+ },
+ "الوقت": {
+  "en": "Time",
+  "fr": "Heure"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "الولاية الصحيحة": {
+  "en": "The right governorate",
+  "fr": "Le bon gouvernorat"
+ },
+ "انزلاق تربة": {
+  "en": "Landslide",
+  "fr": "Glissement de terrain"
+ },
+ "انطلاق الفريق": {
+  "en": "Team left",
+  "fr": "Départ de l'équipe"
+ },
+ "انطلق الفريق": {
+  "en": "The team has left",
+  "fr": "L'équipe est partie"
+ },
+ "بطاقة تلقي النداء": {
+  "en": "Call intake card",
+  "fr": "Fiche de réception d'appel"
+ },
+ "بطاقة طبية": {
+  "en": "Medical card",
+  "fr": "Fiche médicale"
+ },
+ "بلاغ": {
+  "en": "Report",
+  "fr": "Signalement"
+ },
+ "تأخر التكفل": {
+  "en": "Late taking charge",
+  "fr": "Retard de prise en charge"
+ },
+ "تتكفل به الغرفة المركزية": {
+  "en": "Taken by the central room",
+  "fr": "Pris en charge par la salle centrale"
+ },
+ "تحقق من الموقع": {
+  "en": "Location verified by",
+  "fr": "Position vérifiée par"
+ },
+ "تخلٍّ عن التكفل": {
+  "en": "Giving up the report",
+  "fr": "Renonciation à la prise en charge"
+ },
+ "تدخل": {
+  "en": "Intervention",
+  "fr": "Intervention"
+ },
+ "تدخل متواصل": {
+  "en": "Intervention ongoing",
+  "fr": "Intervention en cours"
+ },
+ "تسرب كيميائي": {
+  "en": "Chemical leak",
+  "fr": "Fuite chimique"
+ },
+ "تطبيق المواطن": {
+  "en": "Citizen app",
+  "fr": "Application citoyenne"
+ },
+ "تكفل الغرفة المركزية": {
+  "en": "Central room takes charge",
+  "fr": "Prise en charge par la salle centrale"
+ },
+ "تكفل به": {
+  "en": "Taken by",
+  "fr": "Pris en charge par"
+ },
+ "تكفّل الغرفة بالبلاغ": {
+  "en": "Room takes the report",
+  "fr": "Prise en charge du signalement par la salle"
+ },
+ "تم إنقاذهم": {
+  "en": "Rescued",
+  "fr": "Personnes sauvées"
+ },
+ "تم التحقق": {
+  "en": "Verified",
+  "fr": "Vérifié"
+ },
+ "تم التدخل": {
+  "en": "Intervention done",
+  "fr": "Intervention faite"
+ },
+ "جهة شريكة": {
+  "en": "Partner body",
+  "fr": "Organisme partenaire"
+ },
+ "حادث مرور": {
+  "en": "Road accident",
+  "fr": "Accident de la route"
+ },
+ "حالة الموقع": {
+  "en": "Location state",
+  "fr": "État de la position"
+ },
+ "حالة صحية": {
+  "en": "Medical emergency",
+  "fr": "Urgence médicale"
+ },
+ "حرج": {
+  "en": "Critical",
+  "fr": "Critique"
+ },
+ "حريق": {
+  "en": "Fire",
+  "fr": "Incendie"
+ },
+ "حضوريا": {
+  "en": "In person",
+  "fr": "En personne"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "خطوة تصعيد": {
+  "en": "Escalation step",
+  "fr": "Étape d'escalade"
+ },
+ "درجة الأولوية": {
+  "en": "Priority score",
+  "fr": "Degré de priorité"
+ },
+ "درجة المصداقية": {
+  "en": "Credibility score",
+  "fr": "Degré de crédibilité"
+ },
+ "دقة الموقع (م)": {
+  "en": "Location accuracy (m)",
+  "fr": "Précision de la position (m)"
+ },
+ "رئيس الفريق": {
+  "en": "Team leader",
+  "fr": "Chef d'équipe"
+ },
+ "رسالة قصيرة": {
+  "en": "SMS",
+  "fr": "SMS"
+ },
+ "رفض الإحالة": {
+  "en": "Refuse the referral",
+  "fr": "Refuser le transfert"
+ },
+ "رمز التتبع": {
+  "en": "Tracking code",
+  "fr": "Code de suivi"
+ },
+ "رمز الغرفة المتكفلة": {
+  "en": "Code of the room in charge",
+  "fr": "Code de la salle en charge"
+ },
+ "رُفضت الإحالة": {
+  "en": "Referral refused",
+  "fr": "Transfert refusé"
+ },
+ "سبب التحقق": {
+  "en": "Reason for verification",
+  "fr": "Motif de la vérification"
+ },
+ "شريك": {
+  "en": "Partner",
+  "fr": "Partenaire"
+ },
+ "صادق عليها طبيا": {
+  "en": "Medically validated by",
+  "fr": "Validée médicalement par"
+ },
+ "صنف البلاغ": {
+  "en": "Report type",
+  "fr": "Type de signalement"
+ },
+ "عادي": {
+  "en": "Normal",
+  "fr": "Normal"
+ },
+ "عالٍ": {
+  "en": "High",
+  "fr": "Élevé"
+ },
+ "غرفة العمليات": {
+  "en": "Operations room",
+  "fr": "Salle des opérations"
+ },
+ "غرق": {
+  "en": "Drowning",
+  "fr": "Noyade"
+ },
+ "غيرها": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "فيضان": {
+  "en": "Flood",
+  "fr": "Inondation"
+ },
+ "قبول الإحالة": {
+  "en": "Accept the referral",
+  "fr": "Accepter le transfert"
+ },
+ "قناة الاستقبال": {
+  "en": "Reception channel",
+  "fr": "Canal de réception"
+ },
+ "قيد المعالجة": {
+  "en": "Being handled",
+  "fr": "En cours de traitement"
+ },
+ "قُبلت الإحالة": {
+  "en": "Referral accepted",
+  "fr": "Transfert accepté"
+ },
+ "لا تصعيد": {
+  "en": "No escalation",
+  "fr": "Pas d'escalade"
+ },
+ "لا تُعتمد إلا بعد مصادقة الطاقم الطبي": {
+  "en": "Approved only after the medical staff validates it",
+  "fr": "N'est approuvée qu'après validation par l'équipe médicale"
+ },
+ "لغة البلاغ": {
+  "en": "Report language",
+  "fr": "Langue du signalement"
+ },
+ "متأخر": {
+  "en": "Late",
+  "fr": "En retard"
+ },
+ "متناقض": {
+  "en": "Contradictory",
+  "fr": "Contradictoire"
+ },
+ "مرفوض": {
+  "en": "Rejected",
+  "fr": "Rejeté"
+ },
+ "مستوى الأجل": {
+  "en": "Deadline level",
+  "fr": "Niveau de délai"
+ },
+ "مستوى بطاقة النداء": {
+  "en": "Call card level",
+  "fr": "Niveau de la fiche d'appel"
+ },
+ "مسحوبة": {
+  "en": "Withdrawn",
+  "fr": "Retirée"
+ },
+ "مسودة": {
+  "en": "Draft",
+  "fr": "Brouillon"
+ },
+ "مشفّر في القاعدة؛ يُبحث فيه بالكلمات الكاملة": {
+  "en": "Encrypted in the database; searched by whole words",
+  "fr": "Chiffré dans la base ; recherche par mots entiers"
+ },
+ "مشفّر؛ أرفقه المبلّغ بموافقته لهذا البلاغ وحده": {
+  "en": "Encrypted; attached by the caller with their consent for this report only",
+  "fr": "Chiffré ; joint par le déclarant avec son accord pour ce seul signalement"
+ },
+ "مصابون": {
+  "en": "Injured",
+  "fr": "Blessés"
+ },
+ "مصادقة الطاقم الطبي": {
+  "en": "Medical staff validation",
+  "fr": "Validation par l'équipe médicale"
+ },
+ "معتمدة": {
+  "en": "Approved",
+  "fr": "Approuvée"
+ },
+ "مغلق": {
+  "en": "Closed",
+  "fr": "Clôturé"
+ },
+ "مقدَّمة للمراجعة": {
+  "en": "Submitted for review",
+  "fr": "Soumise pour revue"
+ },
+ "ملاحظات": {
+  "en": "Remarks",
+  "fr": "Remarques"
+ },
+ "ملاحظات المراجعة": {
+  "en": "Review remarks",
+  "fr": "Remarques de revue"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "من": {
+  "en": "From",
+  "fr": "De"
+ },
+ "من هاتف المبلّغ أو بنقرة على الخريطة": {
+  "en": "From the caller's phone or a click on the map",
+  "fr": "Depuis le téléphone du déclarant ou d'un clic sur la carte"
+ },
+ "منخفض": {
+  "en": "Low",
+  "fr": "Faible"
+ },
+ "موثوق": {
+  "en": "Reliable",
+  "fr": "Fiable"
+ },
+ "مُحال إلى": {
+  "en": "Referred to",
+  "fr": "Transféré à"
+ },
+ "مُحال إلى ولاية": {
+  "en": "Referred to a governorate",
+  "fr": "Transféré à un gouvernorat"
+ },
+ "مُستلم": {
+  "en": "Received",
+  "fr": "Reçu"
+ },
+ "نجدة عاجلة": {
+  "en": "Urgent rescue",
+  "fr": "Secours urgent"
+ },
+ "نسخة البطاقة": {
+  "en": "Card version",
+  "fr": "Version de la fiche"
+ },
+ "نسخة جديدة من هذه البطاقة": {
+  "en": "New version of this card",
+  "fr": "Nouvelle version de cette fiche"
+ },
+ "نص البلاغ": {
+  "en": "Report text",
+  "fr": "Texte du signalement"
+ },
+ "نص تجريبي [SIM]": {
+  "en": "Trial text [SIM]",
+  "fr": "Texte d'essai [SIM]"
+ },
+ "هاتف المبلّغ": {
+  "en": "Caller's phone",
+  "fr": "Téléphone du déclarant"
+ },
+ "وصل الفريق إلى المكان": {
+  "en": "The team has arrived",
+  "fr": "L'équipe est arrivée sur place"
+ },
+ "وصول الفريق": {
+  "en": "Team arrived",
+  "fr": "Arrivée de l'équipe"
+ },
+ "وفيات": {
+  "en": "Deaths",
+  "fr": "Décès"
+ },
+ "وقت الإرفاق": {
+  "en": "Time attached",
+  "fr": "Heure du dépôt"
+ },
+ "وقت الإغلاق": {
+  "en": "Time closed",
+  "fr": "Heure de clôture"
+ },
+ "وقت الاستلام": {
+  "en": "Time received",
+  "fr": "Heure de réception"
+ },
+ "وقت الاعتماد": {
+  "en": "Approval time",
+  "fr": "Heure d'approbation"
+ },
+ "وقت التصعيد": {
+  "en": "Escalation time",
+  "fr": "Heure de l'escalade"
+ },
+ "وقت التكفل": {
+  "en": "Time taken",
+  "fr": "Heure de prise en charge"
+ },
+ "يحتاج تحققا بشريا": {
+  "en": "Needs human verification",
+  "fr": "Nécessite une vérification humaine"
+ },
+ "ينتظر التحقق": {
+  "en": "Awaiting verification",
+  "fr": "En attente de vérification"
+ },
+ "يُحدَّد آليا من الموقع، ويحدد الغرفة المسؤولة": {
+  "en": "Set automatically from the location; sets the responsible room",
+  "fr": "Déterminé automatiquement par la position ; fixe la salle responsable"
+ }
+}

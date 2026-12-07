@@ -1,0 +1,22 @@
+{
+ "السائق": {
+  "en": "Driver",
+  "fr": "Le conducteur"
+ },
+ "الوسيلة": {
+  "en": "Means",
+  "fr": "Moyen"
+ },
+ "سائق وسيلة": {
+  "en": "Vehicle driver",
+  "fr": "Conducteur de moyen"
+ },
+ "منذ": {
+  "en": "Since",
+  "fr": "Depuis"
+ },
+ "وحدة جسر: تُثبَّت تلقائيا متى وُجد fleet وhr معا، وتُزال قبل إزالة أحدهما": {
+  "en": "Bridge module: installed by itself when fleet and hr are both present, removed before either of them",
+  "fr": "Module passerelle : installé automatiquement quand fleet et hr sont présents, retiré avant l'un d'eux"
+ }
+}

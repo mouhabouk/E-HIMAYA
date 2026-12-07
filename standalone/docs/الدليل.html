@@ -4173,48 +4173,54 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td>وصف الحقول، والأسماء للقوائم المنسدلة</td>
 </tr>
 <tr class="odd">
+<td>الترويسة <code>X-Lang: fr</code> أو <code>X-Lang: en</code></td>
+<td>أسماء النماذج والحقول والاختيارات والأزرار والقوائم بهذه اللغة في
+<code>fields</code> و<code>/api/apps</code> ولوحة <code>kanban</code>
+والتحليل (1.11.0)؛ دونها بالعربية</td>
+</tr>
+<tr class="even">
 <td><code>GET /api/geo/locate?lat=&amp;lon=</code></td>
 <td>الولاية والمعتمدية والعمادة لنقطة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/geo/shapes?level=&amp;parent=</code></td>
 <td>حدود الخريطة</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/map/&lt;نموذج&gt;?level=&amp;parent=</code></td>
 <td>الأعداد حسب المنطقة ونقاط السجلات</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/pivot/&lt;نموذج&gt;?level=&amp;parent=&amp;col=&amp;via=</code></td>
 <td>جدول التحليل (مثلا التدخلات حسب الصنف:
 <code>via=report_id&amp;col=kind</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/store</code>،
 <code>POST /api/store/{plan,install,approve,update,rollback,uninstall,purge}</code></td>
 <td>المتجر (المدير)؛ <code>update</code> يقبل <code>version</code>،
 و<code>rollback</code> يقبل <code>to</code> و<code>force</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/store/impact/&lt;نظام&gt;</code></td>
 <td>السجلات التي يحذفها خيار الحذف؛ و<code>update</code> يقبل
 <code>data</code>: <code>keep</code> أو <code>delete</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/store/versions/&lt;نظام&gt;</code>،
 <code>GET /api/store/platform</code></td>
 <td>إصدارات نظام، وإصدار المنصة المعروض</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET /api/store/isolation</code></td>
 <td>طريقة عزل الأنظمة وما يلمسه كل نظام (للمدير، القسم 5.7)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>GET /api/admin/state</code>،
 <code>POST /api/admin/reveal</code></td>
 <td>اللوحة الأم (المدير)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>GET/POST /api/users</code>،
 <code>PUT /api/users/&lt;id&gt;</code></td>
 <td>الحسابات والأنظمة الممنوحة (المدير)</td>
@@ -4241,6 +4247,15 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 (<code>tone</code>: red, navy, teal, sky, purple, amber, green, slate)،
 القوائم (<code>[[menu]]</code>)، والأيقونة في
 <code>static/icon.svg</code>.</p></li>
+<li><p><strong>الترجمة:</strong> كل نص يظهر من النظام (اسم النموذج،
+الحقول وشرحها، الاختيارات، الأزرار وأسئلتها، القوائم والملخص) يُكتب
+بالعربية في <code>models.py</code>، وترجمته في <code>i18n.json</code>
+بجانبه: <code>{&quot;النفق&quot;: {&quot;fr&quot;: &quot;Tunnel&quot;, &quot;en&quot;: &quot;Tunnel&quot;}}</code>. تجمع
+المنصة ملفات الأنظمة المثبتة وتعطي كل شاشة نصوصها بلغة الواجهة (الترويسة
+<code>X-Lang</code>: <code>fr</code> أو <code>en</code>)؛ النص الذي لا
+ترجمة له يبقى بالعربية. <code>tests/test_i18n.py</code> يرفض أي نص جديد
+دون فرنسيته وإنجليزيته (منذ 1.11.0). البيانات نفسها (أسماء الولايات
+والوحدات، نصوص البلاغات) تبقى كما كُتبت.</p></li>
 <li><p><strong>الفحص والاختبار:</strong>
 <code>./eh check &amp;&amp; .venv/bin/python -m pytest -q</code>.</p></li>
 <li><p><strong>النشر:</strong>
@@ -4263,7 +4278,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <h1 id="الاختبارات">14. الاختبارات</h1>
 <div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-06: <strong>301 اختبارا و1371 حالة فرعية، ناجحة
+<p>النتيجة في 2026-12-06: <strong>304 اختبارا و3733 حالة فرعية، ناجحة
 على SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -4503,18 +4518,24 @@ SQLite وPostgreSQL</td>
 بإعادة تهيئة المدير؛ على SQLite وPostgreSQL</td>
 </tr>
 <tr class="even">
+<td><code>tests/test_i18n.py</code></td>
+<td>كل نص يظهر من كل نظام من الأنظمة الـ26 (2362 نصا) له فرنسيته
+وإنجليزيته في <code>i18n.json</code> النظام؛ الوصف بالعربية لا يتغير،
+والنص بلا ترجمة يبقى بالعربية؛ الشاشات تتلقى نصوص لغتها</td>
+</tr>
+<tr class="odd">
 <td><code>tests/test_workers.py</code></td>
 <td>عدة عمليات خادم على قاعدة واحدة: النظام الذي تثبّته واحدة يصل الأخرى،
 وكذلك حذفه؛ على SQLite وPostgreSQL</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>tests/test_coastal.py</code></td>
 <td>القواعد المعلنة وعواملها ورياح البحر دون رياح البر؛ الخطر المحسوب
 وتنبيه اليوم مرة واحدة وإعادة فتحه بالأحمر؛ الراية وسببها؛ موسم الحراسة
 وإعادة الحساب؛ الإنقاذ والغرق في الحالات السابقة؛ القواعد للمركزية
 وفحصها وإعادة الحساب؛ حدود الولاية؛ التحديث من 1.0.0</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>tests/test_geo.py</code></td>
 <td>24 ولاية و279 معتمدية و2083 عمادة؛ أماكن معروفة في ولاياتها؛ النقطة
 المرجعية لكل معتمدية داخلها؛ البحر خارج كل عمادة؛ الملء الآلي للبلاغ؛
@@ -4786,6 +4807,13 @@ PostgreSQL.</p>
 <td>لم يُلمس المفتاح خلال دقيقة، أو أُغلقت نافذة المتصفح</td>
 <td>أعد «استعمل مفتاح الأمان» والمس المفتاح حين يومض</td>
 </tr>
+<tr class="even">
+<td>أسماء الحقول تبقى بالعربية والواجهة بالفرنسية أو الإنجليزية</td>
+<td>النظام المثبت إصدار قديم بلا <code>i18n.json</code>، أو نص جديد لم
+يُترجم</td>
+<td>حدّث النظام من المتجر (الإصدارات منذ 1.11.0 تحمل الترجمة)؛ وفي
+التطوير: <code>tests/test_i18n.py</code> يسمي النص الناقص</td>
+</tr>
 </tbody>
 </table>
 <h1 id="ما-جرب-وما-بقي">17. ما جُرّب وما بقي</h1>
@@ -4804,8 +4832,8 @@ PostgreSQL.</p>
 حاوية واحدة، لا على خادم الإنتاج.</p>
 <p><strong>ما بقي للتطوير:</strong> نقل عمق كل نظام من المنظومة الحالية
 (القسم 4)؛ صلاحيات على مستوى السجل (وحدة لا ترى إلا بلاغات ولايتها)؛
-ترجمة تسميات الحقول إلى الفرنسية والإنجليزية؛ تطبيق الهاتف؛ طابور أحداث
-بين الأنظمة (عدة عمال على قاعدة واحدة ممكنون منذ 1.9.0، القسم 14.1).</p>
+تطبيق الهاتف؛ طابور أحداث بين الأنظمة (عدة عمال على قاعدة واحدة ممكنون
+منذ 1.9.0، القسم 14.1).</p>
 <h1 id="اللقطات">18. اللقطات</h1>
 <p>في <code>docs/screens/</code> (من تشغيل حقيقي للمنصة في هذه الجلسة،
 والبلاغات فيها تجريبية [SIM]):</p>
@@ -5154,23 +5182,31 @@ PostgreSQL.</p>
 «الأمن والدخول»</td>
 </tr>
 <tr class="even">
+<td><code>154-labels-fr-list.png</code>،
+<code>155-labels-fr-form.png</code>،
+<code>156-labels-en-board.png</code></td>
+<td>أسماء الحقول والحالات والأزرار بالفرنسية (لوحة الوسائل واستمارة
+وسيلة) وبالإنجليزية (لوحة البلاغات) [SIM]؛ البيانات (أسماء الوحدات
+والولايات) كما كُتبت</td>
+</tr>
+<tr class="odd">
 <td><code>21-report-form-located.png</code></td>
 <td>بلاغ بولايته ومعتمديته وعمادته المحددة آليا</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>26-store-versions.png</code>،
 <code>27-versions-dialog.png</code>،
 <code>28-purge-dialog.png</code></td>
 <td>زر «الإصدارات» لكل نظام، نافذة الرجوع إلى إصدار بعينه، حذف النسخ
 القديمة</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>29-update-data-choice.png</code>،
 <code>30-update-delete-data.png</code></td>
 <td>نافذة التحديث: الإبقاء على البيانات أو حذفها، مع عدد السجلات
 والتأكيد</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>22</code> إلى <code>25</code></td>
 <td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
 التحديث، الوسيلة بحقلها الجديد وبياناتها كما هي</td>

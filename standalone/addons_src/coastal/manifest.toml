@@ -1,5 +1,5 @@
 key = "coastal"
-version = "2.0.0"
+version = "2.0.1"
 min_platform = "1.3.0"
 sequence = 6
 block = "operational"

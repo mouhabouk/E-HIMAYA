@@ -1,0 +1,26 @@
+{
+ "التدخل": {
+  "en": "Intervention",
+  "fr": "L'intervention"
+ },
+ "الكيلومترات المقطوعة": {
+  "en": "Kilometres driven",
+  "fr": "Kilomètres parcourus"
+ },
+ "الوسيلة": {
+  "en": "Means",
+  "fr": "Moyen"
+ },
+ "الوقود المستهلك (ل)": {
+  "en": "Fuel used (l)",
+  "fr": "Carburant consommé (l)"
+ },
+ "وحدة جسر: تُثبَّت تلقائيا متى وُجد reports وfleet معا، وتُزال قبل إزالة أحدهما": {
+  "en": "Bridge module: installed by itself when reports and fleet are both present, removed before either of them",
+  "fr": "Module passerelle : installé automatiquement quand reports et fleet sont présents, retiré avant l'un d'eux"
+ },
+ "وسيلة في تدخل": {
+  "en": "Vehicle on an intervention",
+  "fr": "Moyen en intervention"
+ }
+}
