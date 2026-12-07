@@ -97,7 +97,13 @@ if [ -n "$have" ] && [ "$have" != "$want" ]; then
   "${cmd[@]}" "${all[@]}" down --remove-orphans
   docker network rm "$net" 2>/dev/null || true
 fi
-"${cmd[@]}" up -d --build --wait
+# --wait counts a one-shot service that no other service waits for (keycloak-sync) as failed once it exits, even with
+# code 0 («container ehimaya-keycloak-sync-1 exited (0)»), and the script stopped before 6/7 (guide §11). The long-running
+# services are waited for; the one-shot one runs after them and its exit code is checked.
+mapfile -t svc < <("${cmd[@]}" config --services | grep -vx keycloak-sync)
+"${cmd[@]}" up -d --build --wait "${svc[@]}"
+"${cmd[@]}" up keycloak-sync --exit-code-from keycloak-sync >/dev/null || die "keycloak-sync لم ينجح: ${cmd[*]} logs keycloak-sync"
+ok "كل الخدمات جاهزة، ومزامنة أسرار Keycloak تمت"
 if [ "${#extra[@]}" -gt 0 ]; then
   prof=()
   for p in ai vision routing sensors drones maps; do prof+=(--profile "$p"); done
