@@ -1838,6 +1838,8 @@ docker compose --env-file .env -f infra/compose.yml ps -a --format 'table {{.Ser
 | خدمة `Up (health: starting)` منذ أقل من 20 دقيقة | أول إقلاع (الترحيلات، Keycloak) | انتظر؛ تابع بـ `$DC logs -f --tail 20 <الخدمة>` |
 | خدمة `unhealthy` أو `Restarting` | الخدمة تفشل في الإقلاع | `$DC logs --tail 80 <الخدمة>` ثم الحالة 19.3.3 |
 | مهمة `Exited (1)` أو رقم غير 0 | المهمة فشلت، والخدمات التي تنتظرها لن تبدأ | `$DC logs <المهمة>`؛ غالبا `migrate` (القاعدة) أو `keycloak-sync` (Keycloak لم يجهز بعد: أعد `up -d`) |
+| بعد `git pull` ثم `up -d` (دون `--build`): `postgres` و `backup` بحالة `Restarting`، و `api` و `keycloak` و `caddy` لا تبدأ | صورة `postgres` قديمة: `compose.prod.yml` يمرّر `hba_file=/etc/postgresql/ehimaya_hba.conf`، والملف يُنسخ في الصورة عند البناء. الفحص: `$DC logs --tail 30 postgres` | `$DC up -d --build` (أو `scripts/install/10-monitoring.sh` الذي يبني `postgres` و `dashboard`)؛ المعطيات سليمة في حجمها. **لا** `down -v` |
+| `[+] up 1/12` واقف دقائق بعد تحديث | تنزيل صور كبيرة | من نافذة ثانية: `docker system df` يكبر و `df -h /data` ينقص: انتظر. في Windows، عنوان النافذة يبدأ بـ `Select`: العرض موقوف بنقرة، اضغط `Esc` |
 | `Ctrl+C` لا يستجيب | في Windows Terminal يصير `Ctrl+C` نسخا إن كان نص محدَّد | انقر في النافذة دون تحديد ثم `Ctrl+C`، أو أغلقها: الحاويات تبقى تعمل |
 
 #### 19.3.2 `ps` فارغ، أو الخدمة التي شغّلتها لا تظهر
