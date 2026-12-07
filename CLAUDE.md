@@ -70,6 +70,11 @@
   a new install script, a new service or a renumbered § of `docs/install-guide.md` updates the matching line of
   `01-procedures.md`, `02-system.md` (a card) or `03-commands.md` in the same pull request (a change to `scripts/demo.sh` updates `05-laptop-demo.md`); `build.py --check` (CI
   «Quality») fails otherwise.
+- The user guides follow the code (Yamen, 2026-12-07: «دليل استعمال لكل دور ونوع مستعمل ثم دليل استعمال لكل جهة»): one
+  guide per role of `app/core/security.py` and one per party, in `docs/user-guides/` (README there), rebuilt in PDF and
+  Word by `scripts/refresh-all.sh` (`scripts/user_guides/build.py`); each role's screens come from the permissions
+  catalogue on every run. A new role takes its line in `ROLES` and `PARTIES` and its `roles/<role>.md`; `build.py --check`
+  (CI «Quality») fails otherwise.
 - Never merge pull requests; the owner merges.
 - GitHub visibility (Yamen, 2026-10-25): the repository stays public while work and CI run, to shorten CI time.
   At the end of every step, tell Yamen in so many words "اجعل الجيت هيب عام" (before pushing or while CI must

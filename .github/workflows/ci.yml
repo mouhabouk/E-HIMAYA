@@ -646,6 +646,10 @@ jobs:
       - name: Operator guides up to date
         run: python3 scripts/operator_guides/build.py --check
 
+      # Yamen 2026-12-07: one user guide per role of the code and one per party; a new role needs its guide.
+      - name: User guides up to date
+        run: python3 scripts/user_guides/build.py --check
+
       # DMZ edge (docs/install-guide.md §20): the Caddy + Coraza image builds, its Caddyfile and WAF rules load with the
       # OWASP CRS, the firewall files parse, and the install script is clean shell.
       - name: DMZ edge (Caddy + Coraza config, nftables, script 18)
