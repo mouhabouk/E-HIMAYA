@@ -13,6 +13,8 @@
 # حسابات المواطنين لا تُنشأ هنا: يسجّلون من التطبيق برقم الهاتف في الفضاء ehimaya-public.
 #
 # الاستعمال: ADMIN_USER=yamen ADMIN_EMAIL=yamen@example.tn scripts/install/05-first-admin.sh
+#   حساب بأدوار أخرى (الدليل §17.1، أمثلة جاهزة في §8): ROLES="ops_manager central_committee" ADMIN_USER=... ؛
+#   GOUVERNORAT=61 لحساب جهوي. أدوار التطبيقات الميدانية (team_leader، field_agent، inspector) لا تفتح اللوحة.
 #   الاسم يُحفظ بحروف صغيرة (Keycloak). إعادة التشغيل تُكمل ما نقص (الدور)؛ RESET_PASSWORD=1 يعطي كلمة مرور مؤقتة جديدة.
 # بعده: الملفات الاختيارية 06-optional-profiles.sh، أو النشر في الإنتاج 09-production-deploy.sh.
 source "$(dirname "$0")/00-common.sh"
@@ -23,6 +25,11 @@ ADMIN_USER=${ADMIN_USER:-sysadmin}
 # بعد الإنشاء («User not found for username»). لذلك يُحوَّل الاسم إلى حروف صغيرة من البداية.
 ADMIN_USER=${ADMIN_USER,,}
 ADMIN_EMAIL=${ADMIN_EMAIL:-$ADMIN_USER@ehimaya.local}
+# Roles of the account, separated by spaces or commas (default: the system administrator).
+ROLES=${ROLES:-sysadmin}
+read -r -a ROLE_LIST <<<"${ROLES//,/ }"
+role_args=()
+for r in "${ROLE_LIST[@]}"; do role_args+=(--rolename "$r"); done
 REALM=ehimaya-staff
 
 kcadm() { "${COMPOSE[@]}" exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@"; }
@@ -37,8 +44,8 @@ user_id() { kcadm get users -r "$REALM" -q "username=$ADMIN_USER" -q exact=true 
 step "2/4 المستخدم $ADMIN_USER"
 if [ -n "$(user_id)" ]; then
   # تشغيل سابق أنشأ المستخدم ثم توقف قبل الدور: يُسند الدور (لا ضرر في إعادته) دون لمس كلمة المرور.
-  kcadm add-roles -r "$REALM" --uusername "$ADMIN_USER" --rolename sysadmin >/dev/null
-  ok "موجود من قبل؛ الدور sysadmin مُسند، ولن أغيّر كلمة مروره (لكلمة مرور مؤقتة جديدة: RESET_PASSWORD=1)"
+  kcadm add-roles -r "$REALM" --uusername "$ADMIN_USER" "${role_args[@]}" >/dev/null
+  ok "موجود من قبل؛ الأدوار مُسندة (${ROLE_LIST[*]})، ولن أغيّر كلمة مروره (لكلمة مرور مؤقتة جديدة: RESET_PASSWORD=1)"
   [ "${RESET_PASSWORD:-}" = 1 ] || exit 0
 else
 if [ -n "${GOUVERNORAT:-}" ]; then scope=(-s "attributes.gouvernorat_code=[\"$GOUVERNORAT\"]"); else
@@ -48,9 +55,9 @@ kcadm create users -r "$REALM" -s "username=$ADMIN_USER" -s enabled=true -s "ema
   "${scope[@]}" -s 'requiredActions=["UPDATE_PASSWORD","CONFIGURE_TOTP"]' >/dev/null
 ok "أُنشئ"
 
-step "3/4 الدور sysadmin"
-kcadm add-roles -r "$REALM" --uusername "$ADMIN_USER" --rolename sysadmin >/dev/null
-ok "أُسند"
+step "3/4 الأدوار"
+kcadm add-roles -r "$REALM" --uusername "$ADMIN_USER" "${role_args[@]}" >/dev/null
+ok "أُسندت: ${ROLE_LIST[*]}"
 fi
 
 step "4/4 كلمة المرور المؤقتة"
@@ -58,7 +65,7 @@ step "4/4 كلمة المرور المؤقتة"
 password="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)-Aa7"
 kcadm set-password -r "$REALM" --username "$ADMIN_USER" --new-password "$password" --temporary >/dev/null
 echo
-echo "  المستخدم: $ADMIN_USER"
+echo "  المستخدم: $ADMIN_USER (${ROLE_LIST[*]})"
 echo "  كلمة المرور المؤقتة (تظهر مرة واحدة): $password"
 echo "  عند أول دخول: كلمة مرور جديدة ثم TOTP (Google Authenticator أو FreeOTP أو Microsoft Authenticator)."
 echo

@@ -97,7 +97,13 @@ if [ -n "$have" ] && [ "$have" != "$want" ]; then
   "${cmd[@]}" "${all[@]}" down --remove-orphans
   docker network rm "$net" 2>/dev/null || true
 fi
-"${cmd[@]}" up -d --build --wait
+# --wait counts a one-shot service that no other service waits for (keycloak-sync) as failed once it exits, even with
+# code 0 («container ehimaya-keycloak-sync-1 exited (0)»), and the script stopped before 6/7 (guide §11). The long-running
+# services are waited for; the one-shot one runs after them and its exit code is checked.
+mapfile -t svc < <("${cmd[@]}" config --services | grep -vx keycloak-sync)
+"${cmd[@]}" up -d --build --wait "${svc[@]}"
+"${cmd[@]}" up keycloak-sync --exit-code-from keycloak-sync >/dev/null || die "keycloak-sync لم ينجح: ${cmd[*]} logs keycloak-sync"
+ok "كل الخدمات جاهزة، ومزامنة أسرار Keycloak تمت"
 if [ "${#extra[@]}" -gt 0 ]; then
   prof=()
   for p in ai vision routing sensors drones maps; do prof+=(--profile "$p"); done
@@ -151,5 +157,6 @@ code() { curl -s "${tls[@]}" -o /dev/null -w '%{http_code}' "$1"; }
 headers=$(curl -sI "${tls[@]}" "https://$(env_value DASHBOARD_HOST)/")
 grep -qi strict-transport <<<"$headers" && grep -qi content-security <<<"$headers" && ok "HSTS و CSP حاضران" ||
   warn "رأس HSTS أو CSP غائب"
-API_URL=$api TUS_URL=$api/api/v1/uploads/ NOTIFY_SIM_URL='' python3 "$ROOT/infra/smoke/smoke_test.py"
+# MediaMTX's HLS port is not published in production (compose.prod ports !override): the stream checks are skipped.
+API_URL=$api TUS_URL=$api/api/v1/uploads/ NOTIFY_SIM_URL='' MEDIAMTX_HLS_URL='' python3 "$ROOT/infra/smoke/smoke_test.py"
 ok "الإنتاج يعمل. التالي: scripts/install/10-monitoring.sh ثم 07-data-load.sh knowledge مع PROD=1"

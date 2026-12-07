@@ -106,7 +106,7 @@ curl -fsS https://api.ehimaya.tn/health/ready          # 200، "status": "ok" (�
 curl -s -o /dev/null -w '%{http_code}\n' https://api.ehimaya.tn/docs        # 404
 curl -s -o /dev/null -w '%{http_code}\n' https://api.ehimaya.tn/metrics     # 404 من الخارج
 curl -sI https://dashboard.ehimaya.tn/ | grep -iE 'strict-transport|content-security'
-API_URL=https://api.ehimaya.tn TUS_URL=https://api.ehimaya.tn/api/v1/uploads/ NOTIFY_SIM_URL= \
+API_URL=https://api.ehimaya.tn TUS_URL=https://api.ehimaya.tn/api/v1/uploads/ NOTIFY_SIM_URL= MEDIAMTX_HLS_URL= \
   python3 infra/smoke/smoke_test.py                     # بلاغ مجهول + رفع بالاستئناف + تحقق السلامة
 ```
 
