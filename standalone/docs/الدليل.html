@@ -182,6 +182,8 @@ blockquote{border-right:4px solid #c9a24a;margin:1em 0;padding:4px 12px;backgrou
 <ul>
 <li><a href="#الدخول-الاستثنائي-المؤقت-النواة-1.8.0" id="toc-الدخول-الاستثنائي-المؤقت-النواة-1.8.0">7.1 الدخول الاستثنائي
 المؤقت (النواة 1.8.0)</a></li>
+<li><a href="#مفاتيح-الأمان-المادية-النواة-1.10.0" id="toc-مفاتيح-الأمان-المادية-النواة-1.10.0">7.2 مفاتيح الأمان المادية
+(النواة 1.10.0)</a></li>
 </ul></li>
 <li><a href="#المتجر" id="toc-المتجر">8. المتجر</a>
 <ul>
@@ -2987,6 +2989,81 @@ Keycloak أو أي مزوّد يتبع OpenID Connect. يكتب المدير ع�
 </tr>
 </tbody>
 </table>
+<h2 id="مفاتيح-الأمان-المادية-النواة-1.10.0">7.2 مفاتيح الأمان المادية
+(النواة 1.10.0)</h2>
+<p>عامل ثان أقوى من التطبيق ومن الرمز بالبريد: <strong>مفتاح
+مادي</strong> (USB أو NFC، مثل YubiKey أو أي مفتاح FIDO2) أو
+<strong>بصمة الجهاز</strong> (Windows Hello، Touch ID، هاتف Android).
+المعيار WebAuthn، ويُتحقق منه على الخادم بمكتبة التشفير وحدها، دون أي
+خدمة خارجية.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>البند</th>
+<th>القاعدة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>لماذا هو أقوى</strong></td>
+<td>يوقّع المفتاح تحديا جديدا عند كل دخول <strong>باسم الموقع
+الحقيقي</strong>: صفحة مزيفة تشبه المنظومة لا تحصل منه على شيء، ولا رمز
+يُنسخ أو يُقرأ على الشاشة</td>
+</tr>
+<tr class="even">
+<td><strong>التسجيل</strong></td>
+<td>زر المفتاح في الشريط العلوي › «مفاتيح الأمان» › اسم المفتاح › «تسجيل
+مفتاح» ثم لمس المفتاح. ومن عليه تفعيل التطبيق إلزاما يمكنه تسجيل مفتاح
+بدله من شاشة التفعيل نفسها</td>
+</tr>
+<tr class="odd">
+<td><strong>العدد</strong></td>
+<td>حتى 5 مفاتيح للحساب. <strong>سجّل مفتاحين</strong>: واحد للاستعمال
+وواحد احتياطي في مكان آمن</td>
+</tr>
+<tr class="even">
+<td><strong>الدخول</strong></td>
+<td>بعد كلمة المرور تطلب المنصة المفتاح بدل الرمز، ويمكن بدله رمز
+احتياطي (أو رمز التطبيق إن كان مفعّلا أيضا)</td>
+</tr>
+<tr class="odd">
+<td><strong>الرموز الاحتياطية</strong></td>
+<td>عشرة رموز تُعطى مرة واحدة عند تسجيل أول مفتاح إن لم تكن للحساب
+رموز</td>
+</tr>
+<tr class="even">
+<td><strong>ما يُرفض</strong></td>
+<td>عنوان أو موقع غير المنظومة (التصيّد)، مفتاح لم يُلمس، مفتاح ليس
+للحساب، جواب مُعاد، و<strong>عداد رجع إلى الوراء</strong> (مفتاح ربما
+نُسخ: يُكتب في سجل الدخول ليراه المدير). كل رفض يُحسب في القفل كالرمز
+الخاطئ</td>
+</tr>
+<tr class="odd">
+<td><strong>الحذف</strong></td>
+<td>صاحب الحساب يحذف مفتاحه من الصفحة نفسها؛ والمدير يحذف كل مفاتيح حساب
+بـ«إعادة تهيئة» في «الأمن والدخول» (مفتاح ضائع). كل تسجيل وحذف سطر
+<code>account</code> في سجل التدقيق</td>
+</tr>
+<tr class="even">
+<td><strong>ما يراه المدير</strong></td>
+<td>عمود «المصادقة» في «الأمن والدخول»: «مفتاح أمان · العدد»، وسجل
+الدخول بالمرحلة <code>key</code></td>
+</tr>
+<tr class="odd">
+<td><strong>الشرط</strong></td>
+<td>المتصفح يقبل المفاتيح على <strong>HTTPS</strong> فقط (أو
+<code>localhost</code> للتجربة). اسم الموقع هو اسم المضيف في
+<code>EH_PUBLIC_URL</code>: تغييره بعد التسجيل يُبطل كل المفاتيح
+المسجّلة</td>
+</tr>
+</tbody>
+</table>
+<p>لا يقرأ أي نظام جدول <code>ir_webauthn</code> (القسم 5.7)، ولا يحفظ
+إلا المفتاح العام وعداده: سرقة القاعدة لا تفتح أي حساب.</p>
 <h1 id="المتجر">8. المتجر</h1>
 <h2 id="النشر-فريق-التطوير">8.1 النشر (فريق التطوير)</h2>
 <div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./eh</span> keygen          <span class="co"># مرة واحدة، على جهاز النشر: keys/store-signing.key (سرّي) و keys/store.pub</span></span>
@@ -4029,6 +4106,28 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <td>فك القفل وإعادة تهيئة المصادقة (المدير)</td>
 </tr>
 <tr class="even">
+<td><code>POST /api/auth/key/register/start</code>،
+<code>POST /api/auth/key/register/finish</code></td>
+<td>تسجيل مفتاح أمان (<code>token</code>، <code>credential</code>،
+<code>name</code>)؛ يعيد الرموز الاحتياطية إن أُعطيت (القسم 7.2)</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/auth/keys</code>،
+<code>DELETE /api/auth/keys/&lt;id&gt;</code></td>
+<td>مفاتيح الحساب، وحذف مفتاح منها</td>
+</tr>
+<tr class="even">
+<td><code>POST /api/auth/key/options</code>،
+<code>POST /api/auth/key/verify</code></td>
+<td>الخطوة الثانية بالمفتاح: خيارات المتصفح لتحدي الدخول، ثم جواب
+المفتاح (تُفتح الجلسة)</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/security/accounts/&lt;id&gt;/keys</code>،
+<code>DELETE /api/security/accounts/&lt;id&gt;/keys/&lt;kid&gt;</code></td>
+<td>مفاتيح حساب، وحذف أحدها (المدير)</td>
+</tr>
+<tr class="even">
 <td><code>GET /api/security/grants</code>،
 <code>POST /api/security/grants</code>،
 <code>POST /api/security/grants/&lt;id&gt;/revoke</code></td>
@@ -4164,7 +4263,7 @@ SHA-256 لكل حزمة، اعتمادياته، ملاحظات كل إصدار�
 <h1 id="الاختبارات">14. الاختبارات</h1>
 <div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>                                        <span class="co"># SQLite</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="va">EH_TEST_PG</span><span class="op">=</span><span class="st">&quot;postgresql+psycopg://user:pass@127.0.0.1/postgres&quot;</span> <span class="ex">.venv/bin/python</span> <span class="at">-m</span> pytest <span class="at">-q</span>   <span class="co"># والـ PostgreSQL أيضا</span></span></code></pre></div>
-<p>النتيجة في 2026-12-06: <strong>294 اختبارا و1371 حالة فرعية، ناجحة
+<p>النتيجة في 2026-12-06: <strong>301 اختبارا و1371 حالة فرعية، ناجحة
 على SQLite وعلى PostgreSQL 16.</strong></p>
 <table>
 <colgroup>
@@ -4396,18 +4495,26 @@ SQLite وPostgreSQL</td>
 تلحق، والمنصة المثبتة بعد التدوير تقرأ الفهرس نفسه</td>
 </tr>
 <tr class="odd">
+<td><code>tests/test_webauthn.py</code></td>
+<td>مفاتيح الأمان بمفتاح محاكى [SIM] (ES256 وEd25519): التسجيل بدل
+التطبيق، والدخول، ومفتاح ثان دون رموز جديدة، والرمز الاحتياطي بدل مفتاح
+ضائع؛ تُرفض صفحة تصيّد (عنوان أو موقع آخر)، ومفتاح لم يُلمس، وعداد راجع
+(يُكتب في سجل الدخول)، ومفتاح ليس للحساب، وجواب مُعاد؛ الحذف من صاحبه أو
+بإعادة تهيئة المدير؛ على SQLite وPostgreSQL</td>
+</tr>
+<tr class="even">
 <td><code>tests/test_workers.py</code></td>
 <td>عدة عمليات خادم على قاعدة واحدة: النظام الذي تثبّته واحدة يصل الأخرى،
 وكذلك حذفه؛ على SQLite وPostgreSQL</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>tests/test_coastal.py</code></td>
 <td>القواعد المعلنة وعواملها ورياح البحر دون رياح البر؛ الخطر المحسوب
 وتنبيه اليوم مرة واحدة وإعادة فتحه بالأحمر؛ الراية وسببها؛ موسم الحراسة
 وإعادة الحساب؛ الإنقاذ والغرق في الحالات السابقة؛ القواعد للمركزية
 وفحصها وإعادة الحساب؛ حدود الولاية؛ التحديث من 1.0.0</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>tests/test_geo.py</code></td>
 <td>24 ولاية و279 معتمدية و2083 عمادة؛ أماكن معروفة في ولاياتها؛ النقطة
 المرجعية لكل معتمدية داخلها؛ البحر خارج كل عمادة؛ الملء الآلي للبلاغ؛
@@ -4653,6 +4760,32 @@ PostgreSQL.</p>
 كل منح وسحب في سجل التدقيق (<code>op=account</code>،
 <code>ir_grant</code>)</td>
 </tr>
+<tr class="even">
+<td>زر «استعمل مفتاح الأمان» يجيب «هذا المتصفح لا يدعم مفاتيح الأمان» أو
+لا يحدث شيء</td>
+<td>المنظومة مفتوحة بـ <code>http://</code> على جهاز آخر (المتصفح يقبل
+المفاتيح على HTTPS فقط)</td>
+<td>افتحها بعنوانها <code>https://</code> (وكيل HTTPS، القسم 11.ب)، أو
+ادخل برمز احتياطي</td>
+</tr>
+<tr class="odd">
+<td>المفتاح يُرفض دائما بعد تغيير اسم الخادم</td>
+<td>المفاتيح مسجّلة لاسم المضيف القديم في <code>EH_PUBLIC_URL</code></td>
+<td>المدير: «إعادة تهيئة» الحساب (أو
+<code>./eh reset-2fa &lt;البريد&gt;</code>)، ثم يسجّل المستعمل مفتاحه من
+جديد</td>
+</tr>
+<tr class="even">
+<td>سجل الدخول: «عداد المفتاح رجع إلى الوراء: قد يكون منسوخا»</td>
+<td>نسخة من المفتاح، أو مفتاح أُعيد ضبطه في المصنع</td>
+<td>اعتبره مسروقا: احذف المفتاح من الحساب، غيّر كلمة المرور، وسجّل مفتاحا
+جديدا</td>
+</tr>
+<tr class="odd">
+<td>«أُلغي طلب المفتاح أو انتهت مهلته»</td>
+<td>لم يُلمس المفتاح خلال دقيقة، أو أُغلقت نافذة المتصفح</td>
+<td>أعد «استعمل مفتاح الأمان» والمس المفتاح حين يومض</td>
+</tr>
 </tbody>
 </table>
 <h1 id="ما-جرب-وما-بقي">17. ما جُرّب وما بقي</h1>
@@ -4670,10 +4803,9 @@ PostgreSQL.</p>
 (Keycloak) بدل المزوّد المحاكى في الاختبارات. جُرّب الحمل (القسم 14.1) على
 حاوية واحدة، لا على خادم الإنتاج.</p>
 <p><strong>ما بقي للتطوير:</strong> نقل عمق كل نظام من المنظومة الحالية
-(القسم 4)؛ مفاتيح الأمان المادية (WebAuthn)؛ صلاحيات على مستوى السجل
-(وحدة لا ترى إلا بلاغات ولايتها)؛ ترجمة تسميات الحقول إلى الفرنسية
-والإنجليزية؛ تطبيق الهاتف؛ طابور أحداث بين الأنظمة (عدة عمال على قاعدة
-واحدة ممكنون منذ 1.9.0، القسم 14.1).</p>
+(القسم 4)؛ صلاحيات على مستوى السجل (وحدة لا ترى إلا بلاغات ولايتها)؛
+ترجمة تسميات الحقول إلى الفرنسية والإنجليزية؛ تطبيق الهاتف؛ طابور أحداث
+بين الأنظمة (عدة عمال على قاعدة واحدة ممكنون منذ 1.9.0، القسم 14.1).</p>
 <h1 id="اللقطات">18. اللقطات</h1>
 <p>في <code>docs/screens/</code> (من تشغيل حقيقي للمنصة في هذه الجلسة،
 والبلاغات فيها تجريبية [SIM]):</p>
@@ -5014,23 +5146,31 @@ PostgreSQL.</p>
 للحساب الممنوح [SIM]</td>
 </tr>
 <tr class="odd">
+<td><code>151-security-keys.png</code>،
+<code>152-sign-in-with-key.png</code>،
+<code>153-security-key-state.png</code></td>
+<td>مفاتيح الأمان [SIM] (مفتاح افتراضي لمتصفح Chromium): صفحة المفاتيح
+بعد التسجيل ورموزها الاحتياطية، وطلب المفتاح عند الدخول، وحالة الحساب في
+«الأمن والدخول»</td>
+</tr>
+<tr class="even">
 <td><code>21-report-form-located.png</code></td>
 <td>بلاغ بولايته ومعتمديته وعمادته المحددة آليا</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>26-store-versions.png</code>،
 <code>27-versions-dialog.png</code>،
 <code>28-purge-dialog.png</code></td>
 <td>زر «الإصدارات» لكل نظام، نافذة الرجوع إلى إصدار بعينه، حذف النسخ
 القديمة</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>29-update-data-choice.png</code>،
 <code>30-update-delete-data.png</code></td>
 <td>نافذة التحديث: الإبقاء على البيانات أو حذفها، مع عدد السجلات
 والتأكيد</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>22</code> إلى <code>25</code></td>
 <td>تحديث الأسطول من 1.0.0 إلى 1.1.0: التحديث متاح بملاحظاته، الموافقة،
 التحديث، الوسيلة بحقلها الجديد وبياناتها كما هي</td>

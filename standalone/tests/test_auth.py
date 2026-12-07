@@ -49,7 +49,8 @@ class FakeProvider:
         raise AssertionError(url)
 
 
-class AuthTest(unittest.TestCase):
+class AuthBase(unittest.TestCase):
+    """The platform and the sign-in helpers, shared with tests/test_webauthn.py."""
     KIND = "sqlite"
 
     def setUp(self):
@@ -115,6 +116,8 @@ class AuthTest(unittest.TestCase):
         self.assertEqual(r.status_code, 200, r.text)
         return r.json()["id"]
 
+
+class AuthTest(AuthBase):
     # ------------------------------------------------------------------ tests
     def test_totp_codes(self):
         secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"  # RFC 6238, appendix B (SHA-1, 8 digits there: the last 6 here)
