@@ -126,6 +126,7 @@ class Env:
             self.post(model, rid, "create", None, {"state": rec.get(cls._workflow)})
         self._hook(model, cls.after_create, self, rec)
         self._listeners(model, "create", self.get(model, rid))
+        self._event(f"{model}.create", model, rid, {})
         return rec
 
     def write(self, model: str, rid: int, vals: dict, hooks: bool = True) -> dict:
@@ -174,7 +175,21 @@ class Env:
         labels = dict(f.options)
         self.post(model, rid, "state", note, {"from": old, "to": new, "from_label": labels.get(old), "to_label": labels.get(new)})
         self._listeners(model, "state", self.get(model, rid), old, new, note)
+        self._event(f"{model}.state", model, rid, {"from": old, "to": new, "note": note})
         return rec
+
+    def _event(self, topic: str, model: str | None, rid: int | None, payload: dict) -> None:
+        from ehimaya import events
+        events.emit(self.P, self.c, topic, model, rid, payload, at=self.now)
+
+    def emit(self, name: str, payload: dict | None = None, model: str | None = None, res_id: int | None = None) -> None:
+        """A system's own event, ``<system>.<name>``, for the systems that subscribe to it (ehimaya.events). It is
+        written with the change: undone with it, delivered after it."""
+        from ehimaya import events, guard
+        key = guard.current(self.c)
+        if key is None or not name or "." in name:
+            raise UserError("an event is emitted by a system's code, with a plain name")
+        events.emit(self.P, self.c, f"{key}.{name}", model, res_id, payload, addon=key, at=self.now)
 
     def post(self, model: str, rid: int, kind: str, body: str | None = None, data: dict | None = None) -> None:
         """One line on the record's timeline (Odoo's chatter): who, when, what."""
