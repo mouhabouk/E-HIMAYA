@@ -7,10 +7,12 @@
 //
 //   node scripts/tracking/pitch-pptx.mjs <out.pptx>            (DECK_SETS=day for the day set alone)
 //
-// Look, colour sets and writer: deck-kit.mjs. The AI part is ai-tools-slides.mjs, the same slides as the AI deck.
+// Look, colour sets and writer: deck-kit.mjs. The AI part is ai-tools-slides.mjs, the same slides as the AI deck; then Grafana and the
+// AI that detects and foresees risk (analytics-slides.mjs, shared with the defence).
 import {createKit, DISP, DISPM, MONO, SYSTEM, ind} from './deck-kit.mjs';
 import {planAi, drawAi} from './ai-tools-slides.mjs';
 import {planEw, drawEw} from './early-warning-slides.mjs';
+import {planGf, drawGf} from './analytics-slides.mjs';
 import {fileURLToPath} from 'node:url';
 
 // the animated backgrounds (trust-backgrounds.py): Tunisia's network on the cover, the ring of citizens and agents round the emblem at the end
@@ -24,7 +26,7 @@ const ACTS = [
   {name: 'اليوم', title: 'كيف تعمل القاعة اليوم', lead: 'منظومة تسجّل البلاغات وتتابع الأحداث، وعون يحمل بجهد مضنٍ عبء الصوت والتقدير والتنسيق.'},
   {name: 'التحوّل', title: 'رافد وسند للمنظومة الحالية', lead: 'تأتي ء-حماية رافدا وسندا للمنظومة الحالية، تدعمها بطبقات ذكية تنقل القاعة من تسجيل الأحداث إلى أخذ القرار.'},
   {name: 'القيم المضافة', title: 'ما تضيفه لكل متدخّل', lead: 'المواطن والقاعة والفريق والمؤسسة والمتطوع والقيادة: لكل واحد منهم ما يتغيّر في عمله.'},
-  {name: 'الذكاء المحلي', title: 'الذكاء الاصطناعي المحلي', lead: 'اثنتا عشرة أداة تعمل داخل خوادم الديوان: تقترح وتعلّل، والإنسان يقرّر.'},
+  {name: 'الذكاء والتحليل', title: 'الذكاء الاصطناعي المحلي وتحليل المعطيات', lead: 'اثنتا عشرة أداة داخل خوادم الديوان تكشف الخطر وتتنبأ به، وGrafana يجعل المعطيات قراءة مشتركة لكل مسؤول.'},
   {name: 'الرؤية', title: 'الرؤية: عند الاستعمال وبعده', lead: 'من ردّ الفعل إلى الاستباق، ومن المكالمة إلى القرار المبني على الأرقام.'},
 ];
 const TODAY = [
@@ -156,6 +158,7 @@ P.values = []; let EW;
 VALUES.forEach(v => { P.values.push(K.add('value')); if (v.k === 'orgs') EW = planEw(K); });
 P.act.push(K.add('act', {a: 3}));
 const AI = planAi(K);
+const GF = planGf(K);
 P.act.push(K.add('act', {a: 4}));
 P.answer = K.add('answer'); P.vision = K.add('vision'); P.kpis = K.add('kpis'); P.end = K.add('end'); P.thanks = K.add('thanks');
 K.home = P.agenda;
@@ -475,7 +478,8 @@ for (const mode of K.MODES) {
   });
 
   divider(3);
-  drawAi(K, AI, {crumb: `ء-حماية · ${ind(4)} الذكاء المحلي`, after: P.act[4]});
+  drawAi(K, AI, {crumb: `ء-حماية · ${ind(4)} الذكاء المحلي`, after: GF.why});
+  drawGf(K, GF, {crumb: `ء-حماية · ${ind(4)} تحليل المعطيات والتنبؤ`, back: P.agenda, after: P.act[4]});
 
   divider(4);
   // the answer to the outings without intervention
@@ -559,4 +563,4 @@ for (const mode of K.MODES) {
 
 await K.write(out, {cover: '<p:fade/>', agenda: '<p:fade/>', act: '<p:push dir="l"/>', journey: '<p:fade/>', big: '<p:fade/>', grid: '<p:fade/>',
   cost: '<p:fade/>', layer: '<p:fade/>', glance: '<p:fade/>', bridge: '<p:push dir="l"/>', value: '<p:fade/>', why: '<p:fade/>', aimap: '<p:fade/>', tool: '<p:fade/>',
-  ewintro: '<p:fade/>', ew: '<p:fade/>', ewvideo: '<p:fade/>', compare: '<p:fade/>', guards: '<p:fade/>', profiles: '<p:fade/>', answer: '<p:fade/>', vision: '<p:fade/>', kpis: '<p:fade/>', end: '<p:fade/>', thanks: '<p:fade/>'});
+  ewintro: '<p:fade/>', ew: '<p:fade/>', ewvideo: '<p:fade/>', compare: '<p:fade/>', guards: '<p:fade/>', profiles: '<p:fade/>', gfwhy: '<p:fade/>', gfshot: '<p:fade/>', airisk: '<p:fade/>', gfloop: '<p:fade/>', answer: '<p:fade/>', vision: '<p:fade/>', kpis: '<p:fade/>', end: '<p:fade/>', thanks: '<p:fade/>'});
