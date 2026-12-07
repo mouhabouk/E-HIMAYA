@@ -10,8 +10,9 @@ const CHUNKS: Record<string, string[]> = {
   markdown: ["markdown-it", "dompurify"],
 };
 
-// Vite 8 (Rolldown) only takes the function form of manualChunks.
-function manualChunks(id: string): string | undefined {
+// Vite 8.4 (Rolldown) replaces rollupOptions.output.manualChunks with
+// rolldownOptions.output.codeSplitting: one group whose name function picks the chunk.
+function chunkName(id: string): string | undefined {
   for (const [chunk, packages] of Object.entries(CHUNKS)) {
     if (packages.some((name) => id.includes(`/node_modules/${name}/`))) return chunk;
   }
@@ -29,8 +30,8 @@ export default defineConfig({
     sourcemap: true,
     // maplibre-gl is ~1 MB minified; it is split out and only loaded by map screens.
     chunkSizeWarningLimit: 1100,
-    rollupOptions: {
-      output: { manualChunks },
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: chunkName }] } },
     },
   },
   test: {
