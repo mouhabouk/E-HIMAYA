@@ -15,6 +15,7 @@
 | رفع وسم [SIM] جزئيا أو كليا عند إدخال المعطيات الحقيقية | [`docs/guides/sim-badge.md`](docs/guides/sim-badge.md) |
 | دليل التنصيب على Windows عبر WSL2 (جهاز التطوير والعروض) | [`docs/install-guide-wsl.md`](docs/install-guide-wsl.md) |
 | قائمة الانتظار (البنود المؤجلة) | [`docs/backlog.md`](docs/backlog.md) |
+| ملف التسليم لأداة ذكاء اصطناعي (ChatGPT أو غيرها) تواصل العمل: المشروع والمعمارية والقواعد الدائمة والحالة | [`docs/handoff/ai-handoff.md`](docs/handoff/ai-handoff.md) |
 | تقرير المرحلة 1 | [`docs/phase-1-report.html`](docs/phase-1-report.html) |
 | تقرير المرحلة 2 | [`docs/phase-2-report.html`](docs/phase-2-report.html) |
 | عقد الواجهة البرمجية لمسار البلاغ | [`docs/api/phase-2-contract.md`](docs/api/phase-2-contract.md) |
