@@ -175,6 +175,9 @@ export function commonAnswer(
   // The guided call-taking cards (OS2): the nine simulated cards of migration 0100.
   if (method === "GET" && pathname === "/api/v1/staff/call-cards")
     return json(route, { cards: SIM_CALL_CARDS });
+  // The weather alert thresholds (a list, not a page): the generic `{ items: [] }` answer made the rules card of
+  // /weather/suggestions throw (`rules.some is not a function`) and blank the page whenever it arrived first.
+  if (method === "GET" && pathname === "/api/v1/staff/weather/rules") return json(route, []);
   // The life of a report (OS25): every report just received, no unit sent yet, no body informed.
   if (method === "GET" && pathname === "/api/v1/staff/life/incidents") return json(route, []);
   const life = /^\/api\/v1\/staff\/life\/incidents\/([^/]+)$/.exec(pathname);
