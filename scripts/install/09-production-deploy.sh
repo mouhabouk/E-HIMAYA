@@ -38,6 +38,15 @@ for v in API_HOST DASHBOARD_HOST PORTAL_HOST AUTH_HOST MEDIA_HOST; do
 done
 ok "الأسماء مضبوطة"
 
+# Asterisk announces TELEPHONY_EXTERNAL_HOST in SDP and ICE and refuses a name: empty, compose.prod.yml would put
+# API_HOST there and the telephony container stops («must be an IPv4 address»), holding back every service after it.
+if [ -z "$(env_value TELEPHONY_EXTERNAL_HOST)" ]; then
+  ip=$(getent ahostsv4 "$(env_value API_HOST)" | awk 'NR==1{print $1}')
+  [ -n "$ip" ] || die "TELEPHONY_EXTERNAL_HOST فارغ و $(env_value API_HOST) لا يُحلّ: ضع عنوان IPv4 العام للخادم في .env"
+  set_env TELEPHONY_EXTERNAL_HOST "$ip"
+  ok "TELEPHONY_EXTERNAL_HOST=$ip (عنوان API_HOST)"
+fi
+
 step "2/7 إفراغ المحاكيات"
 for v in STREAM_SIM_TOKEN TELEPHONY_SIM_PASSWORD TELEPHONY_SIM_TOKEN; do set_env "$v" ""; done
 ok "لا محاكي في الإنتاج"

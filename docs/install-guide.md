@@ -1000,6 +1000,7 @@ KEYCLOAK_ADMIN_ALLOW=10.20.0.0/16             # الشبكات التي تفتح
 STREAM_SIM_TOKEN=                             # المحاكاة ممنوعة في الإنتاج
 TELEPHONY_SIM_PASSWORD=
 TELEPHONY_SIM_TOKEN=
+TELEPHONY_EXTERNAL_HOST=<IPv4 العام للخادم>   # Asterisk يرفض الاسم (ICE)
 ENVIRONMENT_BANNER=auto                       # لا شريط في الإنتاج؛ pilot لخادم التجربة، training للتدريب
 ```
 
@@ -1039,6 +1040,7 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml up
 | العَرَض | السبب | الحل |
 |---|---|---|
 | `Container ehimaya-caddy-1 Error ... no configured subnet contains IP address 172.31.250.10` | الشبكة `ehimaya_default` أنشأها التشغيل التطويري (القسم 7) دون نطاق الإنتاج، وDocker لا يغيّر شبكة موجودة | السكربت 09 يكتشفها ويعيد إنشاءها (الأحجام تبقى). يدويا: `down --remove-orphans` بكل الملفات الشخصية (دون `-v`)، ثم `docker network ls \| grep ehimaya` فارغ، ثم 09 من جديد، ثم `up -d` للملفات `ai` و `vision` و `routing` |
+| `dependency failed to start: container ehimaya-telephony-1 is unhealthy`، وفي سجله `TELEPHONY_EXTERNAL_HOST must be an IPv4 address (ICE candidates)` | الحقل فارغ في `.env`، فيضع ملف الإنتاج اسم `API_HOST` مكانه، وAsterisk يشترط عنوانا | `TELEPHONY_EXTERNAL_HOST=<عنوان IPv4 للخادم>` في `.env` (السكربت 09 يضعه من `API_HOST`)، ثم 09 من جديد |
 | الخطوة 7/7 تتوقف بـ «/health/ready لا يجيب 200» مع `CADDY_TLS=internal` | `curl` على الخادم لا يثق بشهادة Caddy الداخلية | السكربت 09 الحالي يفحص بجذر Caddy؛ يدويا: `docker compose ... exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > /tmp/caddy-root.crt` ثم `curl --cacert /tmp/caddy-root.crt https://<API_HOST>/health/ready` |
 | الشاشة مجمّدة أثناء البناء، وساعة شريط `tmux` واقفة | اتصال SSH انقطع؛ البناء مستمر داخل `tmux` | `ssh` من جديد ثم `tmux attach -t <الجلسة>` (لا `tmux new`: يجيب `duplicate session`) |
 
