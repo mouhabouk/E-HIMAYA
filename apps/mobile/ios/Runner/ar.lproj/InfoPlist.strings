@@ -1,5 +1,5 @@
 /* Localized Info.plist values (permission prompts and app name). */
-"CFBundleDisplayName" = "ء-حماية";
+"CFBundleDisplayName" = "ء-حماية مواطن";
 "NSCameraUsageDescription" = "تُستعمل الكاميرا لالتقاط صور أو فيديو وإرفاقها ببلاغك، وللبث المباشر إلى الحماية المدنية عندما تطلقه.";
 "NSLocationWhenInUseUsageDescription" = "يُستعمل موقعك لتحديد مكان البلاغ أو نداء الاستغاثة وإرساله إلى الحماية المدنية.";
 "NSMicrophoneUsageDescription" = "يُستعمل الميكروفون لتسجيل رسالة صوتية وإرفاقها ببلاغك، ولصوت البث المباشر عندما تطلقه.";

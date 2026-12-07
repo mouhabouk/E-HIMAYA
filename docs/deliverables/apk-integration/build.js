@@ -58,7 +58,7 @@ const children = [
   // ── 3 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
   h1('3. Keycloak: من يدخل أين'),
   ...T(w(20, 22, 58), ['العميل', 'الفضاء', 'ما يُضبط فيه'], [
-    ['ehimaya-mobile', 'ehimaya-public', 'Redirect URI: ‏tn.ehimaya.app:/oauth2redirect'],
+    ['ehimaya-mobile', 'ehimaya-public', 'Redirect URI: ‏tn.ehimaya.citoyen:/oauth2redirect'],
     ['ehimaya-staff-app', 'ehimaya-staff', 'Redirect URI: ‏tn.ehimaya.staff:/oauth2redirect'],
     ['ehimaya-dashboard', 'ehimaya-staff', 'Valid redirect URIs: ‏https://dashboard.ehimaya.tn/*، Web origins: ‏https://dashboard.ehimaya.tn'],
     ['ehimaya-portal', 'ehimaya-public', 'Valid redirect URIs: ‏https://portal.ehimaya.tn/*، Web origins: ‏https://portal.ehimaya.tn'],
@@ -72,7 +72,7 @@ const children = [
 
   // ── 4 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
   h1('4. تصدير التطبيقين إلى APK', { pageBreak: true }),
-  p('التطبيقان من مشروع Flutter واحد (apps/mobile) بنكهتين: citizen (المعرّف tn.ehimaya.app) وstaff (المعرّف tn.ehimaya.staff، نقطة الدخول lib/main_staff.dart). يُثبَّتان جنبا إلى جنب على الهاتف نفسه.'),
+  p('التطبيقان من مشروع Flutter واحد (apps/mobile) بنكهتين: citizen (المعرّف tn.ehimaya.citoyen) وstaff (المعرّف tn.ehimaya.staff، نقطة الدخول lib/main_staff.dart). يُثبَّتان جنبا إلى جنب على الهاتف نفسه.'),
   h2('4.1 الطريقة الأولى: من GitHub دون أدوات على جهازك'),
   ...ul([
     'في المستودع: Actions، ثم APK، ثم Run workflow.',
