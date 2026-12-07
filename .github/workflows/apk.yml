@@ -1,6 +1,6 @@
 name: APK
 
-# The two Android apps built for distribution, left to download from the run's page (Actions → APK → the run →
+# The three Android apps (citizen, staff, partners) built for distribution, left to download from the run's page (Actions → APK → the run →
 # Artifacts). Started by hand with the server's addresses, or by a version tag (v*) with the repository variables.
 # Signed with the release key when the secrets hold it; otherwise with the debug key and named "-test" (to try on a
 # phone, never to publish: a later signed version cannot update it).
@@ -36,7 +36,7 @@ concurrency:
 
 jobs:
   apk:
-    name: APK · citizen and staff
+    name: APK · citizen, staff and partners
     permissions:
       contents: write # the release of a version tag
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
@@ -52,6 +52,8 @@ jobs:
       FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
       FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
       FIREBASE_STAFF_APP_ID: ${{ secrets.FIREBASE_STAFF_APP_ID }}
+      # «ء-حماية شريك» (Yamen 2026-12-07): the partner app's own app id in the same Firebase project.
+      FIREBASE_PARTNERS_APP_ID: ${{ secrets.FIREBASE_PARTNERS_APP_ID }}
       FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
       FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
       KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -120,6 +122,18 @@ jobs:
             --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
             --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
 
+      - name: Build the partner app
+        # «ء-حماية شريك» (PTN-V): the partner bodies' members, the same staff sign-in and the same /body routes.
+        run: |
+          flutter build apk --release --flavor partners -t lib/main_partners.dart \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=STAFF_OIDC_ISSUER="$AUTH_BASE_URL/realms/ehimaya-staff" \
+            --dart-define=STAFF_SMS_NUMBER="$SMS_NUMBER" \
+            --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_APP_ID="$FIREBASE_PARTNERS_APP_ID" \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
+
       - name: Name and checksum
         run: |
           out=build/app/outputs/flutter-apk
@@ -128,6 +142,7 @@ jobs:
           mkdir -p dist
           cp "$out/app-citizen-release.apk" "dist/e-himaya-citizen-$version$suffix.apk"
           cp "$out/app-staff-release.apk" "dist/e-himaya-staff-$version$suffix.apk"
+          cp "$out/app-partners-release.apk" "dist/e-himaya-partners-$version$suffix.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
           rm -f android/key.properties "$RUNNER_TEMP/release.jks"
 
@@ -136,7 +151,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.apk dist/SHA256SUMS.txt --title "e-Himaya $GITHUB_REF_NAME" --notes "تطبيق المواطن وتطبيق التدخل الميداني (Android)." --repo "$GITHUB_REPOSITORY"
+        run: gh release create "$GITHUB_REF_NAME" dist/*.apk dist/SHA256SUMS.txt --title "e-Himaya $GITHUB_REF_NAME" --notes "تطبيق المواطن وتطبيق التدخل الميداني وتطبيق ء-حماية شريك (Android)." --repo "$GITHUB_REPOSITORY"
 
       - uses: actions/upload-artifact@v7
         with:
