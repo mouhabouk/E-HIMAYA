@@ -26,6 +26,7 @@ MON=("${COMPOSE_PROD[@]}" --profile monitoring)
 # gf <METHOD> <PATH> [JSON]: Grafana's API from inside its container (Caddy refuses basic auth from outside). The admin
 # password goes through the environment and curl's standard input (-K -), never a command line.
 gf() {
+  # shellcheck disable=SC2016 # the script runs in the container's sh, which expands it
   GF_PW=$(env_value GRAFANA_ADMIN_PASSWORD) GF_USER=$(env_value GRAFANA_ADMIN_USER) "${MON[@]}" exec -T -e GF_PW -e GF_USER \
     grafana sh -c 'printf "user = \"%s:%s\"\n" "${GF_USER:-admin}" "$GF_PW" | if [ -n "$3" ]; then
       curl -fsS -K - -X "$1" -H "Content-Type: application/json" --data "$3" "http://localhost:3000$2"
