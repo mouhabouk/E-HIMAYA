@@ -4,7 +4,7 @@
 عقد الواجهة البرمجية [`docs/api/phase-2-contract.md`](../../docs/api/phase-2-contract.md).
 
 - معرّف التطبيق (Android applicationId و iOS bundle id): `tn.ehimaya.citoyen` (منذ 2026-12-07، طلب يامن؛ كان `tn.ehimaya.app`). فضاء أسماء الشيفرة الأصلية (`namespace` و `MainActivity` وقناة `tn.ehimaya.app/device`) لم يتغير لأنه داخلي
-- الاسم: ء-حماية (بالعربية) و e-Himaya (بالفرنسية والإنجليزية)
+- الاسم: ء-حماية مواطن (بالعربية، منذ 2026-12-07) و e-Himaya (بالفرنسية والإنجليزية)
 - اللغات: العربية (افتراضية، من اليمين إلى اليسار)، الفرنسية، الإنجليزية
 
 ## محتوى التطبيق
