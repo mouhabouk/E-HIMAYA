@@ -10,7 +10,7 @@
 #      GRAFANA_ADMIN_PASSWORD (عشوائيان إن غابا)، و GRAFANA_PUBLIC_URL، دون طباعة الأسرار؛
 #   3. يزامن Keycloak (العميل ehimaya-grafana)، يعيد بناء اللوحة (CSP تسمح بإطار Grafana)، ويحدّث api و worker
 #      (GRAFANA_PUBLIC_URL)، و postgres و backup (سطر replication للنسخة الليلية)؛
-#   4. يشغّل الملف monitoring: Prometheus و Alertmanager و Grafana و node-exporter و cAdvisor؛
+#   4. يشغّل الملف monitoring: Prometheus و Alertmanager و backup-metrics و Grafana و node-exporter و cAdvisor؛
 #   5. يذكّر بوجهة التنبيهات (infra/monitoring/alertmanager.yml) وبقواعدها (alerts.yml، منها WalArchiveLag و BaseBackupMissing).
 #
 # الاستعمال: scripts/install/10-monitoring.sh
@@ -24,11 +24,14 @@ mkdir -p "$dir"
 for pair in metrics_token:METRICS_TOKEN mediamtx_api_password:MEDIAMTX_API_PASSWORD; do
   f=$dir/${pair%%:*}
   [ -n "$(env_value "${pair#*:}")" ] || die "${pair#*:} فارغ في .env"
-  [ -f "$f" ] && chmod 0600 "$f"
+  # Prometheus runs as nobody (65534) in its container: the file is handed to that user, read-only (0400). A previous
+  # run left it to that user, so it is removed first (guide §11.6: «unable to read authorization credentials»).
+  [ -e "$f" ] && as_root rm -f "$f"
   (umask 077 && env_value "${pair#*:}" >"$f")
   chmod 0400 "$f"
+  as_root chown 65534:65534 "$f"
 done
-ok "كُتبت بصلاحية 0400"
+ok "كُتبت بصلاحية 0400 للمستخدم 65534 (nobody، مستخدم Prometheus)"
 
 step "2/4 إعداد Grafana في .env"
 dash=$(env_value DASHBOARD_HOST)
@@ -52,7 +55,7 @@ step "3/4 Keycloak واللوحة والقاعدة"
 
 step "4/4 تشغيل المراقبة"
 "${COMPOSE_PROD[@]}" --profile monitoring up -d
-"${COMPOSE_PROD[@]}" --profile monitoring ps --format 'table {{.Service}}\t{{.State}}' | grep -Ei 'prometheus|alertmanager|grafana|node|cadvisor' || true
+"${COMPOSE_PROD[@]}" --profile monitoring ps --format 'table {{.Service}}\t{{.State}}' | grep -Ei 'prometheus|alertmanager|backup-metrics|grafana|node|cadvisor' || true
 "${COMPOSE_PROD[@]}" logs --tail 5 keycloak-sync 2>&1 | grep -i grafana || warn "keycloak-sync لم يذكر العميل ehimaya-grafana: راجع سجله (logs keycloak-sync)"
 warn "تأكد من وجهة التنبيهات (البريد أو الهاتف) في infra/monitoring/alertmanager.yml"
 ok "افتح https://$host: الدخول بحساب المنظومة، ثم المجلد «ء-حماية» (§11.6.1)"

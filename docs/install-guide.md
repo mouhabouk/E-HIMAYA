@@ -724,7 +724,7 @@ $KC add-roles -r ehimaya-staff --uusername service-account-ehimaya-account-admin
 | `routing` | Valhalla 3.9.1 + خريطة تونس (Geofabrik) | حساب المسارات والوقت إلى الموقع | تنزيل الخريطة وبناؤها مرة واحدة |
 | `terrain` | نموذج التضاريس Copernicus GLO-90 | انتشار الحرائق واتجاه الجريان | نحو 115 MB |
 | `sim` **[SIM]** | محاكيات البث والمكالمات | العروض والتجارب فقط | — |
-| `monitoring` | Prometheus 3.16 و Alertmanager 0.35 و Grafana 13.2 و node-exporter 1.13 و cAdvisor 0.55 | الإنتاج (القسم 11.6) | نحو 600 MB ذاكرة |
+| `monitoring` | Prometheus 3.16 و Alertmanager 0.35 و Grafana 13.2 و node-exporter 1.13 و cAdvisor 0.55 و `backup-metrics` (node-exporter لمقاييس النسخ الاحتياطي) | الإنتاج (القسم 11.6) | نحو 600 MB ذاكرة |
 
 ```bash
 docker compose --env-file .env -f infra/compose.yml --profile ai up -d
@@ -1118,13 +1118,30 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml ru
 
 ### 11.6 المراقبة
 
+بالسكربت: `scripts/install/10-monitoring.sh`. يدويا:
+
 ```bash
 mkdir -p infra/monitoring/secrets
 grep '^METRICS_TOKEN=' .env | cut -d= -f2- > infra/monitoring/secrets/metrics_token
 grep '^MEDIAMTX_API_PASSWORD=' .env | cut -d= -f2- > infra/monitoring/secrets/mediamtx_api_password
 chmod 0400 infra/monitoring/secrets/*
+sudo chown 65534:65534 infra/monitoring/secrets/*      # Prometheus يعمل بالمستخدم nobody داخل حاويته
 docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --profile monitoring up -d
 ```
+
+التحقق: كل أهداف Prometheus بحالة `up` (الخدمات `prometheus` و `alertmanager` و `backup-metrics`):
+
+```bash
+docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --profile monitoring exec -T prometheus \
+  wget -qO- http://localhost:9090/api/v1/targets | python3 -c 'import json,sys; [print(t["labels"]["job"], t["health"], t["lastError"][:80]) for t in json.load(sys.stdin)["data"]["activeTargets"]]'
+```
+
+#### دعم تقني (القسم 11.6)
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| أهداف `api` و `worker`: `unable to read authorization credentials`، و `mediamtx`: `unable to read basic auth password` | ملفا الأسرار 0400 يملكهما مستخدم الخادم، وPrometheus يعمل بالمستخدم `nobody` (65534) | `sudo chown 65534:65534 infra/monitoring/secrets/*` (تبقى 0400)، وبعد نصف دقيقة الأهداف `up`؛ السكربت 10 الحالي يفعل ذلك |
+| السكربت 10 لا يُظهر `node-exporter` | الخدمة اسمها `backup-metrics` (مقاييس النسخ الاحتياطي فقط) | لا شيء: تُفحص بـ `ps backup-metrics` |
 
 قواعد التنبيه في `infra/monitoring/alerts.yml` (منها `WalArchiveLag` و `BaseBackupMissing`)، ووجهة الإشعار في
 `infra/monitoring/alertmanager.yml`.
@@ -2146,6 +2163,7 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 | التضاريس مثبّتة والانحدار 0 | `$DC logs api 2>&1` وابحث عن `terrain.absent` | السطر موجود بتاريخ أقدم من التثبيت | `$DC restart api` (والقسم 9): `api` تفحص النموذج عند إقلاعها فقط |
 | `knowledge.cli status` يُظهر `report: unembedded 2` بعد تشغيل `ai` والفهرسة | `$DC exec api python -m app.modules.knowledge.cli status` | `procedure` بـ `unembedded: 0` و `report` لا | طبيعي: معنى البلاغ يُحسب عند وصوله بخدمة `ai`، وبلاغات اختبار الدخان وصلت قبلها؛ كل بلاغ جديد يُحسب آليا |
 | `ai` و `vision` و `ollama` بحالة `healthy` و `api` لا تستعملها | `$DC exec api printenv AI_SERVICE_URL VISION_SERVICE_URL OLLAMA_URL` | أسطر فارغة | `api` أُنشئت قبل إضافة العناوين إلى `.env`: `$DC up -d api worker` ثم أعد `printenv` (19.3.4) |
+| أهداف Prometheus `api` و `worker` بحالة `down` (`unable to read authorization credentials`)، و `mediamtx` (`unable to read basic auth password`) | `$DC --profile monitoring exec prometheus wget -qO- localhost:9090/api/v1/targets` | الخطأ نفسه في `lastError` | ملفات `infra/monitoring/secrets/*` بصلاحية 0400 لمستخدم الخادم، و Prometheus يعمل بالمستخدم `nobody` (65534): `sudo chown 65534:65534 infra/monitoring/secrets/*` (تبقى 0400)، والأهداف `up` خلال 30 ثانية تقريبا؛ `10-monitoring.sh` يفعل ذلك في نسخه الحالية (القسم 11.6). وخدمة المقاييس في هذا الملف اسمها `backup-metrics` لا `node-exporter` |
 | خدمة `ai` لا تبدأ | `$DC --profile ai logs --tail 50 ai` | تنزيل النماذج جارٍ | انتظر (عدة GB أول مرة، القسم 9) |
 | بطاقة «مهلة الخمول» تقول إن Keycloak لم يقبل التغيير | `$DC logs api 2>&1` وابحث عن `keycloak.session_idle_refused` | `reason: http_403` | حساب الخدمة دون `manage-realm`: امنحه كما في القسم 8، ثم احفظ المدة من جديد |
 | | | `token_401` أو `ConnectError` | سر `KEYCLOAK_ADMIN_CLIENT_SECRET` أو `KEYCLOAK_ADMIN_URL` (القسم 6.1)، ثم `$DC up -d api` |

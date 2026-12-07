@@ -2,9 +2,9 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 46,
- "issued": "2026-12-07T08:52:13+00:00",
- "expires": "2027-01-06T08:52:13+00:00",
+ "sequence": 47,
+ "issued": "2026-12-07T14:53:39+00:00",
+ "expires": "2027-01-06T14:53:39+00:00",
  "platform": {
   "version": "1.15.0",
   "releases": [
@@ -2308,6 +2308,13 @@
     "opscentres",
     "hr"
    ]
+  }
+ ],
+ "key_events": [
+  {
+   "add": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAi7DY93BoctUfib7fAMb2uWTbVUTHC8ZjWyv/R4vYz64=\n-----END PUBLIC KEY-----\n",
+   "by": "c5f3574ce2ad8d8b",
+   "sig": "07ZJ19vwaYTIMCKantTuBfTXVUk2X5I4XTZp5UXEt3oHHE/ByYgN4d1PsV/ggpHHe+h3nI4IsLsFNagpihqCAQ=="
   }
  ]
 }
