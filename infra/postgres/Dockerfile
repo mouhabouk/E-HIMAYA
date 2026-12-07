@@ -1,13 +1,13 @@
 # gosu (the privilege-drop helper the postgres entrypoint runs) is rebuilt here with a patched Go toolchain: the copy in
 # the official image is built with Go 1.24.6 and carries CVE-2025-68121 (crypto/tls). Pinned to gosu 1.19's commit.
 # Drop this stage once the official postgres image ships a gosu built with Go >= 1.24.13.
-FROM golang:1.27-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS gosu
+FROM golang:1.27-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34 AS gosu
 RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath -ldflags '-d -w' \
       github.com/tianon/gosu@40506998e34a7a679e6dae41374c1b7aa37eb73f \
  && /out/gosu --version
 
 # PostgreSQL 17 + PostGIS 3 + pgvector, from the official image and the PGDG repository it already configures.
-FROM postgres:17-bookworm@sha256:3645570cccdfa447589da9f57dd740faa29b30938e861289a5574b6ca6b03826
+FROM postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
 
 COPY --from=gosu /out/gosu /usr/local/bin/gosu
 RUN gosu nobody true
