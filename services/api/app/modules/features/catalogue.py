@@ -95,6 +95,18 @@ R = Role
 _PAR_I = "POST /par/incidents/{incident_id}"
 _PAR_M = "POST /@crew/missions/{assignment_id}/par"
 
+
+def _grafana_cards() -> tuple[Spec, ...]:
+    from app.modules.monitoring.stats import BOARDS, STATS, board_key, stat_key
+
+    boards = tuple(
+        card(board_key(b.uid), (f"لوحة «{b.names[0]}»", f"Tableau « {b.names[1]} »", f"Board «{b.names[2]}»"), b.uid)
+        for b in BOARDS
+    )
+    stats = tuple(card(stat_key(st.key), st.names, st.key) for st in STATS)
+    return boards + stats
+
+
 CATALOGUE: tuple[Spec, ...] = (
     # ------------------------------------------------------------------ operations
     page("home", "home", "/", ("الرئيسية", "Accueil", "Home"), ("GET /kpis",)),
@@ -3975,6 +3987,18 @@ CATALOGUE: tuple[Spec, ...] = (
     ),
     # The technical administrators' windows (Yamen, 2026-11-08): their routes are under /api/v1/admin, outside the
     # staff surface this catalogue guards; the pages are listed so that the administrator can hide them.
+    # What Grafana shows, piece by piece (Yamen, 2026-12-07: «أريد إلحاق محتويات Grafana ضمن الاعدادات مدير النظام يقرر
+    # ما يظهره لكل دور أو حساب»; app/modules/monitoring/stats.py): each dashboard and each statistic, hidden here for a
+    # role, a group or an account, leaves the frames of the platform and the panels of Grafana itself.
+    page(
+        "grafana",
+        "settings",
+        # The Grafana tab of the system logs page, where these dashboards are framed.
+        "/system-logs/grafana",
+        ("محتويات لوحات Grafana", "Contenu des tableaux Grafana", "Grafana dashboards' content"),
+        (),
+        *_grafana_cards(),
+    ),
     page(
         "system_logs",
         "settings",

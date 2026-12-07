@@ -131,6 +131,7 @@ from app.modules.medical.router import router as medical_router
 from app.modules.modelcards.router import router as modelcards_router
 from app.modules.monitoring.router import gate_router as monitoring_gate_router
 from app.modules.monitoring.router import router as monitoring_router
+from app.modules.monitoring.statistics import statistics_forever
 from app.modules.notify.cap_router import public_router as cap_public_router
 from app.modules.notify.cap_router import staff_router as cap_staff_router
 from app.modules.notify.delivery import deliver_forever
@@ -302,6 +303,7 @@ WORKER_LOOPS: list[tuple[str, WorkerLoop]] = [
     ("tracking-stops", stops_forever),
     ("liaison-exchange", liaison_exchange_forever),
     ("device-silence", silence_forever),
+    ("statistics", statistics_forever),
 ]
 # Paths a worker-role process still serves: probes and the metrics scrape, never SOS traffic.
 _WORKER_PATHS = ("/health/", "/metrics")

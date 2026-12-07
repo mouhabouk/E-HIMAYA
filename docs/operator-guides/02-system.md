@@ -371,8 +371,8 @@
 
 | البند | الوصف |
 |---|---|
-| الخدمات | `prometheus` و `alertmanager` و `backup-metrics` و `grafana` و `node-exporter` و `cadvisor` |
-| ماذا تفعل | Prometheus يجمع المقاييس من `api` و `worker` و `mediamtx` و `backup-metrics` و Keycloak، ومن `node-exporter` (الخادم: المعالج والذاكرة والقرص والشبكة) و `cadvisor` (كل حاوية) كل دقيقة؛ Alertmanager يرسل التنبيهات؛ `grafana` يعرض سبع لوحات بخلفيتين داكنة ونهارية |
+| الخدمات | `prometheus` و `alertmanager` و `backup-metrics` و `grafana` و `grafana-init` و `node-exporter` و `cadvisor` |
+| ماذا تفعل | Prometheus يجمع المقاييس من `api` و `worker` و `mediamtx` و `backup-metrics` و Keycloak، ومن `node-exporter` (الخادم: المعالج والذاكرة والقرص والشبكة) و `cadvisor` (كل حاوية) كل دقيقة؛ Alertmanager يرسل التنبيهات؛ `grafana` يعرض عشر لوحات بخلفيتين داكنة ونهارية (تقنية، وحوصلة اللجنتين الجهوية والوطنية، والعمليات)؛ `grafana-init` يضبط عند كل تشغيل من يفتح كل مجلد ثم يتوقف |
 | أين تُرى | تبويب «لوحات المراقبة» في سجلات المنظومة، نافذة القائد في `/command`، والشاشة الكبيرة في `/map/room`؛ وكل لوحة على `https://GRAFANA_HOST` (الدخول بحساب المنظومة عبر Keycloak فقط)، وكلها قابلة للحجب من صفحة الصلاحيات |
 | القواعد | `infra/monitoring/alerts.yml` (منها `WalArchiveLag` و `BaseBackupMissing`)؛ الوجهة في `alertmanager.yml` (البريد) |
 | أين | ملف `monitoring` في `compose.prod.yml`؛ لا منفذ منشور، و Grafana خلف Caddy على اسمه الخاص (§11.6.1) |

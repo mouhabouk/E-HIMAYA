@@ -224,6 +224,9 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("status", help="what the scenario has")
     args = parser.parse_args(argv)
     _refuse_production()
+    # The scenes call services that ask the permissions catalogue (weather readiness, AI scoring): install it, as the
+    # API does at start (without it: «features registry not installed»).
+    import app.main  # noqa: F401, PLC0415
     if args.command == "seed":
         uuid.UUID(args.owner_sub)  # a Keycloak id; refuses a username typed by mistake
         out = asyncio.run(seed(args.owner_sub, args.gouvernorat))

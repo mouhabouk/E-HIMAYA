@@ -50,8 +50,17 @@ IDEAS: tuple[Idea, ...] = (
         _n("لوحات المراقبة Grafana", "Tableaux de supervision Grafana", "Grafana monitoring dashboards"),
         ("GRAF",),
         "gov",
-        ("system_logs.grafana", "command.grafana", "map.room_grafana"),
-        also=(_n("الدخول إلى Grafana نفسه", "La connexion à Grafana", "Signing in to Grafana itself"),),
+        ("system_logs.grafana", "command.grafana", "map.room_grafana", "grafana"),
+        loops=("statistics",),
+        also=(
+            _n("الدخول إلى Grafana نفسه", "La connexion à Grafana", "Signing in to Grafana itself"),
+            _n(
+                "حوصلة اللجنتين الجهوية والوطنية حسب مستوى الأزمة",
+                "Synthèse des comités régional et national selon le niveau de crise",
+                "Regional and national committees' summary by crisis level",
+            ),
+            _n("حالة الطقس في Grafana", "La météo dans Grafana", "Weather in Grafana"),
+        ),
     ),
     # ---------------------------------------------------------------- the open ideas wave (os)
     Idea(

@@ -1,13 +1,26 @@
-# The dashboards of infra/grafana/dashboards (built by infra/grafana/build.py), read-only in the folder «ء-حماية».
+# The dashboards of infra/grafana/dashboards (built by infra/grafana/build.py), read-only, in two folders by who may
+# open them (Yamen, 2026-12-07: «الاحصائيات تظهر حسب دور المستعمل»). grafana-folders.sh (service grafana-init) gives
+# each folder its viewers: «ء-حماية · تقني» the Admin and Editor roles only (the system and security administrators),
+# «ء-حماية · العمليات واللجان» every role (the rooms and the committees).
 apiVersion: 1
 providers:
-  - name: e-himaya
-    folder: ء-حماية
-    folderUid: ehimaya
+  - name: e-himaya-tech
+    folder: ء-حماية · تقني
+    folderUid: ehimaya-tech
     type: file
     disableDeletion: true
     allowUiUpdates: false
     updateIntervalSeconds: 60
     options:
-      path: /var/lib/grafana/dashboards
+      path: /var/lib/grafana/dashboards/tech
+      foldersFromFilesStructure: false
+  - name: e-himaya-ops
+    folder: ء-حماية · العمليات واللجان
+    folderUid: ehimaya-ops
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 60
+    options:
+      path: /var/lib/grafana/dashboards/ops
       foldersFromFilesStructure: false

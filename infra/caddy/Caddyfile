@@ -110,6 +110,11 @@
 	handle @metrics {
 		respond 404
 	}
+	# Basic auth is for grafana-init inside the network only (folder permissions); from outside, Keycloak alone.
+	@basic header Authorization "Basic *"
+	handle @basic {
+		respond 403
+	}
 	handle {
 		reverse_proxy grafana:3000
 	}

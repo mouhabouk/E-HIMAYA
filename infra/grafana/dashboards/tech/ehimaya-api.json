@@ -1,11 +1,12 @@
 {
-  "uid": "ehimaya-identity",
-  "title": "ء-حماية · الهوية والدخول (Keycloak)",
-  "description": "عمليات الدخول وإخفاقاتها حسب الحيّز، الطلبات، وذاكرة Keycloak وقاعدة بياناته.",
+  "uid": "ehimaya-api",
+  "title": "ء-حماية · الواجهة البرمجية والعامل",
+  "description": "الطلبات والأخطاء والزمن حسب مجال الواجهة البرمجية، وصناديق الإرسال وطابور الذكاء الاصطناعي والإشعارات.",
   "tags": [
     "e-himaya",
-    "keycloak",
-    "identity"
+    "tech",
+    "api",
+    "worker"
   ],
   "editable": false,
   "graphTooltip": 1,
@@ -79,7 +80,8 @@
       "title": "ء-حماية",
       "type": "dashboards",
       "tags": [
-        "e-himaya"
+        "e-himaya",
+        "tech"
       ],
       "asDropdown": true,
       "includeVars": false,
@@ -89,7 +91,7 @@
   "panels": [
     {
       "type": "stat",
-      "title": "دخول ناجح (ساعة)",
+      "title": "طلبات/ث",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -101,14 +103,14 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(increase(keycloak_user_events_total{event=\"login\",error=\"\"}[1h])) or vector(0)",
+          "expr": "(sum(rate(ehimaya_http_requests_total[5m]))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
           "refId": "A",
           "legendFormat": "__auto"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "reqps",
           "color": {
             "mode": "thresholds"
           },
@@ -116,13 +118,14 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#188038",
+                "color": "#3D63DD",
                 "value": null
               }
             ]
           },
           "mappings": [],
-          "decimals": 0
+          "decimals": 1,
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
@@ -152,7 +155,7 @@
     },
     {
       "type": "stat",
-      "title": "دخول فاشل (ساعة)",
+      "title": "نسبة 4xx",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -164,14 +167,16 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(increase(keycloak_user_events_total{event=\"login\",error!=\"\"}[1h])) or vector(0)",
+          "expr": "(100 * (sum(rate(ehimaya_http_requests_total{code=\"4xx\"}[5m])) or vector(0)) / clamp_min(sum(rate(ehimaya_http_requests_total[5m])), 1e-9)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
           "refId": "A",
-          "legendFormat": "__auto"
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "percent",
           "color": {
             "mode": "thresholds"
           },
@@ -188,18 +193,19 @@
               },
               {
                 "color": "#D7141A",
-                "value": 50
+                "value": 25
               }
             ]
           },
           "mappings": [],
-          "decimals": 0
+          "decimals": 1,
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
       "options": {
         "colorMode": "background",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "center",
         "textMode": "value",
         "orientation": "auto",
@@ -223,7 +229,7 @@
     },
     {
       "type": "stat",
-      "title": "تجديد الرموز (ساعة)",
+      "title": "نسبة 5xx",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -235,14 +241,16 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(increase(keycloak_user_events_total{event=\"refresh_token\"}[1h])) or vector(0)",
+          "expr": "(100 * (sum(rate(ehimaya_http_requests_total{code=\"5xx\"}[5m])) or vector(0)) / clamp_min(sum(rate(ehimaya_http_requests_total[5m])), 1e-9)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
           "refId": "A",
-          "legendFormat": "__auto"
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "percent",
           "color": {
             "mode": "thresholds"
           },
@@ -250,19 +258,28 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#1976D2",
+                "color": "#188038",
                 "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 0.5
+              },
+              {
+                "color": "#D7141A",
+                "value": 2
               }
             ]
           },
           "mappings": [],
-          "decimals": 0
+          "decimals": 2,
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
       "options": {
         "colorMode": "background",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "center",
         "textMode": "value",
         "orientation": "auto",
@@ -286,7 +303,7 @@
     },
     {
       "type": "stat",
-      "title": "طلبات/ث",
+      "title": "زمن p95 (كل الطلبات)",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -298,14 +315,16 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(rate(http_server_requests_seconds_count[5m]))",
+          "expr": "(histogram_quantile(0.95, sum by (le) (rate(ehimaya_http_request_duration_seconds_bucket[5m])))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
           "refId": "A",
-          "legendFormat": "__auto"
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps",
+          "unit": "s",
           "color": {
             "mode": "thresholds"
           },
@@ -315,17 +334,26 @@
               {
                 "color": "#7838A0",
                 "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 0.5
+              },
+              {
+                "color": "#D7141A",
+                "value": 2
               }
             ]
           },
           "mappings": [],
-          "decimals": 1
+          "decimals": 3,
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
       "options": {
         "colorMode": "background",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "center",
         "textMode": "value",
         "orientation": "auto",
@@ -349,7 +377,7 @@
     },
     {
       "type": "stat",
-      "title": "ذاكرة JVM المستعملة",
+      "title": "طابور الذكاء الاصطناعي",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -361,7 +389,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(jvm_memory_used_bytes{area=\"heap\"}) / sum(jvm_memory_max_bytes{area=\"heap\"} > 0) * 100",
+          "expr": "(max(ehimaya_ai_queue_depth)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -370,7 +398,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "unit": "short",
           "color": {
             "mode": "thresholds"
           },
@@ -378,21 +406,22 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#1F3FA0",
+                "color": "#00806A",
                 "value": null
               },
               {
                 "color": "#F08C00",
-                "value": 75
+                "value": 50
               },
               {
                 "color": "#D7141A",
-                "value": 90
+                "value": 200
               }
             ]
           },
           "mappings": [],
-          "decimals": 0
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
@@ -422,8 +451,8 @@
     },
     {
       "type": "stat",
-      "title": "اتصالات القاعدة النشطة",
-      "description": "",
+      "title": "محدّد المعدّل",
+      "description": "1 عندما لا يجيب Valkey ويُستعمل العدّاد داخل العملية.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -434,9 +463,11 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(agroal_active_count)",
+          "expr": "(max(ehimaya_ratelimit_degraded)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
           "refId": "A",
-          "legendFormat": "__auto"
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -449,19 +480,35 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#00806A",
+                "color": "#188038",
                 "value": null
+              },
+              {
+                "color": "#D7141A",
+                "value": 1
               }
             ]
           },
-          "mappings": [],
-          "decimals": 0
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "سليم"
+                },
+                "1": {
+                  "text": "متدهور"
+                }
+              }
+            }
+          ],
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
       "options": {
         "colorMode": "background",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "center",
         "textMode": "value",
         "orientation": "auto",
@@ -485,7 +532,7 @@
     },
     {
       "type": "timeseries",
-      "title": "أحداث الدخول حسب الحيّز",
+      "title": "الطلبات حسب صنف الإجابة",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -497,147 +544,9 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum by (realm, event) (rate(keycloak_user_events_total{error=\"\"}[5m])) * 60",
+          "expr": "(sum by (code) (rate(ehimaya_http_requests_total[5m]))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
           "refId": "A",
-          "legendFormat": "{{realm}} · {{event}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "lineInterpolation": "smooth",
-            "fillOpacity": 28,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "spanNulls": true,
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            },
-            "axisBorderShow": false,
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true,
-          "displayMode": "list",
-          "placement": "bottom",
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 7,
-      "gridPos": {
-        "x": 0,
-        "y": 5,
-        "w": 12,
-        "h": 9
-      }
-    },
-    {
-      "type": "bargauge",
-      "title": "أسباب إخفاق الدخول (24 ساعة)",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sort_desc(sum by (error) (increase(keycloak_user_events_total{error!=\"\"}[24h])))",
-          "refId": "A",
-          "legendFormat": "{{error}}",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "color": {
-            "mode": "continuous-YlRd"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#1F3FA0",
-                "value": null
-              }
-            ]
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "displayMode": "gradient",
-        "orientation": "horizontal",
-        "valueMode": "color",
-        "namePlacement": "auto",
-        "showUnfilled": true,
-        "sizing": "auto",
-        "minVizHeight": 16,
-        "minVizWidth": 8,
-        "maxVizHeight": 300,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "legend": {
-          "showLegend": false
-        }
-      },
-      "id": 8,
-      "gridPos": {
-        "x": 12,
-        "y": 5,
-        "w": 12,
-        "h": 9
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "طلبات Keycloak حسب الصنف",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "sum by (outcome) (rate(http_server_requests_seconds_count[5m]))",
-          "refId": "A",
-          "legendFormat": "{{outcome}}"
+          "legendFormat": "{{code}}"
         }
       ],
       "fieldConfig": {
@@ -665,7 +574,373 @@
               "mode": "off"
             }
           },
-          "min": 0
+          "min": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#188038"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1976D2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F08C00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D7141A"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "heatmap",
+      "title": "توزيع زمن الإجابة",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (le) (increase(ehimaya_http_request_duration_seconds_bucket[1m]))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
+          "refId": "A",
+          "legendFormat": "{{le}}",
+          "format": "heatmap"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          },
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "calculate": false,
+        "cellGap": 1,
+        "color": {
+          "mode": "scheme",
+          "scheme": "Spectral",
+          "steps": 64,
+          "reverse": true,
+          "exponent": 0.5,
+          "fill": "dark-orange",
+          "scale": "exponential"
+        },
+        "yAxis": {
+          "axisPlacement": "left",
+          "unit": "s"
+        },
+        "rowsFrame": {
+          "layout": "auto"
+        },
+        "legend": {
+          "show": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "yHistogram": false,
+          "showColorScale": false
+        },
+        "exemplars": {
+          "color": "rgba(255,0,255,0.7)"
+        },
+        "filterValues": {
+          "le": 1e-09
+        }
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "أبطأ المجالات (p95)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(topk(12, histogram_quantile(0.95, sum by (le, area) (rate(ehimaya_http_request_duration_seconds_bucket[15m]))))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
+          "refId": "A",
+          "legendFormat": "{{area}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00806A",
+                "value": null
+              },
+              {
+                "color": "#F08C00",
+                "value": 0.5
+              },
+              {
+                "color": "#D7141A",
+                "value": 2
+              }
+            ]
+          },
+          "decimals": 3,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 8,
+        "h": 10
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "أكثر المجالات طلبا (ساعة)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(topk(12, sum by (area) (increase(ehimaya_http_requests_total[1h])))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
+          "refId": "A",
+          "legendFormat": "{{area}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#1F3FA0",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "valueMode": "color",
+        "namePlacement": "auto",
+        "showUnfilled": true,
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "maxVizHeight": 300,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 8,
+        "y": 13,
+        "w": 8,
+        "h": 10
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "صناديق الإرسال: الأقدم ينتظر",
+      "description": "OutboxBacklog ينطلق بعد 5 دقائق فوق 300 ثانية.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(max by (outbox) (ehimaya_outbox_oldest_age_seconds)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
+          "refId": "A",
+          "legendFormat": "{{outbox}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "smooth",
+            "fillOpacity": 28,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "thresholdsStyle": {
+              "mode": "line+area"
+            }
+          },
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#D7141A",
+                "value": 300
+              }
+            ]
+          },
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
@@ -681,17 +956,17 @@
           "sort": "desc"
         }
       },
-      "id": 9,
+      "id": 11,
       "gridPos": {
-        "x": 0,
-        "y": 14,
-        "w": 12,
-        "h": 8
+        "x": 16,
+        "y": 13,
+        "w": 8,
+        "h": 10
       }
     },
     {
       "type": "timeseries",
-      "title": "ذاكرة JVM",
+      "title": "إخفاقات الإشعارات حسب القناة",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -703,23 +978,92 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(jvm_memory_used_bytes{area=\"heap\"})",
+          "expr": "(sum by (channel) (increase(ehimaya_notify_failures_total[15m]))) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
           "refId": "A",
-          "legendFormat": "heap"
+          "legendFormat": "{{channel}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 2,
+            "lineInterpolation": "smooth",
+            "fillOpacity": 70,
+            "gradientMode": "hue",
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "noValue": "محجوب أو لا معطى"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 12,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "صناديق الإرسال وطابور التحليل",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "(sum by (outbox) (ehimaya_outbox_backlog)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
+          "refId": "A",
+          "legendFormat": "{{outbox}}"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "sum(jvm_memory_used_bytes{area=\"nonheap\"})",
+          "expr": "(max(ehimaya_ai_queue_depth)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-api\",stat=\"traffic\"} == 1)",
           "refId": "B",
-          "legendFormat": "non-heap"
+          "legendFormat": "ai"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes",
+          "unit": "short",
           "color": {
             "mode": "palette-classic"
           },
@@ -742,7 +1086,8 @@
               "mode": "off"
             }
           },
-          "min": 0
+          "min": 0,
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
@@ -758,10 +1103,10 @@
           "sort": "desc"
         }
       },
-      "id": 10,
+      "id": 13,
       "gridPos": {
         "x": 12,
-        "y": 14,
+        "y": 23,
         "w": 12,
         "h": 8
       }

@@ -32658,6 +32658,7 @@
           "grafana_role": {
             "enum": [
               "Admin",
+              "Editor",
               "Viewer"
             ],
             "title": "Grafana Role",
@@ -127659,7 +127660,7 @@
     },
     "/api/v1/monitoring/grafana-user": {
       "get": {
-        "description": "Who signs in to Grafana (its ``api_url``, called with the person's Keycloak access token).\n\n403 when no place is left to the person: Grafana then refuses the sign-in (``role_attribute_strict``).",
+        "description": "Who signs in to Grafana (its ``api_url``, called with the person's Keycloak access token).\n\n403 when no place is left to the person: Grafana then refuses the sign-in (``role_attribute_strict``). The account\nis recorded (login, roles, scope) for the allowances the loop «statistics» publishes to Grafana.",
         "operationId": "grafana_user_api_v1_monitoring_grafana_user_get",
         "responses": {
           "200": {
@@ -171194,7 +171195,7 @@
     },
     "/api/v1/staff/monitoring/command": {
       "get": {
-        "description": "The platform pulse, for the command screen.",
+        "description": "The committees' summary (by scope) and the rooms' board, for the command screen.",
         "operationId": "command_api_v1_staff_monitoring_command_get",
         "responses": {
           "200": {
@@ -171222,7 +171223,7 @@
     },
     "/api/v1/staff/monitoring/room": {
       "get": {
-        "description": "The platform pulse, for the operations room wall view.",
+        "description": "The rooms' board, for the operations room wall view.",
         "operationId": "room_api_v1_staff_monitoring_room_get",
         "responses": {
           "200": {
@@ -171250,7 +171251,7 @@
     },
     "/api/v1/staff/monitoring/technical": {
       "get": {
-        "description": "Every dashboard, for the system logs page (tab «لوحات المراقبة»).",
+        "description": "Every dashboard the catalogue leaves to the person, for the system logs page (tab «لوحات المراقبة»).",
         "operationId": "technical_api_v1_staff_monitoring_technical_get",
         "responses": {
           "200": {

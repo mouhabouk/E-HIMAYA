@@ -331,6 +331,7 @@ _ACCESS = "an account's grant or device: the server enforces it on the next requ
 _INTERNAL = "the state of a worker or of a pipeline, never shown as a card on another surface"
 NOT_SYNCED: dict[str, str] = {
     "access.account_admin_log": _HISTORY,
+    "access.grafana_viewer": _ACCESS,
     "access.break_glass_grant": _ACCESS,
     "ai.analysis": _LIVE,
     "ai.archive_batch": _INTERNAL,

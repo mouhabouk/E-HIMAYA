@@ -1,6 +1,6 @@
 /**
  * The monitoring dashboards of the platform (Grafana fed by Prometheus, Yamen 2026-12-07; docs/monitoring/grafana.md),
- * framed where they help: every dashboard in the system logs page, the platform pulse in the command screen and on
+ * framed where they help: every dashboard in the system logs page, the committees and operations boards in the command screen and on
  * the operations room wall view. Each place is a catalogue key the system administrator reveals or withholds
  * (`MONITORING_KEYS`): hidden, nothing shows here and the API refuses the place.
  *

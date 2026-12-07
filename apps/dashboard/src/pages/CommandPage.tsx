@@ -313,7 +313,7 @@ export function CommandPage() {
         </div>
       </section>
 
-      {/* The platform pulse (Grafana, catalogue key command.grafana): the health of reception and services. */}
+      {/* The committees summaries and the operations board (Grafana, catalogue key command.grafana), by scope. */}
       <GrafanaFrame place="command" height={640} />
 
       {issuing && (

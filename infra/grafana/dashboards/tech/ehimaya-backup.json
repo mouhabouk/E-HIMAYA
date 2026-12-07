@@ -4,6 +4,7 @@
   "description": "هدف RPO أقل من 5 دقائق (NFR-12): عمر آخر مقطع WAL مؤرشف، آخر نسخة أساسية ليلية، والحجم.",
   "tags": [
     "e-himaya",
+    "tech",
     "backup"
   ],
   "editable": false,
@@ -78,7 +79,8 @@
       "title": "ء-حماية",
       "type": "dashboards",
       "tags": [
-        "e-himaya"
+        "e-himaya",
+        "tech"
       ],
       "asDropdown": true,
       "includeVars": false,
@@ -100,7 +102,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "time() - max(ehimaya_backup_last_wal_timestamp_seconds)",
+          "expr": "(time() - max(ehimaya_backup_last_wal_timestamp_seconds)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-backup\",stat=\"backup\"} == 1)",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -131,7 +133,8 @@
                 "value": 300
               }
             ]
-          }
+          },
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
@@ -171,7 +174,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "time() - max(ehimaya_backup_last_base_timestamp_seconds)",
+          "expr": "(time() - max(ehimaya_backup_last_base_timestamp_seconds)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-backup\",stat=\"backup\"} == 1)",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -198,7 +201,8 @@
             ]
           },
           "mappings": [],
-          "decimals": 1
+          "decimals": 1,
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
@@ -240,7 +244,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max(ehimaya_backup_base_count)",
+          "expr": "(max(ehimaya_backup_base_count)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-backup\",stat=\"backup\"} == 1)",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -263,7 +267,8 @@
             ]
           },
           "mappings": [],
-          "decimals": 0
+          "decimals": 0,
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
@@ -305,7 +310,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max(ehimaya_backup_archive_bytes)",
+          "expr": "(max(ehimaya_backup_archive_bytes)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-backup\",stat=\"backup\"} == 1)",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -328,7 +333,8 @@
             ]
           },
           "mappings": [],
-          "decimals": 1
+          "decimals": 1,
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
@@ -370,7 +376,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "time() - max(ehimaya_backup_last_wal_timestamp_seconds)",
+          "expr": "(time() - max(ehimaya_backup_last_wal_timestamp_seconds)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-backup\",stat=\"backup\"} == 1)",
           "refId": "A",
           "legendFormat": "WAL"
         }
@@ -413,7 +419,8 @@
                 "value": 300
               }
             ]
-          }
+          },
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },
@@ -451,7 +458,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max(ehimaya_backup_archive_bytes)",
+          "expr": "(max(ehimaya_backup_archive_bytes)) and on () (ehimaya_grafana_allow{login=\"${__user.login}\",board=\"ehimaya-backup\",stat=\"backup\"} == 1)",
           "refId": "A",
           "legendFormat": "الأرشيف"
         }
@@ -481,7 +488,8 @@
               "mode": "off"
             }
           },
-          "min": 0
+          "min": 0,
+          "noValue": "محجوب أو لا معطى"
         },
         "overrides": []
       },

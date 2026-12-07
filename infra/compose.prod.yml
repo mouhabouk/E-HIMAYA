@@ -450,10 +450,11 @@ services:
       GF_SERVER_ROOT_URL: https://${GRAFANA_HOST:-grafana.${DASHBOARD_HOST}}/
       GF_SERVER_ENFORCE_DOMAIN: "false"
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      # Break-glass account only: the sign-in form and basic auth are off, so it is reached by
-      # `grafana cli admin reset-admin-password` inside the container (10-monitoring.sh writes a random one).
+      # Service account of grafana-init only (folder permissions): the sign-in form is off, and Caddy refuses a Basic
+      # Authorization header from outside, so basic auth works inside the compose network alone (10-monitoring.sh
+      # writes a random password).
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
-      GF_AUTH_BASIC_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "true"
       GF_SECURITY_ALLOW_EMBEDDING: "true"
       GF_SECURITY_COOKIE_SECURE: "true"
       GF_SECURITY_COOKIE_SAMESITE: lax
@@ -476,7 +477,7 @@ services:
       GF_AUTH_GENERIC_OAUTH_USE_PKCE: "true"
       GF_AUTH_GENERIC_OAUTH_AUTH_URL: https://${AUTH_HOST}/realms/ehimaya-staff/protocol/openid-connect/auth
       GF_AUTH_GENERIC_OAUTH_TOKEN_URL: http://keycloak:8080/realms/ehimaya-staff/protocol/openid-connect/token
-      # Who signs in, and with which role: the API answers from the permissions catalogue (Admin, Viewer, or 403).
+      # Who signs in, and with which role: the API answers from the permissions catalogue (Admin, Editor, Viewer, or 403).
       GF_AUTH_GENERIC_OAUTH_API_URL: http://api:8000/api/v1/monitoring/grafana-user
       GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH: login
       GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH: name
@@ -496,6 +497,20 @@ services:
       - grafanadata:/var/lib/grafana
     depends_on:
       - prometheus
+  # Who may open each folder of dashboards in Grafana itself (infra/grafana/grafana-folders.sh): the technical folder
+  # the system and security administrators only, the rooms' and committees' folder every role. Same image, one shot.
+  grafana-init:
+    image: grafana/grafana:13.2.7@sha256:9fd7619deb8923fc422f2183c3f82fc8dc2f668fd2b54b087336f597cfd92b0d
+    profiles: ["monitoring"]
+    restart: on-failure:5
+    entrypoint: ["/bin/sh", "/opt/ehimaya/grafana-folders.sh"]
+    environment:
+      GRAFANA_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+    volumes:
+      - ./grafana/grafana-folders.sh:/opt/ehimaya/grafana-folders.sh:ro
+    depends_on:
+      - grafana
   valkey:
     ports: !reset []
   nats:

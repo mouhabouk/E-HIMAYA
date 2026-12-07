@@ -1185,8 +1185,8 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --
 
 #### 11.6.1 لوحات المراقبة Grafana (`docs/monitoring/grafana.md`)
 
-Grafana في ملف `monitoring` نفسه، يقرأ Prometheus (وLoki إن شُغّل ملف `logs`)، ولوحاته السبع كرمز في
-`infra/grafana/dashboards`. يصل إليه الناس عبر Caddy على اسم خاص به، ويدخلون بحسابات المنظومة (Keycloak مع المصادقة
+Grafana في ملف `monitoring` نفسه، يقرأ Prometheus (وLoki إن شُغّل ملف `logs`)، ولوحاته العشر كرمز في
+`infra/grafana/dashboards` (مجلدا `tech` و `ops`). يصل إليه الناس عبر Caddy على اسم خاص به، ويدخلون بحسابات المنظومة (Keycloak مع المصادقة
 الثنائية)، ولا يُفتح أي منفذ جديد.
 
 1. **DNS:** سجل `grafana.<النطاق>` يشير إلى الخادم، **تحت النطاق نفسه للوحة القيادة** (مثلا `dashboard.himaya.tn` و
@@ -1201,15 +1201,19 @@ Grafana في ملف `monitoring` نفسه، يقرأ Prometheus (وLoki إن ش�
 
 3. **التشغيل:** `scripts/install/10-monitoring.sh`. يكتب `GRAFANA_PUBLIC_URL=https://$GRAFANA_HOST`، يشغّل
    `keycloak-sync` (ينشئ العميل `ehimaya-grafana`)، يعيد بناء اللوحة (سياسة CSP تسمح بإطار Grafana)، ويشغّل الملف.
-4. **التحقق:** افتح `https://grafana.<النطاق>`: يحوّلك إلى صفحة دخول المنظومة، ثم المجلد «ء-حماية» بسبع لوحات.
-   في اللوحة: «سجلات المنظومة» ← تبويب «لوحات المراقبة»، و«لوحة القيادة» و«قاعة العمليات» (نبض المنظومة).
+4. **التحقق:** افتح `https://grafana.<النطاق>`: يحوّلك إلى صفحة دخول المنظومة، ثم مجلدان: «ء-حماية · تقني» (سبع لوحات)
+   و«ء-حماية · العمليات واللجان» (ثلاث). الخدمة `grafana-init` تضبط من يفتح كل مجلد ثم تتوقف:
+   `$DC --profile monitoring logs grafana-init` يقول `ehimaya-tech in place` و `ehimaya-ops in place`. في اللوحة: «سجلات
+   المنظومة» ← تبويب «لوحات المراقبة»، و«لوحة القيادة» (حوصلة اللجنة حسب الولاية والعمليات) و«قاعة العمليات».
 
-من يرى ماذا: مدير النظام (Admin في Grafana) ومسؤول الأمن يرون كل اللوحات؛ أعوان القاعة والوالي والوزير يرون «نبض
-المنظومة» في لوحة القيادة وشاشة القاعة. يحجب مدير النظام أيّا من الأماكن الثلاثة من صفحة الصلاحيات (الفكرة «لوحات
+من يرى ماذا: مدير النظام (Admin في Grafana) يرى كل اللوحات؛ مسؤول الأمن (Editor) شاشة مدير النظام في الخدمات والحسابات
+والدخول والتنبيهات، ولوحة الهوية؛ الوالي حوصلة اللجنة الجهوية لولايته والعمليات؛ الوزير حوصلة اللجنة الوطنية؛ القاعات
+لوحة العمليات بولاياتها، ولا لوحة تقنية لهم. مدير النظام يحجب أي لوحة أو إحصائية لدور أو حساب أو ولاية من صفحة
+الصلاحيات («محتويات لوحات Grafana»). يحجب مدير النظام أيّا من الأماكن الثلاثة من صفحة الصلاحيات (الفكرة «لوحات
 المراقبة Grafana»)، فيُرفض الدخول إلى Grafana نفسه لمن لم يبق له أي مكان. حساب `admin` المحلي لـ Grafana للطوارئ فقط
-(نموذج الدخول بكلمة السر مغلق).
+(نموذج الدخول بكلمة السر مغلق، و basic auth لا يقبله Caddy من الخارج: يخدم `grafana-init` داخل الشبكة فقط).
 
-**الشاشات الحائطية:** متصفح الشاشة يفتح `https://grafana.<النطاق>/d/ehimaya-pulse?kiosk` بعد الدخول مرة بحساب
+**الشاشات الحائطية:** متصفح الشاشة يفتح `https://grafana.<النطاق>/d/ehimaya-operations?kiosk` بعد الدخول مرة بحساب
 المنظومة. الخلفية النهارية بإضافة `&theme=light`، والداكنة `&theme=dark`.
 
 **Grafana المكتب القائم:** نفس ملفات `infra/grafana/dashboards/*.json` تُستورد فيه (Dashboards ← New ← Import)، ويختار
@@ -1221,6 +1225,11 @@ Grafana في ملف `monitoring` نفسه، يقرأ Prometheus (وLoki إن ش�
   اضغط «الدخول إلى Grafana» فوق الإطار مرة واحدة، ثم ارجع: يعيد الإطار التحميل بجلستك.
 - **«Login failed: user not found / no role»:** حساب بلا أي مكان من الثلاثة (أو حجبه مدير النظام). تحقق من دور الحساب ومن
   صفحة الصلاحيات (الفكرة «لوحات المراقبة Grafana»).
+- **لوحة لجنة أو قاعة تقول «محجوب أو لا معطى» في كل خاناتها:** الإذن يُنشر بعد أول دخول بنحو 30 ثانية (الحلقة
+  `statistics`)؛ أعد التحميل. إن بقي: الحلقة موقوفة (صفحة الصلاحيات، الفكرة «لوحات المراقبة Grafana») أو الإحصائية
+  محجوبة عن الحساب («محتويات لوحات Grafana»).
+- **`grafana-init` يتوقف بـ `folder ehimaya-tech not provisioned`:** Grafana لم يقرأ `provisioning/dashboards`؛ تحقق من
+  تركيب `infra/grafana/dashboards` في الحاوية ثم `$DC --profile monitoring up -d grafana grafana-init`.
 - **`keycloak-sync` يقول `GRAFANA_OAUTH_SECRET must be at least 16`:** أعد توليده بـ `openssl rand -hex 32` في `.env` ثم
   `docker compose ... up -d keycloak-sync grafana`.
 - **لوحة «الخادم والحاويات» دون حاويات:** cAdvisor يقرأ `/sys` و `/var/lib/docker`؛ تحقّق من
@@ -2209,6 +2218,8 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 | إطار «لوحات المراقبة» في اللوحة فارغ أو «refused to connect» | `curl -sI https://<GRAFANA_HOST>/login` | `200` أو `302` | صفحة دخول Keycloak لا تُعرض في إطار: «الدخول إلى Grafana» فوق الإطار مرة واحدة (11.6.1) |
 | | | `502` | Grafana متوقف: `$DC --profile monitoring up -d grafana` ثم `$DC --profile monitoring logs --tail 30 grafana` |
 | | | لا جواب أو اسم غير معروف | سجل DNS لـ `GRAFANA_HOST` (11.6.1، و19.4) |
+| لوحات Grafana للقاعة أو اللجنة فارغة («محجوب أو لا معطى») | `$DC exec prometheus wget -qO- 'http://localhost:9090/api/v1/query?query=count(ehimaya_grafana_allow)'` | `0` أو لا نتيجة | لا حساب دخل Grafana خلال يومين، أو الحلقة `statistics` موقوفة: ادخل مرة ثم انتظر 30 ثانية؛ تحقق من الفكرة في صفحة الصلاحيات |
+| | | عدد موجب | الإحصائية أو اللوحة محجوبة عن هذا الحساب أو دوره («محتويات لوحات Grafana» في صفحة الصلاحيات) |
 | Grafana يرفض الدخول «Login failed» | `$DC logs --tail 20 api 2>&1` وابحث عن `grafana-user` | `403` | الحساب بلا مكان من الأماكن الثلاثة أو حُجبت عنه الفكرة «لوحات المراقبة Grafana» في صفحة الصلاحيات |
 | | | `401 mfa_required` | الحساب دون مصادقة ثنائية: فعّلها (القسم 8) |
 
