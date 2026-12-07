@@ -1,0 +1,638 @@
+{
+ "1 عادي": {
+  "en": "1 Normal",
+  "fr": "1 Normal"
+ },
+ "2 يقظة": {
+  "en": "2 Watch",
+  "fr": "2 Vigilance"
+ },
+ "3 تأهب": {
+  "en": "3 Alert",
+  "fr": "3 Alerte"
+ },
+ "4 تأهب مرتفع": {
+  "en": "4 High alert",
+  "fr": "4 Alerte élevée"
+ },
+ "5 تأهب أقصى": {
+  "en": "5 Maximum alert",
+  "fr": "5 Alerte maximale"
+ },
+ "BUI": {
+  "en": "BUI",
+  "fr": "BUI"
+ },
+ "DC": {
+  "en": "DC",
+  "fr": "DC"
+ },
+ "DMC": {
+  "en": "DMC",
+  "fr": "DMC"
+ },
+ "FFMC": {
+  "en": "FFMC",
+  "fr": "FFMC"
+ },
+ "FWI": {
+  "en": "FWI",
+  "fr": "FWI"
+ },
+ "ISI": {
+  "en": "ISI",
+  "fr": "ISI"
+ },
+ "آخر FWI": {
+  "en": "Last FWI",
+  "fr": "Dernier FWI"
+ },
+ "آخر قراءة": {
+  "en": "Last reading",
+  "fr": "Dernier relevé"
+ },
+ "أحراش وشجيرات (ماكي)": {
+  "en": "Brush and shrubs (maquis)",
+  "fr": "Broussailles et arbustes (maquis)"
+ },
+ "أحمر": {
+  "en": "Red",
+  "fr": "Rouge"
+ },
+ "أخضر": {
+  "en": "Green",
+  "fr": "Vert"
+ },
+ "أصفر": {
+  "en": "Yellow",
+  "fr": "Jaune"
+ },
+ "أعشاب وحصائد": {
+  "en": "Grass and stubble",
+  "fr": "Herbes et chaumes"
+ },
+ "أقصى": {
+  "en": "Extreme",
+  "fr": "Extrême"
+ },
+ "أقوى ساعة (مم)": {
+  "en": "Heaviest hour (mm)",
+  "fr": "Heure la plus forte (mm)"
+ },
+ "أمطار 24 س (مم)": {
+  "en": "Rain 24 h (mm)",
+  "fr": "Pluie 24 h (mm)"
+ },
+ "أمطار 24 ساعة (مم)": {
+  "en": "Rain 24 hours (mm)",
+  "fr": "Pluie 24 heures (mm)"
+ },
+ "أمطار ساعة (مم)": {
+  "en": "Rain in one hour (mm)",
+  "fr": "Pluie horaire (mm)"
+ },
+ "أمطار غزيرة": {
+  "en": "Heavy rain",
+  "fr": "Fortes pluies"
+ },
+ "أمطار متوقعة 24 س (مم)": {
+  "en": "Forecast rain 24 h (mm)",
+  "fr": "Pluie prévue 24 h (mm)"
+ },
+ "إلى": {
+  "en": "To",
+  "fr": "À"
+ },
+ "إلى سنة": {
+  "en": "To year",
+  "fr": "À l'année"
+ },
+ "إنذار": {
+  "en": "Alarm",
+  "fr": "Alarme"
+ },
+ "اتجاه الانتشار": {
+  "en": "Spread direction",
+  "fr": "Direction de propagation"
+ },
+ "اتجاه الرياح (من)": {
+  "en": "Wind direction (from)",
+  "fr": "Direction du vent (provenance)"
+ },
+ "اتجاه الرياح (من، درجة)": {
+  "en": "Wind direction (from, degrees)",
+  "fr": "Direction du vent (provenance, degrés)"
+ },
+ "اتجاه الصعود (درجة)": {
+  "en": "Upslope direction (degrees)",
+  "fr": "Direction de la montée (degrés)"
+ },
+ "الآفاق (دقائق)": {
+  "en": "Horizons (minutes)",
+  "fr": "Horizons (minutes)"
+ },
+ "الأساس": {
+  "en": "Basis",
+  "fr": "Base"
+ },
+ "الأهمية": {
+  "en": "Importance",
+  "fr": "Importance"
+ },
+ "الأيام": {
+  "en": "Days",
+  "fr": "Jours"
+ },
+ "الافتراضات": {
+  "en": "Assumptions",
+  "fr": "Hypothèses"
+ },
+ "الانحدار %": {
+  "en": "Slope %",
+  "fr": "Pente %"
+ },
+ "التاريخ": {
+  "en": "Date",
+  "fr": "Date"
+ },
+ "التفصيل": {
+  "en": "Detail",
+  "fr": "Détail"
+ },
+ "التقدير": {
+  "en": "Estimate",
+  "fr": "L'estimation"
+ },
+ "الحادث": {
+  "en": "Incident",
+  "fr": "L'incident"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحرارة °C": {
+  "en": "Temperature °C",
+  "fr": "Température °C"
+ },
+ "الخطر": {
+  "en": "Hazard",
+  "fr": "Risque"
+ },
+ "الدرجة": {
+  "en": "Grade",
+  "fr": "Degré"
+ },
+ "الدليل": {
+  "en": "Evidence",
+  "fr": "Indice"
+ },
+ "الرطوبة %": {
+  "en": "Humidity %",
+  "fr": "Humidité %"
+ },
+ "الرقم": {
+  "en": "Number",
+  "fr": "Numéro"
+ },
+ "الرموز": {
+  "en": "Codes",
+  "fr": "Codes"
+ },
+ "الرياح كم/س": {
+  "en": "Wind km/h",
+  "fr": "Vent km/h"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الشهر": {
+  "en": "Month",
+  "fr": "Mois"
+ },
+ "الطول/العرض": {
+  "en": "Length/width",
+  "fr": "Longueur/largeur"
+ },
+ "العتبة": {
+  "en": "Threshold",
+  "fr": "Seuil"
+ },
+ "العنوان": {
+  "en": "Address",
+  "fr": "Adresse"
+ },
+ "الغطاء النباتي": {
+  "en": "Vegetation cover",
+  "fr": "Couvert végétal"
+ },
+ "القيمة": {
+  "en": "Value",
+  "fr": "Valeur"
+ },
+ "المؤشر": {
+  "en": "Indicator",
+  "fr": "Indicateur"
+ },
+ "المئين 50": {
+  "en": "50th percentile",
+  "fr": "Centile 50"
+ },
+ "المئين 75": {
+  "en": "75th percentile",
+  "fr": "Centile 75"
+ },
+ "المئين 90": {
+  "en": "90th percentile",
+  "fr": "Centile 90"
+ },
+ "المئين 97": {
+  "en": "97th percentile",
+  "fr": "Centile 97"
+ },
+ "المحطة": {
+  "en": "Station",
+  "fr": "La station"
+ },
+ "المستوى": {
+  "en": "Level",
+  "fr": "Niveau"
+ },
+ "المستوى المقترح": {
+  "en": "Proposed level",
+  "fr": "Niveau proposé"
+ },
+ "المستوى المقرَّر": {
+  "en": "Level decided",
+  "fr": "Niveau décidé"
+ },
+ "المصدر": {
+  "en": "Source",
+  "fr": "Source"
+ },
+ "المعطيات": {
+  "en": "Data",
+  "fr": "Données"
+ },
+ "النتيجة": {
+  "en": "Result",
+  "fr": "Résultat"
+ },
+ "النشر": {
+  "en": "Publish",
+  "fr": "Publier"
+ },
+ "النص": {
+  "en": "Text",
+  "fr": "Texte"
+ },
+ "النوع": {
+  "en": "Kind",
+  "fr": "Nature"
+ },
+ "الهبّات (كم/س)": {
+  "en": "Gusts (km/h)",
+  "fr": "Rafales (km/h)"
+ },
+ "الهبّات كم/س": {
+  "en": "Gusts km/h",
+  "fr": "Rafales km/h"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "اليوم": {
+  "en": "Day",
+  "fr": "Jour"
+ },
+ "انتشار حريق": {
+  "en": "Fire spread",
+  "fr": "Propagation d'un feu"
+ },
+ "انتهى أجله": {
+  "en": "Expired",
+  "fr": "Expirée"
+ },
+ "برتقالي": {
+  "en": "Orange",
+  "fr": "Orange"
+ },
+ "تاريخ المحطة": {
+  "en": "Station history",
+  "fr": "Historique de la station"
+ },
+ "تعديل المستوى": {
+  "en": "Change the level",
+  "fr": "Modifier le niveau"
+ },
+ "تقدير انتشار": {
+  "en": "Spread estimate",
+  "fr": "Estimation de propagation"
+ },
+ "تنبيه مقترح": {
+  "en": "Proposed alert",
+  "fr": "Alerte proposée"
+ },
+ "تُحسب المئينات من قراءات كل شهر فيه ثلاثون يوما على الأقل؟": {
+  "en": "Compute the percentiles from the readings of each month with at least thirty days?",
+  "fr": "Calculer les centiles depuis les relevés de chaque mois comptant au moins trente jours ?"
+ },
+ "تُنشر النشرة ولا تُعدَّل بعدها؟": {
+  "en": "Publish the bulletin? It cannot be changed afterwards",
+  "fr": "Publier le bulletin ? Il ne sera plus modifiable"
+ },
+ "حرائق": {
+  "en": "Fires",
+  "fr": "Incendies"
+ },
+ "حرارة": {
+  "en": "Heat",
+  "fr": "Chaleur"
+ },
+ "حساب المرجع الشهري من السجل": {
+  "en": "Compute the monthly reference from the history",
+  "fr": "Calculer la référence mensuelle depuis l'historique"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "خطر الحرائق": {
+  "en": "Fire danger",
+  "fr": "Risque d'incendie"
+ },
+ "خطر الحرائق (رتبة 0 إلى 4)": {
+  "en": "Fire danger (class 0 to 4)",
+  "fr": "Risque d'incendie (rang 0 à 4)"
+ },
+ "خطر فيضان": {
+  "en": "Flood risk",
+  "fr": "Risque d'inondation"
+ },
+ "درجة التأهب اليومية": {
+  "en": "Daily readiness level",
+  "fr": "Niveau de vigilance quotidien"
+ },
+ "دون قراءة الأمس تبدأ الرموز من قيمها المعيارية (85، 6، 15)": {
+  "en": "Without yesterday's reading, the codes start from their standard values (85, 6, 15)",
+  "fr": "Sans relevé de la veille, les codes partent de leurs valeurs standard (85, 6, 15)"
+ },
+ "رفض": {
+  "en": "Refuse",
+  "fr": "Refuser"
+ },
+ "رياح": {
+  "en": "Winds",
+  "fr": "Vents"
+ },
+ "رُفض": {
+  "en": "Refused",
+  "fr": "Refusé"
+ },
+ "سبب الرفض": {
+  "en": "Reason for refusal",
+  "fr": "Motif du refus"
+ },
+ "سرعة الخلف م/د": {
+  "en": "Back speed m/min",
+  "fr": "Vitesse arrière m/min"
+ },
+ "سرعة الرأس م/د": {
+  "en": "Head speed m/min",
+  "fr": "Vitesse de tête m/min"
+ },
+ "سقف اليوم المعتدل": {
+  "en": "Ceiling of a moderate day",
+  "fr": "Plafond du jour modéré"
+ },
+ "شدة خط النار كو/م": {
+  "en": "Fireline intensity kW/m",
+  "fr": "Intensité du front kW/m"
+ },
+ "صنف EFFIS": {
+  "en": "EFFIS class",
+  "fr": "Classe EFFIS"
+ },
+ "ضعيف": {
+  "en": "Low",
+  "fr": "Faible"
+ },
+ "طلبه": {
+  "en": "Requested by",
+  "fr": "Demandé par"
+ },
+ "طول اللهب م": {
+  "en": "Flame length m",
+  "fr": "Longueur de flamme m"
+ },
+ "عالية": {
+  "en": "High",
+  "fr": "Élevée"
+ },
+ "عدّلها": {
+  "en": "Changed by",
+  "fr": "Modifiée par"
+ },
+ "عُدّل": {
+  "en": "Changed",
+  "fr": "Modifié"
+ },
+ "عُوّض": {
+  "en": "Replaced",
+  "fr": "Remplacée"
+ },
+ "فارغ: مختلط، ويُذكر في الافتراضات": {
+  "en": "Empty: mixed, stated in the assumptions",
+  "fr": "Vide : mixte, mentionné dans les hypothèses"
+ },
+ "فارغ: من قراءة المحطة الأقرب": {
+  "en": "Empty: from the nearest station's reading",
+  "fr": "Vide : depuis le relevé de la station la plus proche"
+ },
+ "فارغ: موقع الحادث": {
+  "en": "Empty: the incident's location",
+  "fr": "Vide : position de l'incident"
+ },
+ "فارغة: القاعدة الوطنية، وقاعدة الولاية تحلّ محلها": {
+  "en": "Empty: the national rule; a governorate rule replaces it",
+  "fr": "Vide : règle nationale ; la règle du gouvernorat la remplace"
+ },
+ "فارغة: نشرة وطنية": {
+  "en": "Empty: national bulletin",
+  "fr": "Vide : bulletin national"
+ },
+ "فرش الصنوبر والفلين تحت الغطاء": {
+  "en": "Pine and cork-oak litter under canopy",
+  "fr": "Litière de pin et de chêne-liège sous couvert"
+ },
+ "فيضانات": {
+  "en": "Floods",
+  "fr": "Inondations"
+ },
+ "قاعدة إنذار": {
+  "en": "Alert rule",
+  "fr": "Règle d'alerte"
+ },
+ "قبول": {
+  "en": "Accept",
+  "fr": "Accepter"
+ },
+ "قبول التنبيه": {
+  "en": "Accept the alert",
+  "fr": "Accepter l'alerte"
+ },
+ "قراءات المحطات ومؤشرات خطر الحرائق، قواعد الإنذار والتنبيهات المقترحة، درجة التأهب اليومية، النشرات، وتقدير انتشار حريق أو خطر فيضان لحادث": {
+  "en": "Station readings and fire danger indices, alert rules and proposed alerts, the daily readiness level, bulletins, and the fire spread or flood risk estimate for an incident",
+  "fr": "Relevés des stations et indices de risque d'incendie, règles d'alerte et alertes proposées, niveau de vigilance quotidien, bulletins, et estimation de la propagation d'un feu ou du risque d'inondation pour un incident"
+ },
+ "قراءة يدوية": {
+  "en": "Manual reading",
+  "fr": "Relevé manuel"
+ },
+ "قراءة يومية": {
+  "en": "Daily reading",
+  "fr": "Relevé quotidien"
+ },
+ "قرّره": {
+  "en": "Decided by",
+  "fr": "Décidé par"
+ },
+ "قيم البداية": {
+  "en": "Starting values",
+  "fr": "Valeurs de départ"
+ },
+ "قُبل": {
+  "en": "Accepted",
+  "fr": "Accepté"
+ },
+ "لا": {
+  "en": "No",
+  "fr": "Non"
+ },
+ "متوسط": {
+  "en": "Medium",
+  "fr": "Moyen"
+ },
+ "متوسطة": {
+  "en": "Medium",
+  "fr": "Moyenne"
+ },
+ "متوقعة": {
+  "en": "Forecast",
+  "fr": "Prévu"
+ },
+ "محاكاة [SIM]": {
+  "en": "Simulation [SIM]",
+  "fr": "Simulation [SIM]"
+ },
+ "محطة قيس": {
+  "en": "Weather station",
+  "fr": "Station de mesure"
+ },
+ "مختلط (غابة مفتوحة بأعشاب وشجيرات)": {
+  "en": "Mixed (open forest with grass and shrubs)",
+  "fr": "Mixte (forêt claire avec herbes et arbustes)"
+ },
+ "مرتفع": {
+  "en": "High",
+  "fr": "Élevé"
+ },
+ "مرتفع جدا": {
+  "en": "Very high",
+  "fr": "Très élevé"
+ },
+ "مرجع شهري لمؤشر FWI": {
+  "en": "Monthly FWI reference",
+  "fr": "Référence mensuelle de l'indice FWI"
+ },
+ "مزوّد الطقس": {
+  "en": "Weather provider",
+  "fr": "Fournisseur météo"
+ },
+ "مستوى الفيضان": {
+  "en": "Flood level",
+  "fr": "Niveau d'inondation"
+ },
+ "مسودة": {
+  "en": "Draft",
+  "fr": "Brouillon"
+ },
+ "معتدل": {
+  "en": "Moderate",
+  "fr": "Modéré"
+ },
+ "مفعّلة": {
+  "en": "Active",
+  "fr": "Active"
+ },
+ "مقيسة": {
+  "en": "Measured",
+  "fr": "Mesuré"
+ },
+ "ملء من القراءات": {
+  "en": "Fill from the readings",
+  "fr": "Remplir depuis les relevés"
+ },
+ "من": {
+  "en": "From",
+  "fr": "De"
+ },
+ "من اليوم السابق": {
+  "en": "From the day before",
+  "fr": "Depuis la veille"
+ },
+ "من سنة": {
+  "en": "From year",
+  "fr": "De l'année"
+ },
+ "منخفض": {
+  "en": "Low",
+  "fr": "Faible"
+ },
+ "منخفضة": {
+  "en": "Low",
+  "fr": "Faible"
+ },
+ "موقوفة": {
+  "en": "Suspended",
+  "fr": "Suspendue"
+ },
+ "نشر": {
+  "en": "Publish",
+  "fr": "Publier"
+ },
+ "نشرة": {
+  "en": "Bulletin",
+  "fr": "Bulletin"
+ },
+ "نشرها": {
+  "en": "Published by",
+  "fr": "Publié par"
+ },
+ "نُشرت": {
+  "en": "Published on",
+  "fr": "Publiée le"
+ },
+ "يعوّض": {
+  "en": "Replaces",
+  "fr": "Remplace"
+ },
+ "يقظة": {
+  "en": "Watch",
+  "fr": "Vigilance"
+ },
+ "ينتظر": {
+  "en": "Pending",
+  "fr": "En attente"
+ },
+ "ينتظر القرار": {
+  "en": "Awaiting decision",
+  "fr": "En attente de décision"
+ }
+}

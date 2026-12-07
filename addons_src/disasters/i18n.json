@@ -1,0 +1,630 @@
+{
+ "أحداث أُجيبت": {
+  "en": "Events answered",
+  "fr": "Événements traités"
+ },
+ "أحداث بلا جواب": {
+  "en": "Events without answer",
+  "fr": "Événements sans réponse"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أرسله": {
+  "en": "Sent by",
+  "fr": "Envoyé par"
+ },
+ "أزمة صحية": {
+  "en": "Health crisis",
+  "fr": "Crise sanitaire"
+ },
+ "أصدره": {
+  "en": "Issued by",
+  "fr": "Émise par"
+ },
+ "ألحقه": {
+  "en": "Attached by",
+  "fr": "Rattaché par"
+ },
+ "أُرسل": {
+  "en": "Sent",
+  "fr": "Envoyé"
+ },
+ "أُرسل في": {
+  "en": "Sent on",
+  "fr": "Envoyé le"
+ },
+ "أُوقف": {
+  "en": "Stopped",
+  "fr": "Arrêté"
+ },
+ "إجلاء": {
+  "en": "Evacuation",
+  "fr": "Évacuation"
+ },
+ "إرسال": {
+  "en": "Send",
+  "fr": "Envoyer"
+ },
+ "إعلام العموم": {
+  "en": "Public information",
+  "fr": "Information du public"
+ },
+ "إغلاق المحور": {
+  "en": "Close the axis",
+  "fr": "Clôturer l'axe"
+ },
+ "إنهاء التمرين": {
+  "en": "End the exercise",
+  "fr": "Terminer l'exercice"
+ },
+ "إيقاف التمرين": {
+  "en": "Stop the exercise",
+  "fr": "Arrêter l'exercice"
+ },
+ "إيواء": {
+  "en": "Sheltering",
+  "fr": "Hébergement"
+ },
+ "استجابة لحدث": {
+  "en": "Response to an event",
+  "fr": "Réponse à un événement"
+ },
+ "استُلم": {
+  "en": "Received",
+  "fr": "Reçue"
+ },
+ "الأجل": {
+  "en": "Deadline",
+  "fr": "Échéance"
+ },
+ "الأرقام": {
+  "en": "Figures",
+  "fr": "Chiffres"
+ },
+ "الإجراء": {
+  "en": "Action",
+  "fr": "Mesure"
+ },
+ "الإصدار": {
+  "en": "Issue",
+  "fr": "Émission"
+ },
+ "الإغلاق": {
+  "en": "Closing",
+  "fr": "Clôture"
+ },
+ "الاستجابة المنتظرة": {
+  "en": "Expected response",
+  "fr": "Réponse attendue"
+ },
+ "البداية المبرمجة": {
+  "en": "Scheduled start",
+  "fr": "Début programmé"
+ },
+ "التأخير (دقيقة)": {
+  "en": "Delay (minutes)",
+  "fr": "Retard (minutes)"
+ },
+ "التحقق": {
+  "en": "Check",
+  "fr": "Vérification"
+ },
+ "التحقق من التوقيع": {
+  "en": "Check the signature",
+  "fr": "Vérifier la signature"
+ },
+ "التذكير": {
+  "en": "Reminder",
+  "fr": "Rappel"
+ },
+ "التصنيف": {
+  "en": "Classification",
+  "fr": "Classification"
+ },
+ "التفاصيل": {
+  "en": "Details",
+  "fr": "Détails"
+ },
+ "التقرير": {
+  "en": "Report",
+  "fr": "Le rapport"
+ },
+ "التقييم": {
+  "en": "Assessment",
+  "fr": "Évaluation"
+ },
+ "التقييم /20": {
+  "en": "Assessment /20",
+  "fr": "Évaluation /20"
+ },
+ "التمرين": {
+  "en": "Exercise",
+  "fr": "L'exercice"
+ },
+ "التوقيع": {
+  "en": "Signature",
+  "fr": "Signature"
+ },
+ "التوقيع صحيح": {
+  "en": "Signature valid",
+  "fr": "Signature valide"
+ },
+ "التوقيع لا يطابق": {
+  "en": "Signature does not match",
+  "fr": "La signature ne correspond pas"
+ },
+ "الجهة المنفّذة": {
+  "en": "Executing body",
+  "fr": "Organisme exécutant"
+ },
+ "الحاجة": {
+  "en": "Need",
+  "fr": "Le besoin"
+ },
+ "الحادث": {
+  "en": "Incident",
+  "fr": "L'incident"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحدث": {
+  "en": "Event",
+  "fr": "L'événement"
+ },
+ "الحوادث": {
+  "en": "Incidents",
+  "fr": "Incidents"
+ },
+ "الخطة": {
+  "en": "Post",
+  "fr": "Fonction"
+ },
+ "الخطر": {
+  "en": "Hazard",
+  "fr": "Risque"
+ },
+ "الخلاصة": {
+  "en": "Summary",
+  "fr": "Synthèse"
+ },
+ "الرقم": {
+  "en": "Number",
+  "fr": "Numéro"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "العلامة /20": {
+  "en": "Score /20",
+  "fr": "Note /20"
+ },
+ "الغرفة": {
+  "en": "Room",
+  "fr": "Salle"
+ },
+ "الغرفة الجهوية": {
+  "en": "Regional room",
+  "fr": "La salle régionale"
+ },
+ "الغرفة المركزية": {
+  "en": "Central room",
+  "fr": "Salle centrale"
+ },
+ "الفتح": {
+  "en": "Opening",
+  "fr": "Ouverture"
+ },
+ "الكمية": {
+  "en": "Quantity",
+  "fr": "Quantité"
+ },
+ "المؤوَون": {
+  "en": "Sheltered",
+  "fr": "Hébergés"
+ },
+ "المحور": {
+  "en": "Axis",
+  "fr": "L'axe"
+ },
+ "المحور المطلوب": {
+  "en": "Axis requested",
+  "fr": "Axe demandé"
+ },
+ "المحور الوطني": {
+  "en": "National axis",
+  "fr": "Axe national"
+ },
+ "المدة (دقيقة)": {
+  "en": "Duration (minutes)",
+  "fr": "Durée (minutes)"
+ },
+ "المركز": {
+  "en": "Centre",
+  "fr": "Le centre"
+ },
+ "المستوى": {
+  "en": "Level",
+  "fr": "Niveau"
+ },
+ "المستوى 1": {
+  "en": "Level 1",
+  "fr": "Niveau 1"
+ },
+ "المستوى 2": {
+  "en": "Level 2",
+  "fr": "Niveau 2"
+ },
+ "المستوى 3": {
+  "en": "Level 3",
+  "fr": "Niveau 3"
+ },
+ "المستوى 4": {
+  "en": "Level 4",
+  "fr": "Niveau 4"
+ },
+ "المستوى المقترح": {
+  "en": "Proposed level",
+  "fr": "Niveau proposé"
+ },
+ "المنطقة": {
+  "en": "Zone",
+  "fr": "Zone"
+ },
+ "المنفّذ": {
+  "en": "Executor",
+  "fr": "Exécutant"
+ },
+ "المُجلَون": {
+  "en": "Evacuated",
+  "fr": "Évacués"
+ },
+ "النطاق": {
+  "en": "Scope",
+  "fr": "Portée"
+ },
+ "الهدف والسيناريو": {
+  "en": "Goal and scenario",
+  "fr": "Objectif et scénario"
+ },
+ "الوقائع": {
+  "en": "Facts",
+  "fr": "Faits"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "الولاية المعنية": {
+  "en": "Governorate concerned",
+  "fr": "Gouvernorat concerné"
+ },
+ "انتهى": {
+  "en": "Ended",
+  "fr": "Terminé"
+ },
+ "انطلاق التمرين": {
+  "en": "Start the exercise",
+  "fr": "Lancer l'exercice"
+ },
+ "انطلق": {
+  "en": "Started",
+  "fr": "Lancé"
+ },
+ "بعد (دقيقة)": {
+  "en": "In (minutes)",
+  "fr": "Dans (minutes)"
+ },
+ "تجاوز الأجل": {
+  "en": "Deadline passed",
+  "fr": "Échéance dépassée"
+ },
+ "تحديث الأرقام": {
+  "en": "Refresh the figures",
+  "fr": "Actualiser les chiffres"
+ },
+ "تعذّر": {
+  "en": "Could not be done",
+  "fr": "Impossible"
+ },
+ "تعذّر التنفيذ": {
+  "en": "Could not carry out",
+  "fr": "Exécution impossible"
+ },
+ "تغيير المستوى": {
+  "en": "Change the level",
+  "fr": "Changer le niveau"
+ },
+ "تقرير الوضع": {
+  "en": "Situation report",
+  "fr": "Rapport de situation"
+ },
+ "تقرير الوضع القادم": {
+  "en": "Next situation report",
+  "fr": "Prochain rapport de situation"
+ },
+ "تمرين": {
+  "en": "Exercise",
+  "fr": "Exercice"
+ },
+ "جارٍ": {
+  "en": "Ongoing",
+  "fr": "En cours"
+ },
+ "جاهز": {
+  "en": "Ready",
+  "fr": "Prêt"
+ },
+ "جزئيا": {
+  "en": "Partly",
+  "fr": "Partiellement"
+ },
+ "جهة شريكة": {
+  "en": "Partner body",
+  "fr": "Organisme partenaire"
+ },
+ "جهوي": {
+  "en": "Regional",
+  "fr": "Régional"
+ },
+ "حاجة": {
+  "en": "Need",
+  "fr": "Besoin"
+ },
+ "حاجيات قائمة": {
+  "en": "Open needs",
+  "fr": "Besoins ouverts"
+ },
+ "حادث تكنولوجي": {
+  "en": "Technological accident",
+  "fr": "Accident technologique"
+ },
+ "حادث في المحور": {
+  "en": "Incident in the axis",
+  "fr": "Incident de l'axe"
+ },
+ "حدث في السيناريو": {
+  "en": "Scenario event",
+  "fr": "Événement du scénario"
+ },
+ "حرائق غابات": {
+  "en": "Forest fires",
+  "fr": "Feux de forêt"
+ },
+ "خارج الأصناف المعتادة": {
+  "en": "Outside the usual types",
+  "fr": "Hors des types habituels"
+ },
+ "خارج الخطة": {
+  "en": "Off plan",
+  "fr": "Hors plan"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "خطة": {
+  "en": "Plan",
+  "fr": "Plan"
+ },
+ "دعم": {
+  "en": "Support",
+  "fr": "Appui"
+ },
+ "رفض": {
+  "en": "Refuse",
+  "fr": "Refuser"
+ },
+ "رُفض": {
+  "en": "Refused",
+  "fr": "Refusé"
+ },
+ "زلزال": {
+  "en": "Earthquake",
+  "fr": "Séisme"
+ },
+ "سبب الإيقاف": {
+  "en": "Suspension reason",
+  "fr": "Motif de la suspension"
+ },
+ "سبب التعذّر": {
+  "en": "Reason it could not be done",
+  "fr": "Motif de l'impossibilité"
+ },
+ "سبب الرفض": {
+  "en": "Reason for refusal",
+  "fr": "Motif du refus"
+ },
+ "سبب الفصل": {
+  "en": "Reason for detaching",
+  "fr": "Motif du détachement"
+ },
+ "صدر": {
+  "en": "Issued",
+  "fr": "Émise"
+ },
+ "طاقة الاستيعاب": {
+  "en": "Capacity",
+  "fr": "Capacité d'accueil"
+ },
+ "طلب إعلان محور": {
+  "en": "Request to declare an axis",
+  "fr": "Demande de déclaration d'un axe"
+ },
+ "عاصفة": {
+  "en": "Storm",
+  "fr": "Tempête"
+ },
+ "عند الفتح؛ ثم بزر تغيير المستوى": {
+  "en": "At opening; then with the level button",
+  "fr": "À l'ouverture ; puis par le bouton de changement de niveau"
+ },
+ "عُوّض": {
+  "en": "Replaced",
+  "fr": "Remplacée"
+ },
+ "غلق": {
+  "en": "Closure",
+  "fr": "Fermeture"
+ },
+ "فارغة: تمرين وطني": {
+  "en": "Empty: national exercise",
+  "fr": "Vide : exercice national"
+ },
+ "فارغة: محور وطني": {
+  "en": "Empty: national axis",
+  "fr": "Vide : axe national"
+ },
+ "فتحه": {
+  "en": "Opened by",
+  "fr": "Ouvert par"
+ },
+ "فصل الحادث": {
+  "en": "Detach the incident",
+  "fr": "Détacher l'incident"
+ },
+ "فيضانات": {
+  "en": "Floods",
+  "fr": "Inondations"
+ },
+ "فُصل": {
+  "en": "Detached",
+  "fr": "Détaché"
+ },
+ "قائمة": {
+  "en": "Open",
+  "fr": "Ouvert"
+ },
+ "قبول وفتح المحور": {
+  "en": "Accept and open the axis",
+  "fr": "Accepter et ouvrir l'axe"
+ },
+ "قرار": {
+  "en": "Decision",
+  "fr": "Décision"
+ },
+ "قرار مركزي يعوّض قرارا سابقا": {
+  "en": "Central decision replacing an earlier one",
+  "fr": "Décision centrale qui remplace une décision antérieure"
+ },
+ "قرارات جارية": {
+  "en": "Decisions in progress",
+  "fr": "Décisions en cours"
+ },
+ "قرّره": {
+  "en": "Decided by",
+  "fr": "Décidé par"
+ },
+ "قيد التنفيذ": {
+  "en": "Being carried out",
+  "fr": "En exécution"
+ },
+ "قُبل": {
+  "en": "Accepted",
+  "fr": "Accepté"
+ },
+ "للجهة الشريكة": {
+  "en": "For the partner body",
+  "fr": "Pour l'organisme partenaire"
+ },
+ "لُبّيت": {
+  "en": "Met",
+  "fr": "Satisfait"
+ },
+ "لُبّيت في": {
+  "en": "Met on",
+  "fr": "Satisfait le"
+ },
+ "محضر الإغلاق": {
+  "en": "Closing report",
+  "fr": "Procès-verbal de clôture"
+ },
+ "محور أزمة": {
+  "en": "Crisis axis",
+  "fr": "Axe de crise"
+ },
+ "محور الأزمة: حوادثه ومراكز الإيواء والإجلاء والحاجيات، قرارات موقّعة بآجالها، تقارير الوضع، الإغلاق بمحضره، والتمارين بأحداثها وتقييمها": {
+  "en": "The crisis axis: its incidents, shelters, evacuations and needs, signed decisions with deadlines, situation reports, closing with a report, and exercises with their events and assessment",
+  "fr": "L'axe de crise : ses incidents, centres d'hébergement, évacuations et besoins, des décisions signées avec échéances, les rapports de situation, la clôture avec procès-verbal, et les exercices avec leurs événements et leur évaluation"
+ },
+ "محور جهوي فرعي من محور وطني": {
+  "en": "Regional sub-axis of a national axis",
+  "fr": "Axe régional, sous-axe d'un axe national"
+ },
+ "مركز إيواء": {
+  "en": "Shelter",
+  "fr": "Centre d'hébergement"
+ },
+ "مسودة": {
+  "en": "Draft",
+  "fr": "Brouillon"
+ },
+ "مغلق": {
+  "en": "Closed",
+  "fr": "Clôturé"
+ },
+ "مفتوح": {
+  "en": "Open",
+  "fr": "Ouvert"
+ },
+ "من أصناف المحور": {
+  "en": "Of the axis's types",
+  "fr": "Des types de l'axe"
+ },
+ "من موعد الحدث": {
+  "en": "From the event's time",
+  "fr": "Depuis l'heure de l'événement"
+ },
+ "نص القرار": {
+  "en": "Decision text",
+  "fr": "Texte de la décision"
+ },
+ "نُفّذ": {
+  "en": "Carried out",
+  "fr": "Exécutée"
+ },
+ "نُفّذ في": {
+  "en": "Carried out on",
+  "fr": "Exécutée le"
+ },
+ "وسائل": {
+  "en": "Means",
+  "fr": "Moyens"
+ },
+ "وسيط أول جواب (دقيقة)": {
+  "en": "Median first answer (minutes)",
+  "fr": "Médiane de la première réponse (minutes)"
+ },
+ "وطني": {
+  "en": "National",
+  "fr": "National"
+ },
+ "وفق الخطة": {
+  "en": "As planned",
+  "fr": "Conforme au plan"
+ },
+ "يعوّض القرار": {
+  "en": "Replaces the decision",
+  "fr": "Remplace la décision"
+ },
+ "ينتظر": {
+  "en": "Pending",
+  "fr": "En attente"
+ },
+ "يُرسل التقرير بأرقامه الحالية؟": {
+  "en": "Send the report with its current figures?",
+  "fr": "Envoyer le rapport avec ses chiffres actuels ?"
+ }
+}

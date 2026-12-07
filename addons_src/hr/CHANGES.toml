@@ -1,3 +1,8 @@
+["2.0.1"]
+ar = "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données"
+en = "Field, choice and button labels in French and English (i18n.json), data unchanged"
+
 ["2.0.0"]
 ar = "عمق الموارد البشرية: معرف لا يُسند مرتين، الاسم والهاتف مشفّران ويُبحث فيهما بالكلمات الكاملة، صنف العون (تدخل، قاعة، إدارة)، الملف الإداري بقيوده المؤرخة (ترقية، تسمية، نقلة، عقوبة، مكافأة) وهو وحده يغيّر الرتبة والخطة والوحدة، القرار الأقدم المسجَّل متأخرا يدخل الملف دون تغيير الحال، النقلة بين ولايتين للإدارة المركزية ويتبع الملف العون، الغيابات بتواريخها دون تداخل، حالة كل عون اليوم والقوة العامة اليومية لكل وحدة، الكفاءات. البيانات القائمة تُنقل كما هي ويُشفَّر الاسم والهاتف."
 fr = "Profondeur des ressources humaines : matricule jamais attribué deux fois, nom et téléphone chiffrés et cherchables par mots entiers, catégorie de l'agent (intervention, salle, administration), dossier administratif à entrées datées (promotion, nomination, mutation, sanction, récompense) qui seul change le grade, le poste et l'unité, décision ancienne saisie en retard versée au dossier sans changer l'état, mutation entre gouvernorats réservée au central avec le dossier qui suit l'agent, absences datées sans chevauchement, état de chaque agent du jour et effectif général quotidien de chaque unité, compétences. Les données existantes sont reprises, nom et téléphone chiffrés."

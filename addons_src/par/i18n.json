@@ -1,0 +1,418 @@
+{
+ "آخر تأكيد": {
+  "en": "Last confirmation",
+  "fr": "Dernière confirmation"
+ },
+ "آخر من غيّرها": {
+  "en": "Last changed by",
+  "fr": "Dernière modification par"
+ },
+ "آخر موقع": {
+  "en": "Last location",
+  "fr": "Dernière position"
+ },
+ "أمر بالإخلاء": {
+  "en": "Evacuation order",
+  "fr": "Ordre d'évacuation"
+ },
+ "أنهاه": {
+  "en": "Ended by",
+  "fr": "Terminé par"
+ },
+ "أوقف": {
+  "en": "Suspended by",
+  "fr": "Suspendu par"
+ },
+ "أُبلغ": {
+  "en": "Reported by",
+  "fr": "Signalé par"
+ },
+ "أُرسل بديل": {
+  "en": "Replacement sent",
+  "fr": "Remplacement envoyé"
+ },
+ "إسعاف": {
+  "en": "First aid",
+  "fr": "Premiers secours"
+ },
+ "إلغاء التوقيت الخاص": {
+  "en": "Cancel the custom interval",
+  "fr": "Annuler le délai particulier"
+ },
+ "إنذار": {
+  "en": "Alarm",
+  "fr": "Alarme"
+ },
+ "إيقاف التفقد": {
+  "en": "Suspend the check-ins",
+  "fr": "Suspendre le pointage"
+ },
+ "استئناف التفقد": {
+  "en": "Resume the check-ins",
+  "fr": "Reprendre le pointage"
+ },
+ "استراحة": {
+  "en": "Break",
+  "fr": "Pause"
+ },
+ "استُرجع": {
+  "en": "Recovered",
+  "fr": "Récupéré"
+ },
+ "استُرجع المورد": {
+  "en": "Equipment recovered",
+  "fr": "Matériel récupéré"
+ },
+ "الإنذار": {
+  "en": "Alarm",
+  "fr": "L'alarme"
+ },
+ "الاسترجاع": {
+  "en": "Recovery",
+  "fr": "Récupération"
+ },
+ "البديل": {
+  "en": "Replacement",
+  "fr": "Remplacement"
+ },
+ "التحوّل من الهجوم إلى الدفاع": {
+  "en": "Switch from attack to defence",
+  "fr": "Passage de l'attaque à la défense"
+ },
+ "التفاصيل": {
+  "en": "Details",
+  "fr": "Détails"
+ },
+ "التفقد": {
+  "en": "Check-in",
+  "fr": "Pointage"
+ },
+ "التفقد القادم": {
+  "en": "Next check-in",
+  "fr": "Prochain pointage"
+ },
+ "التكليف": {
+  "en": "Assignment",
+  "fr": "L'engagement"
+ },
+ "الحادث": {
+  "en": "Incident",
+  "fr": "L'incident"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحصيلة": {
+  "en": "Outcome",
+  "fr": "Bilan"
+ },
+ "الخروج": {
+  "en": "Exit",
+  "fr": "Sortie"
+ },
+ "الدخول": {
+  "en": "Entry",
+  "fr": "Entrée"
+ },
+ "الدور": {
+  "en": "Role",
+  "fr": "Rôle"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "العون": {
+  "en": "Staff member",
+  "fr": "L'agent"
+ },
+ "الفريق": {
+  "en": "Team",
+  "fr": "Équipe"
+ },
+ "المنطقة": {
+  "en": "Zone",
+  "fr": "Zone"
+ },
+ "المنطقة الدافئة": {
+  "en": "Warm zone",
+  "fr": "Zone tiède"
+ },
+ "المنطقة الدافئة (ثانية)": {
+  "en": "Warm zone (seconds)",
+  "fr": "Zone tiède (secondes)"
+ },
+ "المنطقة الساخنة": {
+  "en": "Hot zone",
+  "fr": "Zone chaude"
+ },
+ "المنطقة الساخنة (ثانية)": {
+  "en": "Hot zone (seconds)",
+  "fr": "Zone chaude (secondes)"
+ },
+ "المهمة": {
+  "en": "Task",
+  "fr": "Mission"
+ },
+ "المورد": {
+  "en": "Equipment",
+  "fr": "Matériel"
+ },
+ "الوضع": {
+  "en": "Situation",
+  "fr": "Situation"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "انتهى": {
+  "en": "Ended",
+  "fr": "Terminé"
+ },
+ "انتهى الخطر في المنطقة": {
+  "en": "Danger over in the zone",
+  "fr": "Fin du danger dans la zone"
+ },
+ "انهيار جزئي أو انفجار": {
+  "en": "Partial collapse or explosion",
+  "fr": "Effondrement partiel ou explosion"
+ },
+ "بعد (دقيقة)": {
+  "en": "In (minutes)",
+  "fr": "Dans (minutes)"
+ },
+ "بعدها الإنذار؛ بين 30 ثانية و5 دقائق": {
+  "en": "Then the alarm; between 30 seconds and 5 minutes",
+  "fr": "Puis l'alarme ; entre 30 secondes et 5 minutes"
+ },
+ "بغلق الحادث": {
+  "en": "When the incident is closed",
+  "fr": "À la clôture de l'incident"
+ },
+ "بين دقيقتين وساعة": {
+  "en": "Between two minutes and an hour",
+  "fr": "Entre deux minutes et une heure"
+ },
+ "تأكيد الحضور": {
+  "en": "Confirm presence",
+  "fr": "Confirmer la présence"
+ },
+ "تأكيد باللاسلكي": {
+  "en": "Radio confirmation",
+  "fr": "Confirmation par radio"
+ },
+ "تحوّل إلى الدفاع خارج المبنى": {
+  "en": "Switched to defence outside the building",
+  "fr": "Passage à la défense hors du bâtiment"
+ },
+ "تزوّد بالماء أو الوقود": {
+  "en": "Water or fuel refill",
+  "fr": "Ravitaillement en eau ou en carburant"
+ },
+ "تزوّد بالهواء": {
+  "en": "Air refill",
+  "fr": "Recharge en air"
+ },
+ "تفقد عام فوري": {
+  "en": "Immediate roll call",
+  "fr": "Pointage général immédiat"
+ },
+ "تمت السيطرة": {
+  "en": "Under control",
+  "fr": "Maîtrisé"
+ },
+ "توقيت خاص": {
+  "en": "Custom interval",
+  "fr": "Délai particulier"
+ },
+ "توقيت خاص للتفقد القادم": {
+  "en": "Custom interval for the next check-in",
+  "fr": "Délai particulier pour le prochain pointage"
+ },
+ "توقّف العمليات مؤقتا": {
+  "en": "Operations paused",
+  "fr": "Opérations suspendues provisoirement"
+ },
+ "جهاز تنفّس": {
+  "en": "Breathing apparatus",
+  "fr": "Appareil respiratoire"
+ },
+ "جهاز لاسلكي": {
+  "en": "Radio set",
+  "fr": "Poste radio"
+ },
+ "خارج مؤقتا": {
+  "en": "Temporarily out",
+  "fr": "Sorti temporairement"
+ },
+ "خرج": {
+  "en": "Out",
+  "fr": "Sorti"
+ },
+ "خرج منهم": {
+  "en": "Of whom out",
+  "fr": "Dont sortis"
+ },
+ "خروج الفريق كاملا": {
+  "en": "Whole team out",
+  "fr": "Sortie de toute l'équipe"
+ },
+ "خروج مؤقت": {
+  "en": "Step out",
+  "fr": "Sortie temporaire"
+ },
+ "رئيس الفريق": {
+  "en": "Team leader",
+  "fr": "Chef d'équipe"
+ },
+ "ردّ خبر": {
+  "en": "Situation report",
+  "fr": "Point de situation"
+ },
+ "سبب آخر": {
+  "en": "Other reason",
+  "fr": "Autre motif"
+ },
+ "سبب الإيقاف": {
+  "en": "Suspension reason",
+  "fr": "Motif de la suspension"
+ },
+ "سبب الخروج المؤقت": {
+  "en": "Reason for leaving",
+  "fr": "Motif de la sortie temporaire"
+ },
+ "طلب القائد": {
+  "en": "Commander's request",
+  "fr": "Demande du chef"
+ },
+ "طلب تعزيز": {
+  "en": "Reinforcement request",
+  "fr": "Demande de renfort"
+ },
+ "عاد إلى المنطقة": {
+  "en": "Back in the zone",
+  "fr": "Revenu dans la zone"
+ },
+ "عطل في الاتصال أو التطبيق": {
+  "en": "Communication or app failure",
+  "fr": "Panne de communication ou de l'application"
+ },
+ "عون": {
+  "en": "Staff member",
+  "fr": "Agent"
+ },
+ "عون في منطقة الخطر": {
+  "en": "Staff member in a danger zone",
+  "fr": "Agent en zone de danger"
+ },
+ "فريق في منطقة الخطر": {
+  "en": "Team in a danger zone",
+  "fr": "Équipe en zone de danger"
+ },
+ "في المنطقة": {
+  "en": "In the zone",
+  "fr": "Dans la zone"
+ },
+ "في الوقت": {
+  "en": "On time",
+  "fr": "À l'heure"
+ },
+ "في طريق السيطرة": {
+  "en": "Being brought under control",
+  "fr": "En voie de maîtrise"
+ },
+ "قريبا": {
+  "en": "Soon",
+  "fr": "Bientôt"
+ },
+ "كاميرا حرارية": {
+  "en": "Thermal camera",
+  "fr": "Caméra thermique"
+ },
+ "كان مع": {
+  "en": "Was with",
+  "fr": "Était avec"
+ },
+ "كل الأعوان خارج المنطقة؟": {
+  "en": "Is every staff member out of the zone?",
+  "fr": "Tous les agents sont hors de la zone ?"
+ },
+ "كل فريق في منطقة الخطر تحت عدّاد: تأكيد الحضور، الخروج المؤقت، الموارد المفقودة، ردّ الخبر، الإنذار، ونهاية التفقد": {
+  "en": "Every team in a danger zone under a timer: presence confirmation, step out, missing equipment, situation report, alarm and end of check-ins",
+  "fr": "Chaque équipe en zone de danger sous minuterie : confirmation de présence, sortie temporaire, matériel perdu, point de situation, alarme et fin du pointage"
+ },
+ "لا": {
+  "en": "No",
+  "fr": "Non"
+ },
+ "لم تتم السيطرة": {
+  "en": "Not under control",
+  "fr": "Non maîtrisé"
+ },
+ "متأخر": {
+  "en": "Late",
+  "fr": "En retard"
+ },
+ "مدد التفقد في الولاية": {
+  "en": "Check-in intervals of the governorate",
+  "fr": "Délais de pointage du gouvernorat"
+ },
+ "مصباح يدوي": {
+  "en": "Torch",
+  "fr": "Lampe torche"
+ },
+ "مفقود": {
+  "en": "Missing",
+  "fr": "Perdu"
+ },
+ "من": {
+  "en": "From",
+  "fr": "De"
+ },
+ "من التكليف: رمز الوسيلة أو الوحدة": {
+  "en": "From the assignment: vehicle or unit code",
+  "fr": "Depuis l'engagement : code du moyen ou de l'unité"
+ },
+ "من طاقم التكليف إن وُجد": {
+  "en": "From the assignment crew if there is one",
+  "fr": "Depuis l'équipage de l'engagement s'il existe"
+ },
+ "منذ": {
+  "en": "Since",
+  "fr": "Depuis"
+ },
+ "مهلة السماح (ثانية)": {
+  "en": "Grace period (seconds)",
+  "fr": "Délai de grâce (secondes)"
+ },
+ "مهمة أخرى": {
+  "en": "Other task",
+  "fr": "Autre mission"
+ },
+ "مورد آخر": {
+  "en": "Other equipment",
+  "fr": "Autre matériel"
+ },
+ "مورد مفقود": {
+  "en": "Missing equipment",
+  "fr": "Matériel perdu"
+ },
+ "موقوف": {
+  "en": "Suspended",
+  "fr": "Suspendu"
+ },
+ "نعم": {
+  "en": "Yes",
+  "fr": "Oui"
+ },
+ "نهاية التفقد": {
+  "en": "End of check-ins",
+  "fr": "Fin du pointage"
+ },
+ "ولاية الوحدة": {
+  "en": "Unit's governorate",
+  "fr": "Gouvernorat de l'unité"
+ }
+}

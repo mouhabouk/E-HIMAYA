@@ -1,0 +1,466 @@
+{
+ "https://": {
+  "en": "https://",
+  "fr": "https://"
+ },
+ "آخر نتيجة": {
+  "en": "Last result",
+  "fr": "Dernier résultat"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أرشفة": {
+  "en": "Archive",
+  "fr": "Archiver"
+ },
+ "أضافتها الغرفة": {
+  "en": "Added by the room",
+  "fr": "Ajouté par la salle"
+ },
+ "أقرّت": {
+  "en": "Acknowledged",
+  "fr": "A accusé réception"
+ },
+ "أُرسل": {
+  "en": "Sent",
+  "fr": "Envoyé"
+ },
+ "أُزيلت": {
+  "en": "Removed",
+  "fr": "Retiré"
+ },
+ "أُعلمت": {
+  "en": "Notified",
+  "fr": "Informé"
+ },
+ "إرجاع إلى الدليل": {
+  "en": "Back to the directory",
+  "fr": "Remettre dans l'annuaire"
+ },
+ "إزالة": {
+  "en": "Remove",
+  "fr": "Retirer"
+ },
+ "إعلام وإقرار": {
+  "en": "Notice and acknowledgement",
+  "fr": "Information et accusé"
+ },
+ "إمضاء": {
+  "en": "Sign",
+  "fr": "Signer"
+ },
+ "اتصل بالجهة": {
+  "en": "Call the body",
+  "fr": "Appeler l'organisme"
+ },
+ "اتفاقية": {
+  "en": "Agreement",
+  "fr": "Convention"
+ },
+ "اسم الجهة": {
+  "en": "Body name",
+  "fr": "Nom de l'organisme"
+ },
+ "اقترحتها القواعد": {
+  "en": "Proposed by the rules",
+  "fr": "Proposé par les règles"
+ },
+ "الأمن الوطني": {
+  "en": "National security",
+  "fr": "Sûreté nationale"
+ },
+ "الإدارة الجهوية للتجهيز": {
+  "en": "Regional public works directorate",
+  "fr": "Direction régionale de l'équipement"
+ },
+ "الإدارة العامة للغابات": {
+  "en": "General directorate of forests",
+  "fr": "Direction générale des forêts"
+ },
+ "الإسعاف الطبي الاستعجالي": {
+  "en": "Emergency medical service (SAMU)",
+  "fr": "SAMU"
+ },
+ "الاتجاه": {
+  "en": "Direction",
+  "fr": "Sens"
+ },
+ "الاتفاقية": {
+  "en": "Agreement",
+  "fr": "La convention"
+ },
+ "الاسم": {
+  "en": "Name",
+  "fr": "Nom"
+ },
+ "البريد": {
+  "en": "E-mail",
+  "fr": "E-mail"
+ },
+ "البلدية": {
+  "en": "Municipality",
+  "fr": "Municipalité"
+ },
+ "التوقيع HMAC-SHA256": {
+  "en": "HMAC-SHA256 signature",
+  "fr": "Signature HMAC-SHA256"
+ },
+ "الجهة": {
+  "en": "Body",
+  "fr": "L'organisme"
+ },
+ "الجهة المعلَمة": {
+  "en": "Notified body",
+  "fr": "L'organisme informé"
+ },
+ "الجيش الوطني": {
+  "en": "National army",
+  "fr": "Armée nationale"
+ },
+ "الحادث": {
+  "en": "Incident",
+  "fr": "L'incident"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الحرس الوطني": {
+  "en": "National guard",
+  "fr": "Garde nationale"
+ },
+ "الختم الزمني": {
+  "en": "Timestamp",
+  "fr": "Horodatage"
+ },
+ "الربط الآلي": {
+  "en": "Automatic link",
+  "fr": "Liaison automatique"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الشركة التونسية للكهرباء والغاز": {
+  "en": "Electricity and gas company (STEG)",
+  "fr": "STEG"
+ },
+ "الشركة الوطنية لاستغلال وتوزيع المياه": {
+  "en": "Water company (SONEDE)",
+  "fr": "SONEDE"
+ },
+ "الصحة": {
+  "en": "Health",
+  "fr": "Santé"
+ },
+ "الصفة": {
+  "en": "Title",
+  "fr": "Qualité"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "المتابعة": {
+  "en": "Follow-up",
+  "fr": "Suivi"
+ },
+ "المتصل": {
+  "en": "Caller",
+  "fr": "Appelant"
+ },
+ "المحاولات": {
+  "en": "Attempts",
+  "fr": "Tentatives"
+ },
+ "المحاولات قبل طلب الاتصال": {
+  "en": "Attempts before calling",
+  "fr": "Tentatives avant l'appel téléphonique"
+ },
+ "المحتوى": {
+  "en": "Content",
+  "fr": "Contenu"
+ },
+ "المركز الطبي للمساعدة الاستعجالية (مقاومة التسمم)": {
+  "en": "Emergency medical assistance centre (poison control)",
+  "fr": "Centre d'assistance médicale urgente (antipoison)"
+ },
+ "المسؤولون": {
+  "en": "Contacts",
+  "fr": "Responsables"
+ },
+ "المصدر": {
+  "en": "Source",
+  "fr": "Source"
+ },
+ "المعهد الوطني للرصد الجوي": {
+  "en": "National meteorological institute",
+  "fr": "Institut national de la météorologie"
+ },
+ "المكالمات": {
+  "en": "Calls",
+  "fr": "Appels"
+ },
+ "الموضوع": {
+  "en": "Subject",
+  "fr": "Objet"
+ },
+ "النتيجة": {
+  "en": "Result",
+  "fr": "Résultat"
+ },
+ "الهاتف": {
+  "en": "Phone",
+  "fr": "Téléphone"
+ },
+ "الهاتف وحده": {
+  "en": "Phone only",
+  "fr": "Téléphone seulement"
+ },
+ "الوصول المتوقع (دقيقة)": {
+  "en": "Expected arrival (minutes)",
+  "fr": "Arrivée prévue (minutes)"
+ },
+ "الوقت": {
+  "en": "Time",
+  "fr": "Heure"
+ },
+ "الوكالة الوطنية لحماية المحيط": {
+  "en": "National environment protection agency",
+  "fr": "Agence nationale de protection de l'environnement"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "بسبب مكتوب": {
+  "en": "With a written reason",
+  "fr": "Avec un motif écrit"
+ },
+ "تأكيد الاقتراح": {
+  "en": "Confirm the proposal",
+  "fr": "Confirmer la proposition"
+ },
+ "تاريخ الإمضاء": {
+  "en": "Signing date",
+  "fr": "Date de signature"
+ },
+ "تاريخ الانتهاء": {
+  "en": "Expiry date",
+  "fr": "Date d'expiration"
+ },
+ "تجربة مع شريك محاكى [SIM]": {
+  "en": "Trial with a simulated partner [SIM]",
+  "fr": "Essai avec un partenaire simulé [SIM]"
+ },
+ "تذكير المتابعة": {
+  "en": "Follow-up reminder",
+  "fr": "Rappel de suivi"
+ },
+ "ترتيب الاتصال": {
+  "en": "Call order",
+  "fr": "Ordre d'appel"
+ },
+ "ترسل الخطورة": {
+  "en": "Sends the severity",
+  "fr": "Envoie la gravité"
+ },
+ "ترسل بيانات المبلّغ": {
+  "en": "Sends the caller's data",
+  "fr": "Envoie les données du déclarant"
+ },
+ "تم الاتصال": {
+  "en": "Reached",
+  "fr": "Joint"
+ },
+ "تمت": {
+  "en": "Done",
+  "fr": "Fait"
+ },
+ "جمعية": {
+  "en": "Association",
+  "fr": "Association"
+ },
+ "جهة": {
+  "en": "Body",
+  "fr": "Organisme"
+ },
+ "جهة معلَمة": {
+  "en": "Notified body",
+  "fr": "Organisme informé"
+ },
+ "دليل الجهات ومسؤوليها، إعلامها بالحوادث بالهاتف وتتبع المكالمات، واتفاقيات الربط الآلي برسائل موقّعة": {
+  "en": "Directory of bodies and their contacts, notifying them of incidents by phone and following the calls, and automatic link agreements with signed messages",
+  "fr": "Annuaire des organismes et de leurs responsables, leur information des incidents par téléphone et le suivi des appels, et les conventions de liaison automatique par messages signés"
+ },
+ "ذُكّر": {
+  "en": "Reminded",
+  "fr": "Rappelé"
+ },
+ "ربط في الاتجاهين": {
+  "en": "Two-way link",
+  "fr": "Liaison dans les deux sens"
+ },
+ "رسالة ربط": {
+  "en": "Link message",
+  "fr": "Message de liaison"
+ },
+ "رقم خاطئ": {
+  "en": "Wrong number",
+  "fr": "Mauvais numéro"
+ },
+ "سبب إرسال بيانات المبلّغ": {
+  "en": "Reason for sending the caller's data",
+  "fr": "Motif de l'envoi des données du déclarant"
+ },
+ "صادرة": {
+  "en": "Issued",
+  "fr": "Émise"
+ },
+ "عنوان نظام الجهة": {
+  "en": "Address of the body's system",
+  "fr": "Adresse du système de l'organisme"
+ },
+ "غير موجودة في الدليل": {
+  "en": "Not in the directory",
+  "fr": "Absent de l'annuaire"
+ },
+ "فارغ: جهة وطنية تحفظها الغرفة المركزية": {
+  "en": "Empty: a national body kept by the central room",
+  "fr": "Vide : organisme national tenu par la salle centrale"
+ },
+ "في الانتظار": {
+  "en": "Waiting",
+  "fr": "En attente"
+ },
+ "في الدليل": {
+  "en": "In the directory",
+  "fr": "Dans l'annuaire"
+ },
+ "قناة الربط": {
+  "en": "Link channel",
+  "fr": "Canal de liaison"
+ },
+ "لا": {
+  "en": "No",
+  "fr": "Non"
+ },
+ "لا جواب": {
+  "en": "No answer",
+  "fr": "Pas de réponse"
+ },
+ "للاتصال": {
+  "en": "To contact",
+  "fr": "À contacter"
+ },
+ "لم تُقرّ: اتصل": {
+  "en": "Not acknowledged: call",
+  "fr": "Pas d'accusé : appeler"
+ },
+ "لماذا": {
+  "en": "Why",
+  "fr": "Pourquoi"
+ },
+ "مؤرشف": {
+  "en": "Archived",
+  "fr": "Archivée"
+ },
+ "مؤرشفة": {
+  "en": "Archived",
+  "fr": "Archivé"
+ },
+ "ما طُلب": {
+  "en": "What was asked",
+  "fr": "Ce qui a été demandé"
+ },
+ "ما وُعد به": {
+  "en": "What was promised",
+  "fr": "Ce qui a été promis"
+ },
+ "محاولات الإرسال": {
+  "en": "Send attempts",
+  "fr": "Tentatives d'envoi"
+ },
+ "مسؤول جهة": {
+  "en": "Body contact",
+  "fr": "Responsable d'organisme"
+ },
+ "مشاركة الحادث آليا": {
+  "en": "Share the incident automatically",
+  "fr": "Partager l'incident automatiquement"
+ },
+ "مشروع": {
+  "en": "Draft",
+  "fr": "Projet"
+ },
+ "مشغول": {
+  "en": "Busy",
+  "fr": "Occupé"
+ },
+ "مفتاح التوقيع": {
+  "en": "Signing key",
+  "fr": "Clé de signature"
+ },
+ "مفتاح جديد": {
+  "en": "New key",
+  "fr": "Nouvelle clé"
+ },
+ "مقترحة": {
+  "en": "Proposed",
+  "fr": "Proposé"
+ },
+ "مكالمة": {
+  "en": "Call",
+  "fr": "Appel"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "ممضاة": {
+  "en": "Signed",
+  "fr": "Signée"
+ },
+ "من الدليل؛ فارغة إذا لم توجد في الدليل": {
+  "en": "From the directory; empty if it is not there",
+  "fr": "Depuis l'annuaire ; vide s'il n'y figure pas"
+ },
+ "منتهية": {
+  "en": "Expired",
+  "fr": "Expirée"
+ },
+ "منسوخ: يبقى التاريخ كما كان": {
+  "en": "Copied: stays as it was at the time",
+  "fr": "Copié : reste tel qu'à la date"
+ },
+ "نشط": {
+  "en": "Active",
+  "fr": "Actif"
+ },
+ "نعم": {
+  "en": "Yes",
+  "fr": "Oui"
+ },
+ "هاتف الجهة": {
+  "en": "Body phone",
+  "fr": "Téléphone de l'organisme"
+ },
+ "واردة": {
+  "en": "Incoming",
+  "fr": "Entrant"
+ },
+ "ولاية الحادث": {
+  "en": "Incident governorate",
+  "fr": "Gouvernorat de l'incident"
+ },
+ "يتوقف قبول رسائل الجهة حتى تركّب المفتاح الجديد؟": {
+  "en": "Messages from the body are refused until it installs the new key?",
+  "fr": "Les messages de l'organisme sont refusés jusqu'à l'installation de la nouvelle clé ?"
+ },
+ "—": {
+  "en": "—",
+  "fr": "—"
+ }
+}

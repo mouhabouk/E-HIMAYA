@@ -1,0 +1,258 @@
+{
+ "آخر إطار": {
+  "en": "Last frame",
+  "fr": "Dernière image"
+ },
+ "آخر حدث": {
+  "en": "Last event",
+  "fr": "Dernier événement"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أعلى ثقة": {
+  "en": "Highest confidence",
+  "fr": "Confiance maximale"
+ },
+ "أول إطار": {
+  "en": "First frame",
+  "fr": "Première image"
+ },
+ "إطار محلَّل": {
+  "en": "Analysed frame",
+  "fr": "Image analysée"
+ },
+ "إنذار حريق": {
+  "en": "Fire alert",
+  "fr": "Alerte incendie"
+ },
+ "إنذار خاطئ": {
+  "en": "False alarm",
+  "fr": "Fausse alerte"
+ },
+ "اتجاه النظر (درجة)": {
+  "en": "Viewing direction (degrees)",
+  "fr": "Direction de visée (degrés)"
+ },
+ "اقتراح بحث": {
+  "en": "Search suggestion",
+  "fr": "Proposition de recherche"
+ },
+ "اكتشاف": {
+  "en": "Detection",
+  "fr": "Détection"
+ },
+ "اكتشافات مفتوحة": {
+  "en": "Open detections",
+  "fr": "Détections ouvertes"
+ },
+ "الإصابات": {
+  "en": "Hits",
+  "fr": "Détections positives"
+ },
+ "الإطارات": {
+  "en": "Frames",
+  "fr": "Images"
+ },
+ "الاكتشاف": {
+  "en": "Detection",
+  "fr": "La détection"
+ },
+ "التأكيد": {
+  "en": "Confirmation",
+  "fr": "Confirmation"
+ },
+ "التوقيع": {
+  "en": "Signature",
+  "fr": "Signature"
+ },
+ "الثقة": {
+  "en": "Confidence",
+  "fr": "Confiance"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الرمز": {
+  "en": "Code",
+  "fr": "Code"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "الكاميرا": {
+  "en": "Camera",
+  "fr": "La caméra"
+ },
+ "الكاميرات وأبراج المراقبة والطائرات المسيّرة، الإطارات المحلَّلة والأحداث الموقّعة، والاكتشافات المؤكدة بثلاثة من خمسة يقرّرها إنسان": {
+  "en": "Cameras, watchtowers and drones, analysed frames and signed events, and detections confirmed three out of five and decided by a person",
+  "fr": "Caméras, tours de guet et drones, images analysées et événements signés, et détections confirmées à trois sur cinq, tranchées par un humain"
+ },
+ "المدى (م)": {
+  "en": "Range (m)",
+  "fr": "Portée (m)"
+ },
+ "المصدر": {
+  "en": "Source",
+  "fr": "Source"
+ },
+ "المفتاح": {
+  "en": "Key",
+  "fr": "Clé"
+ },
+ "المكتشف": {
+  "en": "Detected object",
+  "fr": "Objet détecté"
+ },
+ "النوع": {
+  "en": "Kind",
+  "fr": "Nature"
+ },
+ "الوقت": {
+  "en": "Time",
+  "fr": "Heure"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "انتهى": {
+  "en": "Ended",
+  "fr": "Terminé"
+ },
+ "برج مراقبة": {
+  "en": "Watchtower",
+  "fr": "Tour de guet"
+ },
+ "بصمة الصورة": {
+  "en": "Image fingerprint",
+  "fr": "Empreinte de l'image"
+ },
+ "تأكيد": {
+  "en": "Confirm",
+  "fr": "Confirmer"
+ },
+ "تجديد مفتاح الجهاز": {
+  "en": "Renew the device key",
+  "fr": "Renouveler la clé de l'appareil"
+ },
+ "تعمل": {
+  "en": "Working",
+  "fr": "En service"
+ },
+ "ثابتة": {
+  "en": "Fixed",
+  "fr": "Fixe"
+ },
+ "جديد": {
+  "en": "New",
+  "fr": "Nouvelle"
+ },
+ "جزء من جسم": {
+  "en": "Body part",
+  "fr": "Partie du corps"
+ },
+ "حاسوب البرج": {
+  "en": "Tower computer",
+  "fr": "Ordinateur de la tour"
+ },
+ "حدث من حاسوب البرج: في كم إطارا من الإطارات الأخيرة": {
+  "en": "Event from the tower computer: in how many of the latest frames",
+  "fr": "Événement de l'ordinateur de la tour : dans combien d'images parmi les dernières"
+ },
+ "خارج الخدمة": {
+  "en": "Out of service",
+  "fr": "Hors service"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "دخان": {
+  "en": "Smoke",
+  "fr": "Fumée"
+ },
+ "رابط البث": {
+  "en": "Stream link",
+  "fr": "Lien du flux"
+ },
+ "زاوية الرؤية (درجة)": {
+  "en": "Field of view (degrees)",
+  "fr": "Angle de vue (degrés)"
+ },
+ "شخص": {
+  "en": "Person",
+  "fr": "Personne"
+ },
+ "شخص في الماء": {
+  "en": "Person in the water",
+  "fr": "Personne dans l'eau"
+ },
+ "شخص ملقى": {
+  "en": "Person lying down",
+  "fr": "Personne à terre"
+ },
+ "طائرة مسيّرة": {
+  "en": "Drone",
+  "fr": "Drone"
+ },
+ "قرّره": {
+  "en": "Decided by",
+  "fr": "Décidé par"
+ },
+ "كاميرا": {
+  "en": "Camera",
+  "fr": "Caméra"
+ },
+ "لا": {
+  "en": "No",
+  "fr": "Non"
+ },
+ "لهب": {
+  "en": "Flame",
+  "fr": "Flamme"
+ },
+ "مؤكد": {
+  "en": "Confirmed",
+  "fr": "Confirmée"
+ },
+ "محلّل الخادم": {
+  "en": "Server analyser",
+  "fr": "Analyseur du serveur"
+ },
+ "مفتاح جهاز": {
+  "en": "Device key",
+  "fr": "Clé d'appareil"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "من إطارات": {
+  "en": "Out of frames",
+  "fr": "Sur images"
+ },
+ "منقطعة": {
+  "en": "Disconnected",
+  "fr": "Déconnectée"
+ },
+ "هاتف": {
+  "en": "Phone",
+  "fr": "Téléphone"
+ },
+ "يتوقف قبول أحداث الجهاز حتى يُركَّب المفتاح الجديد؟": {
+  "en": "Events from the device are refused until the new key is installed?",
+  "fr": "Les événements de l'appareil sont refusés jusqu'à l'installation de la nouvelle clé ?"
+ }
+}

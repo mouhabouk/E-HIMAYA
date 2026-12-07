@@ -1,3 +1,8 @@
+["2.0.1"]
+ar = "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données"
+en = "Field, choice and button labels in French and English (i18n.json), data unchanged"
+
 ["2.0.0"]
 ar = "عمق المسح الميداني وأماكن الغرف: طبقات (الفنادق، النقاط الزرقاء، المستشفيات، المؤسسات التربوية أو بطاقة خاصة) بمسافة دمج ودقة مقبولة وحقول بطاقة، مفتوحة أو مغلقة أو منشورة بإصدار، ظاهرة أو لا على الخريطة؛ اللقطة الميدانية تُفحص بطاقتها وتُعزل إن ضعفت دقتها، وتُدمج في أقرب نقطة بمتوسط موزون بالدقة أو تفتح نقطة؛ النقطة مقترحة ثم مؤكدة بعونين ثم معتمدة أو مرفوضة، وولايتها ومعتمديتها وعمادتها من موقعها؛ جدول التعارضات (طبقتان في مكان، مسافة حدّية، قيم مختلفة) والمسوّى لا يعود؛ أماكن الغرف داخل تراب الجمهورية؛ مناطق الخطر بولايتها. الحملات والنقاط القائمة تُنقل معتمدة."
 fr = "Profondeur du relevé de terrain et des lieux des salles : couches (hôtels, points bleus, hôpitaux, établissements scolaires ou fiche propre) avec distance de fusion, précision admise et champs de fiche, ouvertes, fermées ou publiées par version, affichées ou non sur la carte ; le relevé de terrain vérifié sur sa fiche, mis à part si sa précision est faible, fusionné au point le plus proche par moyenne pondérée ou ouvrant un point ; point proposé, confirmé par deux agents, puis approuvé ou rejeté, gouvernorat, délégation et secteur tirés de sa position ; table des conflits (deux couches au même endroit, distance limite, valeurs différentes) et un conflit réglé ne revient pas ; lieux des salles sur le territoire ; zones à risque par gouvernorat. Campagnes et points existants repris, approuvés."

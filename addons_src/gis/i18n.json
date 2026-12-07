@@ -1,0 +1,394 @@
+{
+ "آخر": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أبقاها قرار في مكانها": {
+  "en": "Kept in place by a decision",
+  "fr": "Maintenu en place par une décision"
+ },
+ "أحمر": {
+  "en": "Red",
+  "fr": "Rouge"
+ },
+ "أخضر": {
+  "en": "Green",
+  "fr": "Vert"
+ },
+ "أصفر": {
+  "en": "Yellow",
+  "fr": "Jaune"
+ },
+ "أعوان مختلفون": {
+  "en": "Different staff",
+  "fr": "Agents différents"
+ },
+ "أفضل دقة (م)": {
+  "en": "Best accuracy (m)",
+  "fr": "Meilleure précision (m)"
+ },
+ "اعتماد النقطة": {
+  "en": "Approve the point",
+  "fr": "Approuver le point"
+ },
+ "الإصدار المنشور": {
+  "en": "Published version",
+  "fr": "Version publiée"
+ },
+ "البطاقة": {
+  "en": "Card",
+  "fr": "La fiche"
+ },
+ "التعارض": {
+  "en": "Conflict",
+  "fr": "Le conflit"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الخطر": {
+  "en": "Hazard",
+  "fr": "Risque"
+ },
+ "الدرجة": {
+  "en": "Grade",
+  "fr": "Degré"
+ },
+ "الدقة (م)": {
+  "en": "Accuracy (m)",
+  "fr": "Précision (m)"
+ },
+ "الدقة المقبولة (م)": {
+  "en": "Accepted accuracy (m)",
+  "fr": "Précision acceptée (m)"
+ },
+ "الرقم": {
+  "en": "Number",
+  "fr": "Numéro"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "الطبقة": {
+  "en": "Layer",
+  "fr": "La couche"
+ },
+ "العمادة": {
+  "en": "Sector (imada)",
+  "fr": "Le secteur (imada)"
+ },
+ "العون": {
+  "en": "Staff member",
+  "fr": "L'agent"
+ },
+ "الفنادق والنُّزل": {
+  "en": "Hotels and hostels",
+  "fr": "Hôtels et auberges"
+ },
+ "القرار": {
+  "en": "Decision",
+  "fr": "Décision"
+ },
+ "القيمة الغالبة صحيحة": {
+  "en": "The majority value is right",
+  "fr": "La valeur dominante est juste"
+ },
+ "المؤسسات التربوية": {
+  "en": "Schools",
+  "fr": "Établissements scolaires"
+ },
+ "المساحة كم²": {
+  "en": "Area km²",
+  "fr": "Surface km²"
+ },
+ "المسافة (م)": {
+  "en": "Distance (m)",
+  "fr": "Distance (m)"
+ },
+ "المستشفيات": {
+  "en": "Hospitals",
+  "fr": "Hôpitaux"
+ },
+ "المصدر": {
+  "en": "Source",
+  "fr": "Source"
+ },
+ "المعتمدية": {
+  "en": "Delegation",
+  "fr": "La délégation"
+ },
+ "المفتاح": {
+  "en": "Key",
+  "fr": "Clé"
+ },
+ "المكان": {
+  "en": "Place",
+  "fr": "Le lieu"
+ },
+ "المنطقة": {
+  "en": "Zone",
+  "fr": "Zone"
+ },
+ "النقاط": {
+  "en": "Points",
+  "fr": "Points"
+ },
+ "النقاط الزرقاء": {
+  "en": "Blue points",
+  "fr": "Points bleus"
+ },
+ "النقطة": {
+  "en": "Point",
+  "fr": "Le point"
+ },
+ "النقطة الأخرى": {
+  "en": "Other point",
+  "fr": "L'autre point"
+ },
+ "النوع": {
+  "en": "Kind",
+  "fr": "Nature"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "انزلاق": {
+  "en": "Slide",
+  "fr": "Glissement"
+ },
+ "باليد": {
+  "en": "By hand",
+  "fr": "À la main"
+ },
+ "برتقالي": {
+  "en": "Orange",
+  "fr": "Orange"
+ },
+ "بطاقة خاصة": {
+  "en": "Custom form",
+  "fr": "Fiche particulière"
+ },
+ "تأكيدات": {
+  "en": "Confirmations",
+  "fr": "Confirmations"
+ },
+ "تعارض": {
+  "en": "Conflict",
+  "fr": "Conflit"
+ },
+ "تُنشر النقاط المعتمدة إصدارا جديدا؟": {
+  "en": "Publish the approved points as a new version?",
+  "fr": "Publier les points approuvés en nouvelle version ?"
+ },
+ "تُنقل لقطات النقطة إلى الأخرى؟": {
+  "en": "Move this point's captures to the other one?",
+  "fr": "Déplacer les relevés de ce point vers l'autre ?"
+ },
+ "حريق غابات": {
+  "en": "Forest fire",
+  "fr": "Feu de forêt"
+ },
+ "حساس": {
+  "en": "Sensitive",
+  "fr": "Sensible"
+ },
+ "حفظه": {
+  "en": "Saved by",
+  "fr": "Enregistré par"
+ },
+ "حقول البطاقة": {
+  "en": "Form fields",
+  "fr": "Champs de la fiche"
+ },
+ "حقول مختلفة بين اللقطات": {
+  "en": "Fields differ between captures",
+  "fr": "Champs différents entre les relevés"
+ },
+ "خط الطول": {
+  "en": "Longitude",
+  "fr": "Longitude"
+ },
+ "خط العرض": {
+  "en": "Latitude",
+  "fr": "Latitude"
+ },
+ "رفض النقطة": {
+  "en": "Reject the point",
+  "fr": "Rejeter le point"
+ },
+ "رُفضت النقطة": {
+  "en": "Point rejected",
+  "fr": "Point rejeté"
+ },
+ "سحب اللقطة": {
+  "en": "Withdraw the capture",
+  "fr": "Retirer le relevé"
+ },
+ "سُوّي": {
+  "en": "Settled",
+  "fr": "Réglé"
+ },
+ "صناعي": {
+  "en": "Industrial",
+  "fr": "Industriel"
+ },
+ "ضعيفة الدقة": {
+  "en": "Low accuracy",
+  "fr": "Précision faible"
+ },
+ "طبقة اختيارية في الخريطة، دون حذف مصدرها": {
+  "en": "An optional map layer, without removing its source",
+  "fr": "Couche optionnelle de la carte, sans supprimer sa source"
+ },
+ "طبقة مسح ميداني": {
+  "en": "Field survey layer",
+  "fr": "Couche de relevé terrain"
+ },
+ "طبقتان في مكان واحد": {
+  "en": "Two layers at one place",
+  "fr": "Deux couches au même endroit"
+ },
+ "على الخريطة التفاعلية": {
+  "en": "On the interactive map",
+  "fr": "Sur la carte interactive"
+ },
+ "فارغة: طبقة وطنية للإدارة المركزية": {
+  "en": "Empty: a national layer of the central administration",
+  "fr": "Vide : couche nationale de l'administration centrale"
+ },
+ "فيضان": {
+  "en": "Flood",
+  "fr": "Inondation"
+ },
+ "قبول اللقطة الضعيفة": {
+  "en": "Accept the low-accuracy capture",
+  "fr": "Accepter le relevé imprécis"
+ },
+ "قرّرها": {
+  "en": "Decided by",
+  "fr": "Décidé par"
+ },
+ "قيم مختلفة": {
+  "en": "Different values",
+  "fr": "Valeurs différentes"
+ },
+ "كلاهما صحيح": {
+  "en": "Both are right",
+  "fr": "Les deux sont justes"
+ },
+ "لقطة أضعف منها تُعزل حتى تُقبل": {
+  "en": "A less precise capture is set aside until accepted",
+  "fr": "Un relevé moins précis est isolé jusqu'à son acceptation"
+ },
+ "لقطة ميدانية": {
+  "en": "Field capture",
+  "fr": "Relevé terrain"
+ },
+ "لقطتان أقرب من هذه المسافة نقطة واحدة": {
+  "en": "Two captures closer than this distance are one point",
+  "fr": "Deux relevés plus proches que cette distance forment un seul point"
+ },
+ "مؤكدة": {
+  "en": "Confirmed",
+  "fr": "Confirmé"
+ },
+ "مدمجة": {
+  "en": "Merged",
+  "fr": "Fusionné"
+ },
+ "مرفوضة": {
+  "en": "Rejected",
+  "fr": "Rejeté"
+ },
+ "مسافة الدمج (م)": {
+  "en": "Merge distance (m)",
+  "fr": "Distance de fusion (m)"
+ },
+ "مسافة حدّية في الطبقة": {
+  "en": "Borderline distance in the layer",
+  "fr": "Distance limite dans la couche"
+ },
+ "مسحوبة": {
+  "en": "Withdrawn",
+  "fr": "Retirée"
+ },
+ "معتمدة": {
+  "en": "Approved",
+  "fr": "Approuvée"
+ },
+ "مغلقة": {
+  "en": "Closed",
+  "fr": "Clôturée"
+ },
+ "مفتوح": {
+  "en": "Open",
+  "fr": "Ouvert"
+ },
+ "مفتوحة للمسح": {
+  "en": "Open for survey",
+  "fr": "Ouverte au relevé"
+ },
+ "مقترحة": {
+  "en": "Proposed",
+  "fr": "Proposé"
+ },
+ "مكان محفوظ": {
+  "en": "Saved place",
+  "fr": "Lieu enregistré"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "من الميدان": {
+  "en": "From the field",
+  "fr": "Du terrain"
+ },
+ "مناطق الخطر، أماكن الغرف، والمسح الميداني: طبقات ولقطات تُدمج في نقاط، واعتمادها، وجدول التعارضات": {
+  "en": "Risk zones, room locations and field survey: layers and captures merged into points, their approval, and the conflict table",
+  "fr": "Zones de risque, lieux des salles et relevé terrain : couches et relevés fusionnés en points, leur approbation, et le tableau des conflits"
+ },
+ "منشورة": {
+  "en": "Published",
+  "fr": "Publiée"
+ },
+ "منطقة خطر": {
+  "en": "Risk zone",
+  "fr": "Zone de risque"
+ },
+ "مهم": {
+  "en": "Important",
+  "fr": "Important"
+ },
+ "نشر الطبقة": {
+  "en": "Publish the layer",
+  "fr": "Publier la couche"
+ },
+ "نفس المكان: ادمجهما": {
+  "en": "Same place: merge them",
+  "fr": "Même lieu : les fusionner"
+ },
+ "نفس المكان: دُمجتا": {
+  "en": "Same place: merged",
+  "fr": "Même lieu : fusionnés"
+ },
+ "نقطة مسح": {
+  "en": "Survey point",
+  "fr": "Point de relevé"
+ },
+ "نُشرت": {
+  "en": "Published on",
+  "fr": "Publiée le"
+ },
+ "يحدد البطاقة ومسافة الدمج الأولى": {
+  "en": "Sets the form and the first merge distance",
+  "fr": "Fixe la fiche et la première distance de fusion"
+ }
+}

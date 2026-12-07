@@ -1,3 +1,8 @@
+["2.0.1"]
+ar = "أسماء الحقول والاختيارات والأزرار بالفرنسية والإنجليزية (i18n.json)، دون أي تغيير في البيانات"
+fr = "Libellés des champs, des choix et des boutons en français et en anglais (i18n.json), sans changement des données"
+en = "Field, choice and button labels in French and English (i18n.json), data unchanged"
+
 ["2.0.0"]
 ar = "عمق نظام البلاغات: تسعة أصناف ومسار الحالات، رمز تتبع عشوائي، تشفير نص البلاغ وهاتف المبلّغ، الاختصاص الجغرافي والتكفل بالغرف، آجال التكفل والتصعيد والإحالة، التحقق من الموقع، بطاقات تلقي النداء، المرفقات المفحوصة، الملف الطبي المشفر. البيانات القائمة تُنقل كما هي."
 fr = "Profondeur des signalements : neuf catégories et cycle des statuts, code de suivi aléatoire, texte et téléphone chiffrés, compétence territoriale et prise en charge par salle, délais, escalade et renvoi, vérification du lieu, fiches d'appel guidées, pièces jointes vérifiées, dossier médical chiffré. Les données existantes sont reprises."

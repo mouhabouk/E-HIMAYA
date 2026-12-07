@@ -1,0 +1,54 @@
+{
+ "التكليف": {
+  "en": "Assignment",
+  "fr": "L'engagement"
+ },
+ "الحالة قبل المهمة": {
+  "en": "State before the mission",
+  "fr": "État avant la mission"
+ },
+ "العداد عند الانطلاق": {
+  "en": "Odometer at departure",
+  "fr": "Compteur au départ"
+ },
+ "العداد عند العودة": {
+  "en": "Odometer on return",
+  "fr": "Compteur au retour"
+ },
+ "الوسيلة": {
+  "en": "Means",
+  "fr": "Moyen"
+ },
+ "جاهزة بوحدتها": {
+  "en": "Ready at its unit",
+  "fr": "Prêt à son unité"
+ },
+ "في تعزيز": {
+  "en": "Reinforcing",
+  "fr": "En renfort"
+ },
+ "كلّفها": {
+  "en": "Assigned by",
+  "fr": "Engagé par"
+ },
+ "وحدة جسر: الوسيلة المكلفة تصير «في مهمة» وتعود آليا عند تحرير التكليف أو إلغائه": {
+  "en": "Bridge module: an assigned vehicle goes «on a mission» and comes back by itself when the assignment is released or cancelled",
+  "fr": "Module passerelle : le moyen engagé passe « en mission » et revient automatiquement à la libération ou à l'annulation"
+ },
+ "وسيلة مكلفة": {
+  "en": "Assigned vehicle",
+  "fr": "Moyen engagé"
+ },
+ "وقت التكليف": {
+  "en": "Assignment time",
+  "fr": "Heure d'engagement"
+ },
+ "وقت العودة": {
+  "en": "Return time",
+  "fr": "Heure de retour"
+ },
+ "يُكتب قبل تحرير التكليف أو بعده؛ يحدّث عداد الوسيلة": {
+  "en": "Entered before or after the release; updates the vehicle's odometer",
+  "fr": "Saisi avant ou après la libération ; met à jour le compteur du moyen"
+ }
+}

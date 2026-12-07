@@ -270,7 +270,7 @@ class DisastersTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("disasters", "2.0.0", "Yamen")
+        P.approve("disasters", "2.0.1", "Yamen")
         P.update("disasters", "t")
         self.assertEqual(self.raw("SELECT number, kind, level, status, scope_kind FROM disasters_crisis ORDER BY id"),
                          [("AX-2025-001", "earthquake", "3", "open", "regional"), ("AX-2024-001", "forest_fire", "4", "closed", "national")])

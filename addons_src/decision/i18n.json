@@ -1,0 +1,486 @@
+{
+ "آخر القيم": {
+  "en": "Latest values",
+  "fr": "Dernières valeurs"
+ },
+ "آليات ثقيلة": {
+  "en": "Heavy machinery",
+  "fr": "Engins lourds"
+ },
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أوامر بعد القرار": {
+  "en": "Orders after the decision",
+  "fr": "Ordres après la décision"
+ },
+ "أول وصول بعد القرار (دقيقة)": {
+  "en": "First arrival after the decision (minutes)",
+  "fr": "Première arrivée après la décision (minutes)"
+ },
+ "إصابات جماعية": {
+  "en": "Mass casualties",
+  "fr": "Victimes multiples"
+ },
+ "إصابة بليغة": {
+  "en": "Serious injury",
+  "fr": "Blessure grave"
+ },
+ "اعتماد": {
+  "en": "Approve",
+  "fr": "Approuver"
+ },
+ "اعتماد بعدد آخر": {
+  "en": "Approve with another number",
+  "fr": "Approuver avec un autre nombre"
+ },
+ "اعتُمد": {
+  "en": "Approved",
+  "fr": "Approuvé"
+ },
+ "اعتُمد معدَّلا": {
+  "en": "Approved with changes",
+  "fr": "Approuvé modifié"
+ },
+ "التصنيف": {
+  "en": "Classification",
+  "fr": "Classification"
+ },
+ "الجمهور": {
+  "en": "Audience",
+  "fr": "Public"
+ },
+ "الحادث": {
+  "en": "Incident",
+  "fr": "L'incident"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الرمز": {
+  "en": "Code",
+  "fr": "Code"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "العدد": {
+  "en": "Count",
+  "fr": "Nombre"
+ },
+ "العدد المعتمد": {
+  "en": "Number approved",
+  "fr": "Nombre approuvé"
+ },
+ "الفترة": {
+  "en": "Period",
+  "fr": "Période"
+ },
+ "القيمة": {
+  "en": "Value",
+  "fr": "Valeur"
+ },
+ "اللوحة": {
+  "en": "Dashboard",
+  "fr": "Le tableau"
+ },
+ "المؤشر": {
+  "en": "Indicator",
+  "fr": "Indicateur"
+ },
+ "المؤشرات": {
+  "en": "Indicators",
+  "fr": "Indicateurs"
+ },
+ "المصدر": {
+  "en": "Source",
+  "fr": "Source"
+ },
+ "المقترح": {
+  "en": "Proposal",
+  "fr": "La proposition"
+ },
+ "المقترحات المعتمدة من المقرَّرة (90 يوما)": {
+  "en": "Proposals approved out of those decided (90 days)",
+  "fr": "Propositions approuvées parmi les décidées (90 jours)"
+ },
+ "الوحدة": {
+  "en": "Unit",
+  "fr": "L'unité"
+ },
+ "الوسائل الجاهزة": {
+  "en": "Ready means",
+  "fr": "Moyens prêts"
+ },
+ "الوسيط: من الأمر إلى الوصول (30 يوما)": {
+  "en": "Median: from the order to the arrival (30 days)",
+  "fr": "Médiane : de l'ordre à l'arrivée (30 jours)"
+ },
+ "الوسيط: من فتح الحادث إلى أول أمر (30 يوما)": {
+  "en": "Median: from opening the incident to the first order (30 days)",
+  "fr": "Médiane : de l'ouverture de l'incident au premier ordre (30 jours)"
+ },
+ "الوصف": {
+  "en": "Description",
+  "fr": "Description"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "اليوم «2026-12-02» للمؤشرات المحسوبة": {
+  "en": "The day «2026-12-02» for computed indicators",
+  "fr": "Le jour « 2026-12-02 » pour les indicateurs calculés"
+ },
+ "انزلاق": {
+  "en": "Slide",
+  "fr": "Glissement"
+ },
+ "انزلاق تربة": {
+  "en": "Landslide",
+  "fr": "Glissement de terrain"
+ },
+ "انهيار مبنى": {
+  "en": "Building collapse",
+  "fr": "Effondrement d'immeuble"
+ },
+ "بئر": {
+  "en": "Well",
+  "fr": "Puits"
+ },
+ "تحديث القيم": {
+  "en": "Refresh the values",
+  "fr": "Actualiser les valeurs"
+ },
+ "تسرب أثناء النقل": {
+  "en": "Leak in transport",
+  "fr": "Fuite pendant le transport"
+ },
+ "تسرب صناعي": {
+  "en": "Industrial leak",
+  "fr": "Fuite industrielle"
+ },
+ "تسرب غاز": {
+  "en": "Gas leak",
+  "fr": "Fuite de gaz"
+ },
+ "تسرب كيميائي": {
+  "en": "Chemical leak",
+  "fr": "Fuite chimique"
+ },
+ "تطلبه القواعد": {
+  "en": "Required by the rules",
+  "fr": "Demandé par les règles"
+ },
+ "تعمل": {
+  "en": "Working",
+  "fr": "En service"
+ },
+ "تكليفات من النوع نفسه بعد القرار": {
+  "en": "Assignments of the same type after the decision",
+  "fr": "Engagements du même type après la décision"
+ },
+ "حادث سكة حديدية": {
+  "en": "Railway accident",
+  "fr": "Accident ferroviaire"
+ },
+ "حادث طريق": {
+  "en": "Road accident",
+  "fr": "Accident de la route"
+ },
+ "حادث مرور": {
+  "en": "Road accident",
+  "fr": "Accident de la route"
+ },
+ "حادث نقل مواد خطرة": {
+  "en": "Hazardous materials transport accident",
+  "fr": "Accident de transport de matières dangereuses"
+ },
+ "حالة صحية": {
+  "en": "Medical emergency",
+  "fr": "Urgence médicale"
+ },
+ "حالة قلبية": {
+  "en": "Cardiac emergency",
+  "fr": "Urgence cardiaque"
+ },
+ "حريق": {
+  "en": "Fire",
+  "fr": "Incendie"
+ },
+ "حريق سكني": {
+  "en": "House fire",
+  "fr": "Incendie d'habitation"
+ },
+ "حريق صناعي": {
+  "en": "Industrial fire",
+  "fr": "Incendie industriel"
+ },
+ "حريق غابات": {
+  "en": "Forest fire",
+  "fr": "Feu de forêt"
+ },
+ "حريق مركبة": {
+  "en": "Vehicle fire",
+  "fr": "Feu de véhicule"
+ },
+ "حريق مزروعات": {
+  "en": "Crop fire",
+  "fr": "Feu de cultures"
+ },
+ "حوادث آخر 24 ساعة": {
+  "en": "Incidents in the last 24 hours",
+  "fr": "Incidents des dernières 24 heures"
+ },
+ "حوادث مفتوحة": {
+  "en": "Open incidents",
+  "fr": "Incidents ouverts"
+ },
+ "حُدّثت": {
+  "en": "Refreshed",
+  "fr": "Actualisé"
+ },
+ "درس": {
+  "en": "Lesson",
+  "fr": "Leçon"
+ },
+ "دقائق حتى الإغلاق": {
+  "en": "Minutes to close",
+  "fr": "Minutes jusqu'à la clôture"
+ },
+ "ذاكرة القادة": {
+  "en": "Commanders' memory",
+  "fr": "Mémoire des chefs"
+ },
+ "رفض": {
+  "en": "Refuse",
+  "fr": "Refuser"
+ },
+ "رموز المؤشرات المحسوبة مفصولة بفواصل، مثل open_incidents, median_arrival_min": {
+  "en": "Codes of the computed indicators separated by commas, e.g. open_incidents, median_arrival_min",
+  "fr": "Codes des indicateurs calculés séparés par des virgules, ex. open_incidents, median_arrival_min"
+ },
+ "رُفض": {
+  "en": "Refused",
+  "fr": "Refusé"
+ },
+ "رُفض ثم احتيج إليه": {
+  "en": "Refused then needed",
+  "fr": "Refusé puis nécessaire"
+ },
+ "زورق": {
+  "en": "Boat",
+  "fr": "Embarcation"
+ },
+ "سبب آخر": {
+  "en": "Other reason",
+  "fr": "Autre motif"
+ },
+ "سبب الرفض": {
+  "en": "Reason for refusal",
+  "fr": "Motif du refus"
+ },
+ "سد أو بحيرة": {
+  "en": "Dam or lake",
+  "fr": "Barrage ou lac"
+ },
+ "سقط": {
+  "en": "Dropped",
+  "fr": "Abandonné"
+ },
+ "سقوط صخور": {
+  "en": "Rockfall",
+  "fr": "Chute de pierres"
+ },
+ "سيارة إسعاف": {
+  "en": "Ambulance",
+  "fr": "Ambulance"
+ },
+ "سيل جارف": {
+  "en": "Flash flood",
+  "fr": "Crue torrentielle"
+ },
+ "شاحنة إطفاء": {
+  "en": "Fire engine",
+  "fr": "Camion d'incendie"
+ },
+ "شاطئ": {
+  "en": "Beach",
+  "fr": "Plage"
+ },
+ "صنف الحادث": {
+  "en": "Incident class",
+  "fr": "Classe de l'incident"
+ },
+ "صهريج ماء": {
+  "en": "Water tanker",
+  "fr": "Citerne d'eau"
+ },
+ "طائرة مسيّرة": {
+  "en": "Drone",
+  "fr": "Drone"
+ },
+ "غرق": {
+  "en": "Drowning",
+  "fr": "Noyade"
+ },
+ "غير لازم": {
+  "en": "Not needed",
+  "fr": "Pas nécessaire"
+ },
+ "غيرها": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "فارغ: كل الخطورات؛ وإلا من هذه الخطورة (1 إلى 5)": {
+  "en": "Empty: every severity; otherwise from this severity (1 to 5)",
+  "fr": "Vide : toutes les gravités ; sinon à partir de cette gravité (1 à 5)"
+ },
+ "فارغ: كل تصنيفات الصنف": {
+  "en": "Empty: every class of the type",
+  "fr": "Vide : toutes les classes du type"
+ },
+ "فارغ: وطني": {
+  "en": "Empty: national",
+  "fr": "Vide : national"
+ },
+ "فارغ: وطنية": {
+  "en": "Empty: national",
+  "fr": "Vide : national"
+ },
+ "فيضان": {
+  "en": "Flood",
+  "fr": "Inondation"
+ },
+ "فيضان حضري": {
+  "en": "Urban flood",
+  "fr": "Inondation urbaine"
+ },
+ "فيضان وادٍ": {
+  "en": "River flood",
+  "fr": "Crue d'oued"
+ },
+ "قاعدة دعم القرار": {
+  "en": "Decision support rule",
+  "fr": "Règle d'aide à la décision"
+ },
+ "قرّره": {
+  "en": "Decided by",
+  "fr": "Décidé par"
+ },
+ "لا": {
+  "en": "No",
+  "fr": "Non"
+ },
+ "لا وسيلة متاحة": {
+  "en": "No means available",
+  "fr": "Aucun moyen disponible"
+ },
+ "لماذا": {
+  "en": "Why",
+  "fr": "Pourquoi"
+ },
+ "لوحة قيادة": {
+  "en": "Dashboard",
+  "fr": "Tableau de bord"
+ },
+ "مؤشر": {
+  "en": "Indicator",
+  "fr": "Indicateur"
+ },
+ "مؤشر يدوي": {
+  "en": "Manual indicator",
+  "fr": "Indicateur manuel"
+ },
+ "ما فعله القادة بالمقترح نفسه في حوادث الصنف نفسه": {
+  "en": "What commanders did with the same proposal in incidents of the same type",
+  "fr": "Ce que les chefs ont fait de la même proposition dans les incidents du même type"
+ },
+ "محسوب": {
+  "en": "Computed",
+  "fr": "Calculé"
+ },
+ "مطفأة كبيرة": {
+  "en": "Large extinguisher",
+  "fr": "Grand extincteur"
+ },
+ "مقترح": {
+  "en": "Proposed",
+  "fr": "Proposé"
+ },
+ "مقترح وسائل": {
+  "en": "Means proposal",
+  "fr": "Proposition de moyens"
+ },
+ "مقترحات الوسائل لكل حادث بقواعد معلنة يقرّرها القائد وما حدث بعدها، والمؤشرات المحسوبة ولوحات القيادة": {
+  "en": "Means proposals for each incident by published rules, decided by the commander, and what happened next; computed indicators and dashboards",
+  "fr": "Propositions de moyens pour chaque incident selon des règles publiées, décidées par le chef, et leur suite ; indicateurs calculés et tableaux de bord"
+ },
+ "مقترحات رُفضت ثم احتيج إليها (90 يوما)": {
+  "en": "Proposals refused then needed (90 days)",
+  "fr": "Propositions refusées puis nécessaires (90 jours)"
+ },
+ "مكلَّف": {
+  "en": "Assigned",
+  "fr": "Engagé"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "ملاحظة القائد": {
+  "en": "Commander's note",
+  "fr": "Note du chef"
+ },
+ "من خطورة": {
+  "en": "From severity",
+  "fr": "À partir de la gravité"
+ },
+ "موقوفة": {
+  "en": "Suspended",
+  "fr": "Suspendue"
+ },
+ "نجدة عاجلة": {
+  "en": "Urgent rescue",
+  "fr": "Secours urgent"
+ },
+ "نوع الوسيلة": {
+  "en": "Means type",
+  "fr": "Type de moyen"
+ },
+ "نُفّذ من قبل": {
+  "en": "Already done",
+  "fr": "Déjà exécuté"
+ },
+ "وسائل جاهزة مقترحة": {
+  "en": "Ready means proposed",
+  "fr": "Moyens prêts proposés"
+ },
+ "وسيلة إنقاذ": {
+  "en": "Rescue means",
+  "fr": "Moyen de sauvetage"
+ },
+ "وسيلة قيادة": {
+  "en": "Command vehicle",
+  "fr": "Moyen de commandement"
+ },
+ "وقت القرار": {
+  "en": "Decision time",
+  "fr": "Heure de la décision"
+ },
+ "يدوي": {
+  "en": "Manual",
+  "fr": "Manuel"
+ },
+ "يظهر في المقترح: لماذا هذه الوسيلة": {
+  "en": "Shown in the proposal: why this means",
+  "fr": "Apparaît dans la proposition : pourquoi ce moyen"
+ },
+ "ينقص": {
+  "en": "Missing",
+  "fr": "Manque"
+ }
+}

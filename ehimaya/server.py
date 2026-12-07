@@ -18,7 +18,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from ehimaya import audit, auth, crypto, geo, links, oidc, sniff
+from ehimaya import audit, auth, crypto, geo, i18n, links, oidc, sniff
 from ehimaya.env import Env, UserError
 from ehimaya.orm import Many2one, applies
 from ehimaya import guard
@@ -27,6 +27,7 @@ from ehimaya.store import StoreError
 
 ROOT = Path(__file__).resolve().parents[1]
 P = from_env()
+LABELS = i18n.Labels(P)  # the systems' labels in French and English (1.11.0)
 app = FastAPI(title="e-Himaya", docs_url=None, redoc_url=None)
 COOKIE = "eh_sid"
 
@@ -345,7 +346,7 @@ def logout(request: Request, response: Response):
 
 # ------------------------------------------------------------------ the home screen: the icons of the systems
 @app.get("/api/apps")
-def apps(u=Depends(user)):
+def apps(request: Request, u=Depends(user)):
     out = []
     for key, man in sorted(P.manifests.items(), key=lambda kv: kv[1].get("sequence", 99)):
         if key == "base" or not man.get("application", True) or not can_open(u, key):
@@ -354,10 +355,11 @@ def apps(u=Depends(user)):
         for b, bm in P.manifests.items():  # the menus of the bridges join the system they extend
             if bm.get("menu_parent") == key and (u.is_admin or b in (auth.user_apps(u) or []) or key in (auth.user_apps(u) or [])):
                 menus += bm.get("menu", [])
-        out.append({"key": key, "name": man.get("name", {}), "summary": man.get("summary", {}), "tone": man.get("tone", "navy"),
+        out.append({"key": key, "name": LABELS.names(man.get("name", {})), "summary": LABELS.names(man.get("summary", {})),
+                    "tone": man.get("tone", "navy"),
                     "measures": [m for m in man.get("measure", []) if m["model"] in P.models],
                     "version": man["version"], "block": man.get("block"), "sequence": man.get("sequence", 99),
-                    "menus": [{"model": m["model"], "name": m.get("name") or {"ar": P.models[m["model"]]._description}}
+                    "menus": [{"model": m["model"], "name": LABELS.names(m.get("name") or {"ar": P.models[m["model"]]._description})}
                               for m in menus if m["model"] in P.models and (u.is_admin or not m.get("admin"))]})
     return out
 
@@ -438,8 +440,8 @@ def filters_of(request: Request) -> dict:
 
 
 @app.get("/api/m/{model}/fields")
-def fields(model: str, u=Depends(user)):
-    return model_or_404(model, u).describe()
+def fields(model: str, request: Request, u=Depends(user)):
+    return LABELS.model(model_or_404(model, u).describe(), i18n.lang_of(request))
 
 
 @app.get("/api/m/{model}")
@@ -475,7 +477,7 @@ def kanban(model: str, request: Request, q: str = "", limit: int = 40, u=Depends
         for key, label in cls._fields[by].options:
             st = base.where(t.c[by] == key)
             n = c.execute(sa.select(sa.func.count()).select_from(st.subquery())).scalar()
-            cols.append({"key": key, "label": label, "count": n,
+            cols.append({"key": key, "label": LABELS.word(label, i18n.lang_of(request)), "count": n,
                          "records": serialise(c, cls, c.execute(st.order_by(*order).limit(min(limit, 200))))})
     return {"by": by, "columns": cols}
 
@@ -571,8 +573,8 @@ def map_view(model: str, level: str = "governorate", parent: str | None = None, 
 
 
 @app.get("/api/pivot/{model}")
-def pivot(model: str, level: str = "governorate", parent: str | None = None, col: str = "kind", via: str | None = None,
-          u=Depends(user)):
+def pivot(model: str, request: Request, level: str = "governorate", parent: str | None = None, col: str = "kind",
+          via: str | None = None, u=Depends(user)):
     """Count the records of ``model`` per area (rows) and per value of a selection field (columns), like Odoo's pivot.
     ``via`` follows one reference to the record that holds the position and the field: interventions via report_id."""
     cls = model_or_404(model, u)
@@ -606,8 +608,9 @@ def pivot(model: str, level: str = "governorate", parent: str | None = None, col
             r["cells"][v or ""] = n
             r["total"] += n
     fcol = pos_cls._fields[col]
-    cols = [list(o) for o in getattr(fcol, "options", [])]
-    return {"rows": sorted(table.values(), key=lambda r: -r["total"]), "cols": cols, "col_label": fcol.string,
+    lang = i18n.lang_of(request)
+    cols = [[k, LABELS.word(v, lang)] for k, v in getattr(fcol, "options", [])]
+    return {"rows": sorted(table.values(), key=lambda r: -r["total"]), "cols": cols, "col_label": LABELS.word(fcol.string, lang),
             "total": sum(r["total"] for r in table.values())}
 
 
@@ -783,14 +786,14 @@ def download(aid: int, u=Depends(user)):
 
 
 @app.get("/api/apps/{key}/overview")
-def overview(key: str, u=Depends(user)):
+def overview(key: str, request: Request, u=Depends(user)):
     if key not in P.manifests or not can_open(u, key):
         raise HTTPException(403)
     out = []
     with P.engine.connect() as c:
         for name, a in P.model_addon.items():
             if a == key:
-                out.append({"model": name, "string": P.models[name]._description,
+                out.append({"model": name, "string": LABELS.word(P.models[name]._description, i18n.lang_of(request)),
                             "count": c.execute(sa.select(sa.func.count()).select_from(P.tables[name])).scalar()})
     return out
 

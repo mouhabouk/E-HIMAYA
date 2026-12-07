@@ -1,0 +1,382 @@
+{
+ "أخرى": {
+  "en": "Other",
+  "fr": "Autre"
+ },
+ "أعوان التدخل": {
+  "en": "Intervention staff",
+  "fr": "Agents d'intervention"
+ },
+ "أعوان القاعة": {
+  "en": "Room staff",
+  "fr": "Agents de salle"
+ },
+ "أعوان القاعة واللوجستيك": {
+  "en": "Room and logistics staff",
+  "fr": "Agents de salle et de logistique"
+ },
+ "إلغاء الغياب": {
+  "en": "Cancel the absence",
+  "fr": "Annuler l'absence"
+ },
+ "إلغاء القيد": {
+  "en": "Cancel the entry",
+  "fr": "Annuler l'inscription"
+ },
+ "إلى": {
+  "en": "To",
+  "fr": "À"
+ },
+ "الأثر": {
+  "en": "Effect",
+  "fr": "Effet"
+ },
+ "الأعوان وملفاتهم الإدارية، الغيابات، القوة العامة اليومية لكل وحدة، الكفاءات والتكوين": {
+  "en": "Staff and their administrative files, absences, the daily strength of each unit, skills and training",
+  "fr": "Les agents et leurs dossiers administratifs, les absences, l'effectif quotidien de chaque unité, les compétences et la formation"
+ },
+ "الإداريون": {
+  "en": "Administrative staff",
+  "fr": "Administratifs"
+ },
+ "الاسم واللقب": {
+  "en": "Full name",
+  "fr": "Nom et prénom"
+ },
+ "التاريخ": {
+  "en": "Date",
+  "fr": "Date"
+ },
+ "الحاضرون منهم": {
+  "en": "Of whom present",
+  "fr": "Dont présents"
+ },
+ "الحال السابقة": {
+  "en": "Previous situation",
+  "fr": "Situation précédente"
+ },
+ "الحالة": {
+  "en": "State",
+  "fr": "État"
+ },
+ "الخطة": {
+  "en": "Post",
+  "fr": "Fonction"
+ },
+ "الخطة للتسمية، وموضوع العقوبة أو المكافأة": {
+  "en": "The post for the appointment, and the subject of the sanction or reward",
+  "fr": "La fonction pour la nomination, et l'objet de la sanction ou de la récompense"
+ },
+ "الدورة": {
+  "en": "Course",
+  "fr": "Session"
+ },
+ "الرتبة": {
+  "en": "Rank",
+  "fr": "Grade"
+ },
+ "الرتبة الجديدة": {
+  "en": "New rank",
+  "fr": "Nouveau grade"
+ },
+ "السبب": {
+  "en": "Reason",
+  "fr": "Motif"
+ },
+ "الصنف": {
+  "en": "Type",
+  "fr": "Type"
+ },
+ "العنوان": {
+  "en": "Address",
+  "fr": "Adresse"
+ },
+ "العون": {
+  "en": "Staff member",
+  "fr": "L'agent"
+ },
+ "الغائبون حسب النوع": {
+  "en": "Absent by type",
+  "fr": "Absents par type"
+ },
+ "القوة العامة اليومية": {
+  "en": "Daily strength",
+  "fr": "Effectif quotidien"
+ },
+ "القيد": {
+  "en": "Entry",
+  "fr": "L'inscription"
+ },
+ "الكفاءة": {
+  "en": "Skill",
+  "fr": "La compétence"
+ },
+ "المرجع": {
+  "en": "Reference",
+  "fr": "Référence"
+ },
+ "المستوى": {
+  "en": "Level",
+  "fr": "Niveau"
+ },
+ "المعرف": {
+  "en": "Staff number",
+  "fr": "Matricule"
+ },
+ "النتيجة": {
+  "en": "Result",
+  "fr": "Résultat"
+ },
+ "النوع": {
+  "en": "Kind",
+  "fr": "Nature"
+ },
+ "الهاتف": {
+  "en": "Phone",
+  "fr": "Téléphone"
+ },
+ "الوحدة": {
+  "en": "Unit",
+  "fr": "L'unité"
+ },
+ "الوحدة الجديدة": {
+  "en": "New unit",
+  "fr": "Nouvelle unité"
+ },
+ "الوحدة السابقة": {
+  "en": "Previous unit",
+  "fr": "Unité précédente"
+ },
+ "الولاية": {
+  "en": "Governorate",
+  "fr": "Le gouvernorat"
+ },
+ "اليوم": {
+  "en": "Day",
+  "fr": "Jour"
+ },
+ "اليومان داخلان": {
+  "en": "Both days included",
+  "fr": "Les deux jours inclus"
+ },
+ "انتهاء الشهادة": {
+  "en": "Certificate expiry",
+  "fr": "Fin de validité du certificat"
+ },
+ "تاريخ الانتداب": {
+  "en": "Recruitment date",
+  "fr": "Date de recrutement"
+ },
+ "تاريخ النفاذ": {
+  "en": "Effective date",
+  "fr": "Date d'effet"
+ },
+ "تحدّثها المهمة الدورية من الغيابات": {
+  "en": "Updated by the periodic job from the absences",
+  "fr": "Mis à jour par la tâche périodique depuis les absences"
+ },
+ "ترقية": {
+  "en": "Promotion",
+  "fr": "Promotion"
+ },
+ "تسمية في خطة": {
+  "en": "Appointment to a post",
+  "fr": "Nomination à une fonction"
+ },
+ "تكوين": {
+  "en": "Training",
+  "fr": "Formation"
+ },
+ "جارٍ": {
+  "en": "Ongoing",
+  "fr": "En cours"
+ },
+ "حاضر": {
+  "en": "Present",
+  "fr": "Présent"
+ },
+ "حالة اليوم": {
+  "en": "Today's status",
+  "fr": "État du jour"
+ },
+ "حُسبت": {
+  "en": "Computed",
+  "fr": "Calculé"
+ },
+ "خبير": {
+  "en": "Expert",
+  "fr": "Expert"
+ },
+ "رائد": {
+  "en": "Major",
+  "fr": "Commandant"
+ },
+ "راحة": {
+  "en": "Rest",
+  "fr": "Repos"
+ },
+ "راحة تعويضية": {
+  "en": "Compensatory rest",
+  "fr": "Repos compensatoire"
+ },
+ "راسب": {
+  "en": "Failed",
+  "fr": "Ajourné"
+ },
+ "رقيب": {
+  "en": "Sergeant",
+  "fr": "Sergent"
+ },
+ "ساري": {
+  "en": "In force",
+  "fr": "En vigueur"
+ },
+ "سبب الإلغاء": {
+  "en": "Cancellation reason",
+  "fr": "Motif de l'annulation"
+ },
+ "سياقة ثقيلة، غوص، إسعاف، تسلق...": {
+  "en": "Heavy vehicle driving, diving, first aid, climbing...",
+  "fr": "Conduite poids lourd, plongée, secourisme, escalade..."
+ },
+ "عريف": {
+  "en": "Corporal",
+  "fr": "Caporal"
+ },
+ "عطلة أبوة": {
+  "en": "Paternity leave",
+  "fr": "Congé de paternité"
+ },
+ "عطلة أمومة": {
+  "en": "Maternity leave",
+  "fr": "Congé de maternité"
+ },
+ "عطلة سنوية": {
+  "en": "Annual leave",
+  "fr": "Congé annuel"
+ },
+ "عقوبة": {
+  "en": "Sanction",
+  "fr": "Sanction"
+ },
+ "عقيد": {
+  "en": "Colonel",
+  "fr": "Colonel"
+ },
+ "عميد": {
+  "en": "Brigadier",
+  "fr": "Général de brigade"
+ },
+ "عند الإنشاء؛ ثم من الملف الإداري: نقلة أو تسمية": {
+  "en": "At creation; then from the administrative file: transfer or appointment",
+  "fr": "À la création ; puis depuis le dossier administratif : mutation ou nomination"
+ },
+ "عون": {
+  "en": "Staff member",
+  "fr": "Agent"
+ },
+ "غياب": {
+  "en": "Absence",
+  "fr": "Absence"
+ },
+ "غيّر الحال": {
+  "en": "Changed the situation",
+  "fr": "A changé la situation"
+ },
+ "قرار أقدم: في الملف فقط": {
+  "en": "Older decision: in the file only",
+  "fr": "Décision plus ancienne : au dossier seulement"
+ },
+ "قيد في الملف الإداري": {
+  "en": "Administrative file entry",
+  "fr": "Inscription au dossier administratif"
+ },
+ "كفاءة": {
+  "en": "Skill",
+  "fr": "Compétence"
+ },
+ "لا يكون في المستقبل: يُسجَّل يوم نفاذه": {
+  "en": "Never in the future: entered on the day it takes effect",
+  "fr": "Jamais dans le futur : s'inscrit le jour de son effet"
+ },
+ "لا يُسند مرتين": {
+  "en": "Never given twice",
+  "fr": "Jamais attribué deux fois"
+ },
+ "للترقية": {
+  "en": "For the promotion",
+  "fr": "Pour la promotion"
+ },
+ "للنقلة، واختياريا للتسمية داخل الولاية": {
+  "en": "For the transfer, and optionally for the appointment within the governorate",
+  "fr": "Pour la mutation, et en option pour la nomination dans le gouvernorat"
+ },
+ "مأمورية": {
+  "en": "Assignment away",
+  "fr": "Mission"
+ },
+ "مبتدئ": {
+  "en": "Beginner",
+  "fr": "Débutant"
+ },
+ "متمكن": {
+  "en": "Proficient",
+  "fr": "Confirmé"
+ },
+ "مرض": {
+  "en": "Sick",
+  "fr": "Maladie"
+ },
+ "معطى شخصي مشفّر؛ يُبحث فيه بالكلمات الكاملة": {
+  "en": "Encrypted personal data; searched by whole words",
+  "fr": "Donnée personnelle chiffrée ; recherche par mots entiers"
+ },
+ "مقدم": {
+  "en": "Lieutenant colonel",
+  "fr": "Lieutenant-colonel"
+ },
+ "مكافأة": {
+  "en": "Reward",
+  "fr": "Récompense"
+ },
+ "ملاحظة": {
+  "en": "Note",
+  "fr": "Note"
+ },
+ "ملازم": {
+  "en": "Lieutenant",
+  "fr": "Lieutenant"
+ },
+ "ملغى": {
+  "en": "Cancelled",
+  "fr": "Annulé"
+ },
+ "من": {
+  "en": "From",
+  "fr": "De"
+ },
+ "من الملف الإداري: ترقية": {
+  "en": "From the administrative file: promotion",
+  "fr": "Depuis le dossier administratif : promotion"
+ },
+ "من الملف الإداري: تسمية": {
+  "en": "From the administrative file: appointment",
+  "fr": "Depuis le dossier administratif : nomination"
+ },
+ "ناجح": {
+  "en": "Passed",
+  "fr": "Admis"
+ },
+ "نقلة": {
+  "en": "Transfer",
+  "fr": "Mutation"
+ },
+ "نقيب": {
+  "en": "Captain",
+  "fr": "Capitaine"
+ },
+ "وكيل": {
+  "en": "Warrant officer",
+  "fr": "Adjudant"
+ }
+}
