@@ -45,7 +45,10 @@ public class GuardedPasswordFormFactory extends UsernamePasswordFormFactory {
 
     @Override
     public List<ProviderConfigProperty> getConfigProperties() {
-        List<ProviderConfigProperty> properties = new ArrayList<>(super.getConfigProperties());
+        // The parent answers null (no settings of its own): Keycloak's admin endpoints that list every factory's
+        // settings (adding a configuration to any step) failed on it with a NullPointerException.
+        List<ProviderConfigProperty> inherited = super.getConfigProperties();
+        List<ProviderConfigProperty> properties = new ArrayList<>(inherited == null ? List.of() : inherited);
         properties.add(new ProviderConfigProperty(
                 GuardedPasswordForm.CONFIG_AFTER,
                 "Proof of work after",

@@ -1,2 +1,5 @@
 tn.ehimaya.keycloak.otp.PhoneOtpAuthenticatorFactory
 tn.ehimaya.keycloak.guard.GuardedPasswordFormFactory
+tn.ehimaya.keycloak.staffcode.StaffCodeAuthenticatorFactory$Email
+tn.ehimaya.keycloak.staffcode.StaffCodeAuthenticatorFactory$Sms
+tn.ehimaya.keycloak.staffcode.AppSetupPendingCondition

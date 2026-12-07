@@ -5,11 +5,11 @@ import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.SingleUseObjectProvider;
 
 /** {@link OtpStore} on Keycloak's single-use object store (shared by the cluster, entries expire by themselves). */
-final class KeycloakOtpStore implements OtpStore {
+public final class KeycloakOtpStore implements OtpStore {
 
     private final SingleUseObjectProvider objects;
 
-    KeycloakOtpStore(KeycloakSession session) {
+    public KeycloakOtpStore(KeycloakSession session) {
         this.objects = session.singleUseObjects();
     }
 

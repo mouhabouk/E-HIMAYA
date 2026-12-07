@@ -43,6 +43,8 @@ class StaffAccount:
     scope_level: str | None = None
     gouvernorat_code: int | None = None
     mfa_configured: bool = False
+    # The mobile number the second factor by SMS goes to (user attribute ``phone_number``, +216 and 8 digits).
+    phone_number: str | None = None
 
 
 class Directory(Protocol):
@@ -61,6 +63,8 @@ class Directory(Protocol):
     async def reset_credentials(self, account_id: str) -> None: ...
 
     async def set_temporary_password(self, account_id: str, password: str) -> None: ...
+
+    async def set_phone(self, account_id: str, phone: str | None) -> None: ...
 
     async def sign_out(self, account_id: str) -> None: ...
 
@@ -134,6 +138,7 @@ class KeycloakDirectory:
             scope_level=_attribute(user, "scope_level"),
             gouvernorat_code=_code(_attribute(user, "gouvernorat_code")),
             mfa_configured=credentials.status_code == 200 and any(c.get("type") == "otp" for c in credentials.json()),
+            phone_number=_attribute(user, "phone_number"),
         )
 
     async def list_accounts(
@@ -160,6 +165,8 @@ class KeycloakDirectory:
         attributes: dict[str, list[str]] = {"scope_level": [account.scope_level or "gouvernorat"]}
         if account.gouvernorat_code is not None:
             attributes["gouvernorat_code"] = [str(account.gouvernorat_code)]
+        if account.phone_number:
+            attributes["phone_number"] = [account.phone_number]
         response = await self._call(
             "POST",
             "/users",
@@ -221,6 +228,20 @@ class KeycloakDirectory:
                 await self._call("DELETE", f"/users/{account_id}/credentials/{credential['id']}")
         await self._update(account_id, {"requiredActions": ["UPDATE_PASSWORD", "CONFIGURE_TOTP"]})
         await self.sign_out(account_id)
+
+    async def set_phone(self, account_id: str, phone: str | None) -> None:
+        """The mobile number of the second factor by SMS (attribute ``phone_number``, declared in the staff realm's
+        user profile); None removes it. The other attributes are sent back as they are."""
+        response = await self._call("GET", f"/users/{account_id}")
+        if response.status_code != 200:
+            raise DirectoryError(f"user_{response.status_code}")
+        user = response.json()
+        attributes = {k: v for k, v in (user.get("attributes") or {}).items() if k != "phone_number"}
+        if phone:
+            attributes["phone_number"] = [phone]
+        update = await self._call("PUT", f"/users/{account_id}", json={**user, "attributes": attributes})
+        if update.status_code not in (200, 204):
+            raise DirectoryError(f"phone_{update.status_code}")
 
     async def set_temporary_password(self, account_id: str, password: str) -> None:
         """A first password the member must change at the first sign-in (a partner body's account, 0150)."""

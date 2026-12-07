@@ -464,6 +464,18 @@
             "title": "Last Name",
             "type": "string"
           },
+          "phone_number": {
+            "anyOf": [
+              {
+                "pattern": "^\\+216[23459]\\d{7}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          },
           "roles": {
             "items": {
               "$ref": "#/components/schemas/Role"
@@ -583,6 +595,17 @@
             "title": "Mfa Configured",
             "type": "boolean"
           },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          },
           "roles": {
             "items": {
               "$ref": "#/components/schemas/Role"
@@ -637,6 +660,22 @@
               }
             ],
             "title": "Enabled"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "pattern": "^\\+216[23459]\\d{7}$",
+                "type": "string"
+              },
+              {
+                "const": "",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
           },
           "roles": {
             "anyOf": [
@@ -132415,7 +132454,7 @@
             "description": "Not Found"
           },
           "422": {
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           },
           "503": {
             "description": "Service Unavailable"

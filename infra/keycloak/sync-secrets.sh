@@ -120,3 +120,159 @@ for realm in master ehimaya-staff ehimaya-public; do
     exit 1
   fi
 done
+
+# ---------------------------------------------------------------- the second factor by a code (Yamen, 2026-12-07)
+# The realm file has it for a new installation; an installed staff realm gets it here, once, the same way:
+#   * the attribute phone_number in the user profile (the number of the code by SMS, set from the accounts page);
+#   * the flow «ehimaya second factor» in place of the single authenticator app: the app while it is still to set up
+#     (first sign-in), then the member's choice at each sign-in between the app, a code by e-mail and a code by SMS;
+#   * the amr references valid for the whole session (default.reference.maxAge 43200, the realm's SSO max lifespan):
+#     with 0 a refreshed token lost its proof of the second factor after five minutes (401 mfa_required).
+#   * the realm's SMTP server from SMTP_* of .env (password reset and e-mail verification by Keycloak), when set.
+FORMS="ehimaya%20browser%20forms"
+flow_rows() { # id,providerId,displayName,level,requirement,authenticationConfig of a flow and its sub-flows
+  "$KCADM" get "authentication/flows/$1/executions" -r "$REALM" --format csv --noquotes \
+    --fields id,providerId,displayName,level,requirement,authenticationConfig 2>/dev/null
+}
+fail() { say "$*"; exit 1; }
+
+profile=$("$KCADM" get users/profile -r "$REALM" 2>/dev/null) || fail "could not read the user profile of $REALM"
+if ! grep -q '"phone_number"' <<<"$profile"; then
+  phone_attr='{"name":"phone_number","displayName":"Mobile / الهاتف الجوال","permissions":{"view":["admin","user"],"edit":["admin"]},"multivalued":false,"validations":{"pattern":{"pattern":"^\\+216[23459]\\d{7}$","error-message":"a Tunisian mobile number is expected (+216 and 8 digits)"}}}'
+  # The first attribute list of the document is the profile's own ("attributes" : [ {).
+  first='"attributes" : ['
+  if printf '%s' "${profile/"$first"/"$first $phone_attr,"}" | "$KCADM" update users/profile -r "$REALM" -f - >/dev/null; then
+    say "user profile: phone_number added (second factor by SMS)"
+  else
+    fail "could not add phone_number to the user profile of $REALM"
+  fi
+fi
+
+kc() { # kcadm without its «Created new ...» lines; its error message is kept
+  local err
+  if err=$("$KCADM" "$@" 2>&1 >/dev/null); then return 0; fi
+  echo "$err" >&2
+  return 1
+}
+add_flow() { # parent alias (url-encoded), new alias, description
+  kc create "authentication/flows/$1/executions/flow" -r "$REALM" \
+    -b "{\"alias\":\"$2\",\"type\":\"basic-flow\",\"provider\":\"registration-page-form\",\"description\":\"$3\"}"
+}
+add_step() { # flow alias (url-encoded), provider
+  kc create "authentication/flows/$1/executions/execution" -r "$REALM" -b "{\"provider\":\"$2\"}"
+}
+set_requirement() { # flow alias (url-encoded), execution id, requirement
+  kc update "authentication/flows/$1/executions" -r "$REALM" -b "{\"id\":\"$2\",\"requirement\":\"$3\"}"
+}
+add_config() { # execution id, its current config (empty: none yet), alias, config JSON
+  [ -n "$2" ] && return 0
+  kc create "authentication/executions/$1/config" -r "$REALM" -b "{\"alias\":\"$3\",\"config\":$4}"
+}
+has() { # flow alias (url-encoded), level, provider or sub-flow name
+  local id provider name level rest
+  while IFS=, read -r id provider name level rest; do
+    [ "$level" = "$2" ] && { [ "$provider" = "$3" ] || [ "$name" = "$3" ]; } && return 0
+  done < <(flow_rows "$1")
+  return 1
+}
+AMR_OTP='{"default.reference.value":"otp","default.reference.maxAge":"43200"}'
+SECOND="ehimaya%20second%20factor"
+SETUP="ehimaya%20app%20setup"
+CHOICE="ehimaya%20second%20factor%20choice"
+
+# Each piece is added only when missing, so a run stopped half-way is completed by the next one; the single
+# authenticator app of before is removed last, once the new flow is whole.
+if ! has "$FORMS" 2 ehimaya-sms-code || has "$FORMS" 0 auth-otp-form; then
+  has "$FORMS" 0 "ehimaya second factor" ||
+    add_flow "$FORMS" "ehimaya second factor" "The authenticator app while still to set up, then the member's choice: the app or a code by e-mail or SMS." ||
+    fail "could not create the flow «ehimaya second factor»"
+  for sub in "ehimaya app setup|The authenticator app, set up at the first sign-in." \
+    "ehimaya second factor choice|The app, or a code by e-mail or by SMS (Try another way)."; do
+    has "$SECOND" 0 "${sub%%|*}" || add_flow "$SECOND" "${sub%%|*}" "${sub#*|}" || fail "could not create the flow «${sub%%|*}»"
+  done
+  for step in ehimaya-condition-app-setup auth-otp-form; do
+    has "$SETUP" 0 "$step" || add_step "$SETUP" "$step" ||
+      fail "could not add $step (the image must carry the e-Himaya providers of 2026-12-07)"
+  done
+  for step in ehimaya-condition-app-setup auth-otp-form ehimaya-email-code ehimaya-sms-code; do
+    has "$CHOICE" 0 "$step" || add_step "$CHOICE" "$step" ||
+      fail "could not add $step (the image must carry the e-Himaya providers of 2026-12-07)"
+  done
+  while IFS=, read -r id provider name level _ _; do
+    case "$level|$provider|$name" in
+      "0||ehimaya second factor") set_requirement "$FORMS" "$id" REQUIRED ;;
+      "1||ehimaya app setup" | "1||ehimaya second factor choice") set_requirement "$SECOND" "$id" CONDITIONAL ;;
+    esac || fail "could not set the requirement of $name"
+  done < <(flow_rows "$FORMS")
+  while IFS=, read -r id provider _ _ _ config; do
+    case $provider in
+      ehimaya-condition-app-setup) set_requirement "$SETUP" "$id" REQUIRED ;;
+      auth-otp-form) set_requirement "$SETUP" "$id" REQUIRED && add_config "$id" "$config" amr-otp-setup "$AMR_OTP" ;;
+    esac || fail "could not set up the flow «ehimaya app setup»"
+  done < <(flow_rows "$SETUP")
+  while IFS=, read -r id provider _ _ _ config; do
+    case $provider in
+      ehimaya-condition-app-setup)
+        set_requirement "$CHOICE" "$id" REQUIRED && add_config "$id" "$config" app-setup-done '{"ehimaya.negate":"true"}' ;;
+      auth-otp-form) set_requirement "$CHOICE" "$id" ALTERNATIVE && add_config "$id" "$config" amr-otp-choice "$AMR_OTP" ;;
+      ehimaya-email-code) set_requirement "$CHOICE" "$id" ALTERNATIVE && add_config "$id" "$config" amr-otp-email "$AMR_OTP" ;;
+      ehimaya-sms-code) set_requirement "$CHOICE" "$id" ALTERNATIVE && add_config "$id" "$config" amr-otp-sms "$AMR_OTP" ;;
+    esac || fail "could not set up the flow «ehimaya second factor choice»"
+  done < <(flow_rows "$CHOICE")
+  while IFS=, read -r id provider _ level _ _; do
+    if [ "$level" = 0 ] && [ "$provider" = auth-otp-form ]; then
+      kc delete "authentication/executions/$id" -r "$REALM" || fail "could not remove the former OTP step"
+    fi
+  done < <(flow_rows "$FORMS")
+  # A step added by the admin API comes first: the second factor goes back after the password, as in the realm file.
+  for _ in 1 2 3 4 5; do
+    first_step=""
+    while IFS=, read -r id provider name level _ _; do
+      [ "$level" = 0 ] && { first_step="$id|$name"; break; }
+    done < <(flow_rows "$FORMS")
+    [ "${first_step#*|}" = "ehimaya second factor" ] || break
+    kc create "authentication/executions/${first_step%%|*}/lower-priority" -r "$REALM" -b '{}' ||
+      fail "could not move the second factor after the password"
+  done
+  say "flow «ehimaya second factor»: the app, a code by e-mail or a code by SMS"
+fi
+
+# amr references valid for the session (see above): every config of the browser flow that carries one.
+while IFS=, read -r _ _ name _ _ config; do
+  [ -n "$config" ] || continue
+  age=$("$KCADM" get "authentication/config/$config" -r "$REALM" 2>/dev/null | sed -n 's/.*"default.reference.maxAge" : "\([0-9]*\)".*/\1/p')
+  if [ -n "$age" ] && [ "$age" != 43200 ]; then
+    "$KCADM" update "authentication/config/$config" -r "$REALM" -s 'config."default.reference.maxAge"=43200' >/dev/null ||
+      fail "could not update the amr reference of $name"
+    say "amr reference of «$name» valid for the session"
+  fi
+done < <(flow_rows "$FORMS")
+
+# The realm's SMTP server (password reset, e-mail verification), from the same SMTP_* as the API. The password goes
+# through stdin, never the command line.
+json_text() { local v=${1//\\/\\\\}; v=${v//\"/\\\"}; printf '%s' "$v"; }
+if [ -n "${SMTP_HOST:-}" ]; then
+  from=${SMTP_FROM:-e-Himaya <no-reply@ehimaya.tn>}
+  address=$from display=""
+  if [[ $from =~ ^(.*)\<([^>]+)\>$ ]]; then
+    display=${BASH_REMATCH[1]% } address=${BASH_REMATCH[2]}
+  fi
+  auth=false
+  [ -n "${SMTP_USERNAME:-}" ] && auth=true
+  starttls=${SMTP_STARTTLS:-true}
+  smtp="{\"smtpServer\":{\"host\":\"$(json_text "$SMTP_HOST")\",\"port\":\"${SMTP_PORT:-587}\",\"from\":\"$(json_text "$address")\""
+  smtp+=",\"fromDisplayName\":\"$(json_text "$display")\",\"starttls\":\"$starttls\",\"ssl\":\"false\",\"auth\":\"$auth\""
+  if $auth; then
+    smtp+=",\"user\":\"$(json_text "$SMTP_USERNAME")\",\"password\":\"$(json_text "${SMTP_PASSWORD:-}")\""
+  fi
+  smtp+="}}"
+  done_smtp=false
+  for _ in 1 2 3 4 5; do
+    if printf '%s' "$smtp" | "$KCADM" update "realms/$REALM" -f - >/dev/null 2>&1; then
+      done_smtp=true
+      break
+    fi
+    sleep 3
+  done
+  $done_smtp && say "realm $REALM: SMTP server from .env ($SMTP_HOST)" || fail "could not set the SMTP server of $REALM"
+fi

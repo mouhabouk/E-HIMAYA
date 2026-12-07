@@ -71,11 +71,17 @@ class AccountOut(BaseModel):
     scope_level: ScopeLevel | None
     gouvernorat_code: int | None
     mfa_configured: bool
+    # The second factor by SMS (2026-12-07) goes to this number; None: that way is not open to the member.
+    phone_number: str | None = None
 
 
 class AccountPage(BaseModel):
     items: list[AccountOut]
     next_cursor: str | None
+
+
+# Tunisian mobile numbers, as the SMS sign-in code of the apps: +216 then 8 digits starting with 2, 3, 4, 5 or 9.
+MobileNumber = Annotated[str, StringConstraints(pattern=r"^\+216[23459]\d{7}$")]
 
 
 class AccountIn(BaseModel):
@@ -86,8 +92,11 @@ class AccountIn(BaseModel):
     roles: list[Role] = Field(min_length=1, max_length=11)
     scope_level: ScopeLevel
     gouvernorat_code: int | None = None
+    phone_number: MobileNumber | None = None
 
 
 class AccountPatch(BaseModel):
     roles: list[Role] | None = Field(default=None, min_length=1, max_length=11)
     enabled: bool | None = None
+    # A Tunisian mobile number for the second factor by SMS; "" removes it.
+    phone_number: MobileNumber | Literal[""] | None = None
