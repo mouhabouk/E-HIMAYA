@@ -33,7 +33,7 @@ class AppConfig {
       'OIDC_CLIENT_ID',
       defaultValue: 'ehimaya-mobile',
     ),
-    oidcRedirectUrl: 'tn.ehimaya.app:/oauth2redirect',
+    oidcRedirectUrl: 'tn.ehimaya.citoyen:/oauth2redirect',
     mapTileUrl: String.fromEnvironment(
       'MAP_TILE_URL',
       defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -68,7 +68,7 @@ class AppConfig {
   bool get allowInsecureOidc => Uri.parse(oidcIssuer).scheme == 'http';
 
   /// Android application id / iOS bundle id, also sent as tile-server user agent.
-  static const String applicationId = 'tn.ehimaya.app';
+  static const String applicationId = 'tn.ehimaya.citoyen';
 
   /// Version of the privacy & personal-data charter whose text ships in the ARB files.
   static const String charterVersion = '2026-11';

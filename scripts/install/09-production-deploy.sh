@@ -89,6 +89,15 @@ for pair in "ehimaya-dashboard:DASHBOARD_HOST" "ehimaya-portal:PORTAL_HOST"; do
     warn "العميل $client غير موجود في $realm: حدّث روابطه يدويًا"
   fi
 done
+# The citizen app returns to its own id after login (tn.ehimaya.citoyen since 2026-12-07); an install that
+# imported the realm before then still holds the old address, so it is set here on every run.
+id=$(kcadm get clients -r ehimaya-public -q "clientId=ehimaya-mobile" --fields id --format csv --noquotes || true)
+if [ -n "$id" ]; then
+  kcadm update "clients/$id" -r ehimaya-public -s 'redirectUris=["tn.ehimaya.citoyen:/oauth2redirect"]'
+  ok "ehimaya-mobile → tn.ehimaya.citoyen:/oauth2redirect"
+else
+  warn "العميل ehimaya-mobile غير موجود في ehimaya-public: حدّث رابط عودته يدويًا"
+fi
 
 step "7/7 فحوص ما بعد النشر"
 api=https://$(env_value API_HOST)

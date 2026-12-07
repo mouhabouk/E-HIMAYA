@@ -106,7 +106,7 @@
       "directAccessGrantsEnabled": true,
       "implicitFlowEnabled": false,
       "redirectUris": [
-        "tn.ehimaya.app:/oauth2redirect"
+        "tn.ehimaya.citoyen:/oauth2redirect"
       ],
       "webOrigins": [],
       "attributes": {
