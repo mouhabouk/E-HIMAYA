@@ -642,6 +642,10 @@ jobs:
       - name: Traceability up to date
         run: python3 scripts/traceability.py --check
 
+      # Yamen 2026-12-07: the four operator guides follow the install scripts, the services and the install guide.
+      - name: Operator guides up to date
+        run: python3 scripts/operator_guides/build.py --check
+
       # Phase 10 §2.3: promtool from the pinned Prometheus image.
       - name: Alert rules (promtool check and unit tests)
         run: |
