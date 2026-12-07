@@ -438,6 +438,25 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --
 | `scripts/install/15-quality-checks.sh ci` | 🐧 جهاز المطوّر، قبل كل إصدار | كل مهام CI محليا (§16) | دون فشل |
 | `ADMIN_NET=<ADMIN_NET> scripts/install/15-quality-checks.sh harden` | 🐧 الخادم، قبل كل إصدار | فحص تحصين الخادم | دون بند مانع |
 
+## المرحلة 19: الفتح على الإنترنت عبر DMZ (السكربت 18، §20)
+
+| الأمر | أين | ما يفعله | النتيجة المنتظرة |
+|---|---|---|---|
+| `DMZ_PROXY_IP=<DMZ_HOST> ADMIN_CIDR=<ADMIN_NET> scripts/install/18-dmz-edge.sh inner` | 🐧 الخادم الداخلي | يثق بخادم DMZ في `X-Forwarded-For`، يحصر إدارة Keycloak في شبكة الإدارة، `CADDY_TLS=internal`، ويصدّر جذر Caddy (§20.4.1) | 4 خطوات ✔ و `/tmp/caddy-root.crt` |
+| `scp <مستخدم>@<INNER_IP>:/tmp/caddy-root.crt .` ثم `scp caddy-root.crt <مستخدم>@<DMZ_HOST>:/opt/ehimaya/infra/dmz/inner-root.crt` | 🪟 جهاز الإدارة | ينقل الجذر (§20.4.3) | الملف على خادم DMZ |
+| `cp infra/dmz/.env.example infra/dmz/.env && nano infra/dmz/.env` | 🐧 خادم DMZ | الأسماء الخمسة، `INNER_IP`، `CADDY_TLS`، `WAF_MODE` (§20.4.2) | لا سر فيه |
+| `DMZ_IF=<واجهة> scripts/install/18-dmz-edge.sh edge` | 🐧 خادم DMZ | يفحص الطريق إلى الداخل، يثبّت حفظ السجلات، يبني البوابة ويشغّلها ويفحصها (§20.4.4) | `✔ كل الفحوص ناجحة` |
+| `WEBRTC_RELAY=1 DMZ_IF=<واجهة> scripts/install/18-dmz-edge.sh edge` | 🐧 خادم DMZ | مرحّل الفيديو المباشر UDP 8189 (§20.7) | `✔ UDP 8189 ← ...` |
+| `DMZ_IF=<واجهة> ADMIN_CIDR=<ADMIN_NET> scripts/install/18-dmz-edge.sh ids` | 🐧 خادم DMZ | Suricata 7 بقواعد ET Open وقواعد المنظومة، تحديث يومي (§20.6) | `✔ Suricata يعمل` |
+| `scripts/install/18-dmz-edge.sh check` | 🐧 خادم DMZ | كل الفحوص، قراءة فقط (§20.9.1) | كل الأسطر ✔ |
+| `sudo nft -c -f infra/dmz/nftables/inner-fw.nft` | 🐧 جدار Linux | فحص صياغة قواعد الجدار دون تطبيقها (§20.3.3) | لا ناتج |
+| `sudo journalctl -k -g 'ehimaya-' --since -10min` | 🐧 جدار Linux | ما منعه الجداران؛ `ehimaya-DMZ-LATERAL` = حادث | لا سطر LATERAL |
+| `sudo jq -r '.messages[]? \| "\(.data.id) \(.data.msg)"' /var/log/ehimaya-dmz/coraza/audit.log \| sort \| uniq -c \| sort -rn \| head` | 🐧 خادم DMZ | أكثر قواعد WAF تسجيلا (أسبوع الرصد، §20.5.3) | ماسحات الإنترنت، لا مسارات المنظومة |
+| `docker compose --env-file infra/dmz/.env -f infra/dmz/compose.dmz.yml up -d --force-recreate` | 🐧 خادم DMZ | يطبّق تغيير `WAF_MODE` أو استثناء | `Healthy` |
+| `sudo jq -r 'select(.event_type=="alert") \| .alert.signature' /var/log/suricata/eve.json \| sort \| uniq -c \| sort -rn \| head` | 🐧 خادم DMZ | ملخص تنبيهات Suricata (§20.6.3) | لا 9900001 ولا 9900003 |
+| `nmap -Pn -p 1-10000 <PUBLIC_IP>` | 🪟 حاسوب على 4G (لا على شبكة الديوان) | المنافذ المفتوحة من الإنترنت (§20.9.2) | 80 و 443 وحدهما |
+| `curl -sS -o /dev/null -w '%{http_code}\n' https://<AUTH_HOST>/admin/master/console/` | 🪟 حاسوب على 4G (لا على شبكة الديوان) | إدارة Keycloak لا تُفتح من الإنترنت | `403` |
+
 ## ملحق: السكربتات المرقّمة
 
 يُولَّد هذا الجدول عند كل بناء للأدلة من رأس كل سكربت في `scripts/install/` (سطر «الاستعمال»)، فهو مطابق للسكربتات.

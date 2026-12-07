@@ -1,0 +1,122 @@
+# ء-حماية / e-Himaya — DMZ edge (docs/install-guide.md §20): the only host the internet reaches.
+#
+# It holds no data and no secret of the platform: it ends the public TLS, filters every request through the Coraza WAF
+# with the OWASP Core Rule Set, refuses what is never public, and forwards the rest over TLS to the inner Caddy
+# (infra/caddy/Caddyfile on the internal server), on port 443 only. The five names resolve to INNER_IP inside this
+# container (extra_hosts in compose.dmz.yml), so the upstream TLS name is the site's own name, checked against the
+# inner Caddy root (inner-root.crt, CADDY_TLS=internal on the internal server).
+{
+	admin off
+	# The WAF runs before every other handler of a site.
+	order coraza_waf first
+	servers {
+		# Nobody in front of this edge is trusted unless named (an operator anti-DDoS proxy): a client's own
+		# X-Forwarded-For is dropped, and the inner side receives the real client address in it.
+		trusted_proxies static {$EDGE_TRUSTED_PROXIES:127.0.0.1/32}
+	}
+}
+
+(edge) {
+	tls {$CADDY_TLS}
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		-Server
+		-X-Powered-By
+	}
+	# Same rule as the inner edge (audit R1, S07): no client address in the access log. The WAF audit log keeps the
+	# address of blocked requests only (waf/ehimaya.conf), for 14 days.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip delete
+			request>headers>X-Forwarded-For delete
+			request>headers>X-Real-Ip delete
+			request>headers>Cf-Connecting-Ip delete
+		}
+	}
+	coraza_waf {
+		load_owasp_crs
+		directives `
+			Include @coraza.conf-recommended
+			Include @crs-setup.conf.example
+			Include /etc/caddy/waf/ehimaya.conf
+			Include @owasp_crs/*.conf
+			Include /etc/caddy/waf/ehimaya-after.conf
+			SecRuleEngine {$WAF_MODE:DetectionOnly}
+		`
+	}
+}
+
+# Forward to the inner Caddy under the site's own name (args[0]), TLS checked against the inner root.
+(inner) {
+	reverse_proxy https://{args[0]}:443 {
+		header_up -X-Real-Ip
+		transport http {
+			tls_trust_pool file /etc/caddy/inner-root.crt
+			dial_timeout 5s
+		}
+	}
+}
+
+{$API_HOST} {
+	import edge
+	# The SMS gateway webhook is the only public /internal path (POST, HMAC-signed, docs/telephony.md).
+	@smsInbound {
+		method POST
+		path /internal/sms/inbound
+	}
+	handle @smsInbound {
+		request_body {
+			max_size 16KB
+		}
+		import inner {$API_HOST}
+	}
+	# Never public, refused here before the inner side sees them (the inner Caddy refuses them too).
+	@never path /internal/* /metrics /metrics/* /docs /docs/* /redoc /redoc/* /openapi.json
+	handle @never {
+		respond 404
+	}
+	handle {
+		import inner {$API_HOST}
+	}
+}
+
+{$DASHBOARD_HOST} {
+	import edge
+	import inner {$DASHBOARD_HOST}
+}
+
+{$PORTAL_HOST} {
+	import edge
+	import inner {$PORTAL_HOST}
+}
+
+# Keycloak: sign-in only. The admin console and the master realm are never reachable from the internet; administrators
+# use the internal network or the VPN, where the inner Caddy applies KEYCLOAK_ADMIN_ALLOW.
+{$AUTH_HOST} {
+	import edge
+	@admin path /admin /admin/* /realms/master /realms/master/*
+	handle @admin {
+		respond 403
+	}
+	handle {
+		import inner {$AUTH_HOST}
+	}
+}
+
+# Pre-signed media links: read only. The Host header is passed unchanged (part of the S3 signature).
+{$MEDIA_HOST} {
+	import edge
+	@write not method GET HEAD
+	handle @write {
+		respond 405
+	}
+	handle {
+		import inner {$MEDIA_HOST}
+	}
+}

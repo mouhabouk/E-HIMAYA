@@ -1,0 +1,65 @@
+# ء-حماية / e-Himaya — the DMZ edge host (docs/install-guide.md §20). Runs on its own host in the DMZ, never on the
+# internal server. One service: Caddy with the Coraza WAF (Dockerfile), forwarding to the inner Caddy on INNER_IP:443.
+#
+#   cd infra/dmz && docker compose --env-file .env -f compose.dmz.yml up -d --build --wait
+#
+# .env (from .env.example): the five names (same values as the internal .env), INNER_IP, CADDY_TLS, WAF_MODE.
+# inner-root.crt: the root of the inner Caddy (CADDY_TLS=internal there), copied by scripts/install/18-dmz-edge.sh.
+name: ehimaya-dmz
+
+services:
+  edge:
+    build: .
+    image: ehimaya-dmz-edge:local
+    restart: unless-stopped
+    environment:
+      API_HOST: ${API_HOST:?set API_HOST}
+      DASHBOARD_HOST: ${DASHBOARD_HOST:?set DASHBOARD_HOST}
+      PORTAL_HOST: ${PORTAL_HOST:?set PORTAL_HOST}
+      AUTH_HOST: ${AUTH_HOST:?set AUTH_HOST}
+      MEDIA_HOST: ${MEDIA_HOST:?set MEDIA_HOST}
+      # An e-mail address: public certificates (ACME, ports 80 and 443 open on the outer firewall). "internal": test.
+      CADDY_TLS: ${CADDY_TLS:?set CADDY_TLS}
+      # DetectionOnly the first week (log, never block), then On (§20.5).
+      WAF_MODE: ${WAF_MODE:-DetectionOnly}
+      # An operator anti-DDoS proxy in front of this host, if any (CIDRs); empty: nobody is trusted.
+      EDGE_TRUSTED_PROXIES: ${EDGE_TRUSTED_PROXIES:-127.0.0.1/32}
+    # The five names resolve to the internal server inside this container only: the upstream TLS name is the site's.
+    extra_hosts:
+      - "${API_HOST}:${INNER_IP:?set INNER_IP}"
+      - "${DASHBOARD_HOST}:${INNER_IP}"
+      - "${PORTAL_HOST}:${INNER_IP}"
+      - "${AUTH_HOST}:${INNER_IP}"
+      - "${MEDIA_HOST}:${INNER_IP}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./waf:/etc/caddy/waf:ro
+      - ./inner-root.crt:/etc/caddy/inner-root.crt:ro
+      - edgedata:/data
+      - edgeconfig:/config
+      - /var/log/ehimaya-dmz/coraza:/var/log/coraza
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "443"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  edgedata:
+  edgeconfig:

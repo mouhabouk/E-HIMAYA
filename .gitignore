@@ -34,3 +34,6 @@ scripts/tracking/assets/defence/*.missing.json
 
 # The [SIM] badge tool (scripts/install/17-sim-badge.sh): journals and the database dump taken before a removal.
 /backups/
+
+# DMZ edge (docs/install-guide.md §20): the inner root copied on the DMZ host.
+infra/dmz/inner-root.crt

@@ -1,0 +1,64 @@
+#!/usr/sbin/nft -f
+# ء-حماية / e-Himaya — OUTER firewall (internet ↔ DMZ), docs/install-guide.md §20.3.
+# For a Linux gateway. On a commercial firewall, the same rules are the table of §20.3.1, one line each.
+# Edit the defines (example addresses only), then:  sudo nft -c -f outer-fw.nft  (check)  and  sudo nft -f outer-fw.nft
+# Nothing from the internet ever reaches the internal zone: the only destination is the DMZ host.
+
+define WAN_IF        = "eth0"              # internet side
+define DMZ_IF        = "eth1"              # DMZ side
+define PUBLIC_IP     = 203.0.113.10        # public address of the platform (documentation range: replace)
+define DMZ_HOST      = 10.10.50.10         # the DMZ host
+define DMZ_RESOLVER  = { 9.9.9.9, 149.112.112.112 }   # public DNS the DMZ host may ask (or the operator's)
+
+table inet ehimaya_outer {
+  set ddos_v4 {
+    type ipv4_addr
+    flags dynamic, timeout
+    timeout 10m
+  }
+
+  chain prerouting {
+    type nat hook prerouting priority dstnat; policy accept;
+    iifname $WAN_IF ip daddr $PUBLIC_IP tcp dport { 80, 443 } dnat ip to $DMZ_HOST
+    iifname $WAN_IF ip daddr $PUBLIC_IP udp dport 443 dnat ip to $DMZ_HOST
+    iifname $WAN_IF ip daddr $PUBLIC_IP udp dport 8189 dnat ip to $DMZ_HOST comment "WebRTC media, used only with §20.7 (dropped in forward otherwise)"
+  }
+
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    oifname $WAN_IF ip saddr $DMZ_HOST masquerade
+  }
+
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iif lo accept
+    ct state established,related accept
+    ct state invalid drop
+    # Management of the firewall itself only from the management network / VPN (never from WAN).
+    iifname != $WAN_IF ip saddr 10.10.80.0/24 tcp dport 22 accept
+    icmp type { echo-request, destination-unreachable, time-exceeded } limit rate 10/second accept
+    log prefix "ehimaya-outer-in-drop " level info limit rate 5/second
+  }
+
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ct state established,related accept
+    ct state invalid drop
+
+    # Internet → DMZ host: HTTPS (TCP and HTTP/3), HTTP for ACME and the redirect. New connections rate-limited per source.
+    iifname $WAN_IF oifname $DMZ_IF ip daddr $DMZ_HOST tcp dport { 80, 443 } ct state new \
+      add @ddos_v4 { ip saddr limit rate over 60/second burst 120 packets } drop
+    iifname $WAN_IF oifname $DMZ_IF ip daddr $DMZ_HOST tcp dport { 80, 443 } ct state new accept
+    iifname $WAN_IF oifname $DMZ_IF ip daddr $DMZ_HOST udp dport 443 accept
+    # Live video from phones on the internet (§20.7 only): remove the # of the next line.
+    # iifname $WAN_IF oifname $DMZ_IF ip daddr $DMZ_HOST udp dport 8189 accept
+
+    # DMZ host → internet: DNS to the chosen resolvers, NTP, HTTPS (ACME certificates, Ubuntu and Docker updates).
+    iifname $DMZ_IF oifname $WAN_IF ip saddr $DMZ_HOST ip daddr $DMZ_RESOLVER udp dport 53 accept
+    iifname $DMZ_IF oifname $WAN_IF ip saddr $DMZ_HOST ip daddr $DMZ_RESOLVER tcp dport 53 accept
+    iifname $DMZ_IF oifname $WAN_IF ip saddr $DMZ_HOST udp dport 123 accept
+    iifname $DMZ_IF oifname $WAN_IF ip saddr $DMZ_HOST tcp dport { 80, 443 } accept
+
+    log prefix "ehimaya-outer-fwd-drop " level info limit rate 5/second
+  }
+}

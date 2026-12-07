@@ -5,6 +5,7 @@
   2. دليل المنظومة          docs/operator-guides/02-system.md       what the platform is, its glossary, one card per component
   3. مرجع الأوامر           docs/operator-guides/03-commands.md     every command of every phase
   4. دليل استكشاف الأعطال   docs/install-guide.md §19               taken as it is on every run, with a numbered index
+  6. دليل التركيز في DMZ    docs/install-guide.md §20               taken as it is (Yamen, 2026-12-07: «دليلا فنيا لتركيزه واختيار dmz»)
 
 Nothing is written twice: guide 4 is §19 of the install guide itself (kept by the troubleshooting thread), the services
 table of guide 2 is read from infra/compose.yml and infra/compose.prod.yml, and the scripts table of guide 3 from the
@@ -19,6 +20,7 @@ library only on the Python side.
 from __future__ import annotations
 
 import argparse
+import posixpath
 import re
 import shutil
 import subprocess
@@ -40,6 +42,7 @@ GUIDES = [
     ("2-دليل-المنظومة", "دليل المنظومة", "المصطلحات والبطاقة الوصفية لكل مكوّن", "02-system.md"),
     ("3-مرجع-الأوامر", "مرجع الأوامر", "كل أمر في كل مرحلة", "03-commands.md"),
     ("4-دليل-استكشاف-الأعطال", "دليل استكشاف الأعطال", "من السؤال إلى القرار", None),
+    ("6-دليل-التركيز-في-DMZ", "دليل التركيز في منطقة DMZ", "محلي أم على الإنترنت، والجداران، وجدار التطبيقات، وكشف التسلل", "§20"),
 ]
 
 
@@ -182,9 +185,33 @@ def troubleshooting_md() -> str:
     return intro + "\n" + body
 
 
+def dmz_md() -> str:
+    """§20 of the install guide (deployment in a DMZ), its headings one level up."""
+    text = (ROOT / "docs/install-guide.md").read_text(encoding="utf-8")
+    m = re.search(r"^## 20\. .*$", text, re.M)
+    if not m:
+        sys.exit("docs/install-guide.md: §20 not found")
+    body = text[m.start():]
+    nxt = re.search(r"^## (?!20\.)", body[3:], re.M)
+    if nxt:
+        body = body[: nxt.start() + 3]
+    lines = body.splitlines()
+    title = re.sub(r"^## 20\.\s*", "", lines[0])
+    body = re.sub(r"^(#{3,6}) ", lambda h: "#" * (len(h[1]) - 1) + " ", "\n".join(lines[1:]), flags=re.M)
+    intro = (
+        f"# {title}\n\n"
+        "**دليل التركيز في DMZ.** هو القسم 20 من `docs/install-guide.md` كما هو، يُؤخذ منه عند كل بناء للأدلة. الإشارات بالعلامة § "
+        "إلى أقسام `install-guide.md`، وأرقام الفقرات (20.1، 20.2...) هي أرقامها هناك. الخطوات نفسها مختصرة في المرحلة 17 من "
+        "دليل الإجراءات، وأوامرها في المرحلة 19 من مرجع الأوامر، وأعطالها في الحالة 19.12 من دليل استكشاف الأعطال.\n"
+    )
+    return intro + "\n" + body
+
+
 def source(md_name: str | None) -> str:
     if md_name is None:
         text = troubleshooting_md()
+    elif md_name == "§20":
+        text = dmz_md()
     else:
         text = (SRC / md_name).read_text(encoding="utf-8")
         text = text.replace("<!-- generated:services -->", services_table())
@@ -194,7 +221,7 @@ def source(md_name: str | None) -> str:
         url = m[2]
         if re.match(r"https?://|#|mailto:", url):
             return m[0]
-        return f"[{m[1]}]({REPO}docs/{url})"
+        return f"[{m[1]}]({REPO}{posixpath.normpath('docs/' + url)})"
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, text)
 
 
@@ -246,7 +273,7 @@ ul, ol { padding-right: 22px; }
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>$title$</title><style>$css$</style></head><body>
-<section class="cover">$logo$<div class="kicker">ء-حماية · المنصة الوطنية · دليل التشغيل $number$ من 4</div>
+<section class="cover">$logo$<div class="kicker">ء-حماية · المنصة الوطنية · دليل التشغيل $number$ من $total$</div>
 <h1>$title$</h1><div class="sub">$subtitle$</div><div class="meta">$meta$</div></section>
 $toc$
 $body$
@@ -264,7 +291,7 @@ def build_html(md: Path, out: Path, number: int, title: str, subtitle: str, meta
     tpl = md.with_suffix(".tpl.html")
     css = CSS.replace("{fonts}", FONTS.as_uri())
     logo = f'<img src="{LOGO.as_uri()}" alt="">' if LOGO.exists() else ""
-    tpl.write_text(TEMPLATE.replace("$css$", css).replace("$logo$", logo).replace("$number$", str(number))
+    tpl.write_text(TEMPLATE.replace("$css$", css).replace("$logo$", logo).replace("$number$", str(number)).replace("$total$", str(max(int(g[0].split("-")[0]) for g in GUIDES)))
                    .replace("$subtitle$", subtitle).replace("$meta$", meta), encoding="utf-8")
     run(["pandoc", str(md), "-f", "gfm", "-t", "html5", "-s", "--toc", "--toc-depth=2", "--template", str(tpl),
          "--metadata", f"title={title}", "-o", str(out)])
@@ -348,12 +375,13 @@ NO_CARD = {
 def check() -> list[str]:
     """What makes the guides fall behind the repository: an install script, a service or a § the guides do not know."""
     errors: list[str] = []
-    guides = {name: (SRC / name).read_text(encoding="utf-8") for _, _, _, name in GUIDES if name}
+    guides = {name: (SRC / name).read_text(encoding="utf-8") for _, _, _, name in GUIDES if name and not name.startswith("§")}
     hand = "\n".join(guides.values())
     install = (ROOT / "docs/install-guide.md").read_text(encoding="utf-8")
     try:
         if "| 19." not in troubleshooting_md():
             errors.append("install-guide §19: no numbered case found for the index of guide 4")
+        dmz_md()
     except SystemExit as exc:
         errors.append(str(exc))
     for f in sorted((ROOT / "scripts/install").glob("[0-9][0-9]-*.sh")):
@@ -404,7 +432,8 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         ref = reference_docx(tmp)
-        for i, (slug, title, subtitle, md_name) in enumerate(GUIDES, 1):
+        for slug, title, subtitle, md_name in GUIDES:
+            i = int(slug.split("-")[0])  # the number of the guide is its file's (guide 5 comes from another pull request)
             md = tmp / f"{slug}.md"
             text = source(md_name)
             text = re.sub(r"^# .*\n", "", text, count=1)  # the title is on the cover

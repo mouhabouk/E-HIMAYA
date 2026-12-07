@@ -18,6 +18,8 @@
 | التقاط البريد في التطوير (المرحلة 5) | `axllent/mailpit:v1.31.6` | MIT |
 | محاكي Firebase وبوابة SMS في التطوير (`services/notify-sim`، **محاكاة**) | `python:3.12-slim` | — |
 | الوكيل العكسي و TLS (الإنتاج) وخادم ملفات لوحة التحكم والبوابة (المرحلة 5.5) | `caddy:2.11-alpine` (2.11.7) | Apache-2.0 |
+| بوابة DMZ: جدار تطبيقات الويب (`infra/dmz/Dockerfile`، الدليل §20.5) | Caddy 2.11 مع `coraza-caddy` v2.6.2 وقواعد OWASP CRS 4.25 مضمّنة | Apache-2.0 |
+| كشف التسلل على خادم DMZ (الدليل §20.6) | Suricata 7.0 (مستودع Ubuntu 24.04) بقواعد ET Open | GPL-2.0 (البرنامج)، القواعد بشروط ET Open |
 | خادم البث المباشر (المرحلة 6: WHIP/WHEP و RTSP و RTMP و HLS والتسجيل fMP4)، ويستعمله أيضا `stream-sim` | `bluenviron/mediamtx:1.21.2-ffmpeg` | MIT |
 | خدمة الرؤية الحاسوبية (`services/vision`، المرحلة 6) | `python:3.12-slim` | PSF |
 | المقسم الهاتفي (`services/telephony`، المرحلة 7) | Asterisk 22.11.0 LTS مبني من المصدر (SHA-256 `3bd5ee04…4d94`) مع pjproject 2.17، على `ubuntu:26.04` | GPL-2.0 (عملية مستقلة، تتصل بها الخلفية عبر HTTP و WebSocket فقط) |

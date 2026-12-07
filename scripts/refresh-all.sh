@@ -21,7 +21,7 @@
 #                             the approved guide to build and run the system from zero: the install steps, the phases,
 #                             every tool with its version, licence, cost and download link, then the commands of the install
 #                             guides (scripts/guide/build.py)
-#   operator-guides/          the four operator guides of the national platform, each in PDF and Word: procedures from day
+#   operator-guides/          the operator guides of the national platform (four, and the DMZ guide from §20), each in PDF and Word: procedures from day
 #                             one to the platform in service, the system (glossary and one card per component), the
 #                             commands of every phase, and troubleshooting (§19 of the install guide, taken as it is)
 #                             (scripts/operator_guides/build.py, sources in docs/operator-guides/)

@@ -1,0 +1,15 @@
+#!/usr/sbin/nft -f
+# ء-حماية / e-Himaya — DMZ host: relay of live video media (WebRTC, UDP 8189) to the internal server, §20.7.
+# Only when phones on the internet stream live video. Installed by: WEBRTC_RELAY=1 scripts/install/18-dmz-edge.sh edge
+# @INNER_IP@ and @DMZ_IF@ are replaced by the script. The source is rewritten to the DMZ host (masquerade) so the
+# answer of the internal server comes back through the DMZ, never straight to the internet.
+table ip ehimaya_relay {
+  chain prerouting {
+    type nat hook prerouting priority dstnat; policy accept;
+    iifname "@DMZ_IF@" udp dport 8189 dnat to @INNER_IP@:8189
+  }
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    ip daddr @INNER_IP@ udp dport 8189 masquerade
+  }
+}

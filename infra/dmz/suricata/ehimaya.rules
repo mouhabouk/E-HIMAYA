@@ -1,0 +1,9 @@
+# ء-حماية / e-Himaya — DMZ host rules (docs/install-guide.md §20.6). sid 9900001-9900099.
+# The DMZ host only ever opens HTTPS to the internal server: any other port towards it is lateral movement.
+alert tcp $DMZ_HOST any -> $INNER_SERVER ![443,8189] (msg:"EHIMAYA DMZ host opens a non-HTTPS port on the internal server"; flow:to_server; flags:S; classtype:policy-violation; sid:9900001; rev:1;)
+# SSH reaches the DMZ host only from the management network / VPN.
+alert tcp !$ADMIN_NET any -> $DMZ_HOST 22 (msg:"EHIMAYA SSH to the DMZ host from outside the management network"; flow:to_server; flags:S; classtype:attempted-admin; sid:9900002; rev:1;)
+# The DMZ host never starts a connection to the internet except HTTPS, HTTP, DNS and NTP.
+alert tcp $DMZ_HOST any -> $EXTERNAL_NET ![80,443,53] (msg:"EHIMAYA DMZ host opens an unexpected outbound port"; flow:to_server; flags:S; classtype:policy-violation; sid:9900003; rev:1;)
+# HTTPS is encrypted up to Caddy: the content of requests is checked by the WAF (Coraza), not here. Suricata watches
+# the network: scans, known exploits on clear ports, and the three policy breaches above.
