@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The citizen app's name under its icon (Yamen, 2026-12-07); the staff and partner apps set their own. -->
     <string name="app_name">ء-حماية مواطن</string>
     <!-- Phase B2: app shortcuts (res/xml/shortcuts.xml). -->
     <string name="shortcut_call_short">اتصل بـ 198</string>

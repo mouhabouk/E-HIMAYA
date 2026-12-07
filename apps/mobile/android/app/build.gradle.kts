@@ -17,6 +17,8 @@ val releaseKey = Properties().apply {
 }
 
 android {
+    // The code namespace (Kotlin package, `tn.ehimaya.app/device` channel) stays as it is; the citizen app's
+    // installed id is `tn.ehimaya.citoyen` (Yamen, 2026-12-07), set below.
     namespace = "tn.ehimaya.app"
     // flutter_local_notifications 23 and androidx.core 1.19 compile against Android API 37 (targetSdk unchanged).
     compileSdk = 37
