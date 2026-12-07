@@ -71,7 +71,7 @@ PLACES: dict[Place, tuple[str, tuple[Role, ...]]] = {
 }
 
 
-class BoardOut(BaseModel):
+class MonitoringBoardOut(BaseModel):
     uid: str
     name_ar: str
     name_fr: str
@@ -83,12 +83,12 @@ class BoardOut(BaseModel):
 class Frames(BaseModel):
     # The public address of Grafana (GRAFANA_PUBLIC_URL); None while Grafana is not set up.
     url: str | None
-    boards: list[BoardOut]
+    boards: list[MonitoringBoardOut]
 
 
-def _out(board: Board) -> BoardOut:
+def _out(board: Board) -> MonitoringBoardOut:
     ar, fr, en = board.names
-    return BoardOut(uid=board.uid, name_ar=ar, name_fr=fr, name_en=en, path=f"/d/{board.uid}/{board.uid}")
+    return MonitoringBoardOut(uid=board.uid, name_ar=ar, name_fr=fr, name_en=en, path=f"/d/{board.uid}/{board.uid}")
 
 
 def frames(place: Place) -> Frames:

@@ -7812,6 +7812,96 @@
         "title": "BinRow",
         "type": "object"
       },
+      "BoardOut": {
+        "properties": {
+          "cards_balance": {
+            "title": "Cards Balance",
+            "type": "number"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "gouvernorat_code": {
+            "title": "Gouvernorat Code",
+            "type": "integer"
+          },
+          "interventions": {
+            "title": "Interventions",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "month",
+              "year",
+              "range"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "km_gps": {
+            "title": "Km Gps",
+            "type": "integer"
+          },
+          "km_written": {
+            "title": "Km Written",
+            "type": "integer"
+          },
+          "litres": {
+            "title": "Litres",
+            "type": "number"
+          },
+          "low_dt": {
+            "default": 50.0,
+            "title": "Low Dt",
+            "type": "number"
+          },
+          "main": {
+            "$ref": "#/components/schemas/MainOut"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthLine"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/app__modules__tracking__cards_router__CardRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "spent": {
+            "title": "Spent",
+            "type": "number"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gouvernorat_code",
+          "start",
+          "end",
+          "kind",
+          "main",
+          "rows",
+          "spent",
+          "litres",
+          "cards_balance",
+          "interventions",
+          "km_gps",
+          "km_written",
+          "months"
+        ],
+        "title": "BoardOut",
+        "type": "object"
+      },
       "BoardRow": {
         "properties": {
           "code": {
@@ -31357,7 +31447,7 @@
         "properties": {
           "boards": {
             "items": {
-              "$ref": "#/components/schemas/app__modules__monitoring__router__BoardOut"
+              "$ref": "#/components/schemas/MonitoringBoardOut"
             },
             "title": "Boards",
             "type": "array"
@@ -43788,6 +43878,39 @@
           "today"
         ],
         "title": "MonitorOut",
+        "type": "object"
+      },
+      "MonitoringBoardOut": {
+        "properties": {
+          "name_ar": {
+            "title": "Name Ar",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_fr": {
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "name_ar",
+          "name_fr",
+          "name_en",
+          "path"
+        ],
+        "title": "MonitoringBoardOut",
         "type": "object"
       },
       "MonthLine": {
@@ -93028,39 +93151,6 @@
         "title": "DecisionIn",
         "type": "object"
       },
-      "app__modules__monitoring__router__BoardOut": {
-        "properties": {
-          "name_ar": {
-            "title": "Name Ar",
-            "type": "string"
-          },
-          "name_en": {
-            "title": "Name En",
-            "type": "string"
-          },
-          "name_fr": {
-            "title": "Name Fr",
-            "type": "string"
-          },
-          "path": {
-            "title": "Path",
-            "type": "string"
-          },
-          "uid": {
-            "title": "Uid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "uid",
-          "name_ar",
-          "name_fr",
-          "name_en",
-          "path"
-        ],
-        "title": "BoardOut",
-        "type": "object"
-      },
       "app__modules__notify__schemas__Area": {
         "properties": {
           "delegation_ids": {
@@ -107891,96 +107981,6 @@
           }
         },
         "title": "LinkIn",
-        "type": "object"
-      },
-      "app__modules__tracking__cards_router__BoardOut": {
-        "properties": {
-          "cards_balance": {
-            "title": "Cards Balance",
-            "type": "number"
-          },
-          "end": {
-            "format": "date",
-            "title": "End",
-            "type": "string"
-          },
-          "gouvernorat_code": {
-            "title": "Gouvernorat Code",
-            "type": "integer"
-          },
-          "interventions": {
-            "title": "Interventions",
-            "type": "integer"
-          },
-          "kind": {
-            "enum": [
-              "month",
-              "year",
-              "range"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "km_gps": {
-            "title": "Km Gps",
-            "type": "integer"
-          },
-          "km_written": {
-            "title": "Km Written",
-            "type": "integer"
-          },
-          "litres": {
-            "title": "Litres",
-            "type": "number"
-          },
-          "low_dt": {
-            "default": 50.0,
-            "title": "Low Dt",
-            "type": "number"
-          },
-          "main": {
-            "$ref": "#/components/schemas/MainOut"
-          },
-          "months": {
-            "items": {
-              "$ref": "#/components/schemas/MonthLine"
-            },
-            "title": "Months",
-            "type": "array"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/app__modules__tracking__cards_router__CardRow"
-            },
-            "title": "Rows",
-            "type": "array"
-          },
-          "spent": {
-            "title": "Spent",
-            "type": "number"
-          },
-          "start": {
-            "format": "date",
-            "title": "Start",
-            "type": "string"
-          }
-        },
-        "required": [
-          "gouvernorat_code",
-          "start",
-          "end",
-          "kind",
-          "main",
-          "rows",
-          "spent",
-          "litres",
-          "cards_balance",
-          "interventions",
-          "km_gps",
-          "km_written",
-          "months"
-        ],
-        "title": "BoardOut",
         "type": "object"
       },
       "app__modules__tracking__cards_router__CancelIn": {
@@ -192774,7 +192774,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__tracking__cards_router__BoardOut"
+                  "$ref": "#/components/schemas/BoardOut"
                 }
               }
             },
