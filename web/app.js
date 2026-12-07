@@ -69,6 +69,9 @@
     sf_key: 'مفتاح أمان', keys: 'مفاتيح الأمان', keysSub: 'مفتاح مادي (USB أو NFC) أو بصمة الجهاز: لا يقبل إلا عنوان المنظومة الحقيقي، فلا تخدعه صفحة مزيفة، ولا يُنسخ رمزه. سجّل مفتاحين: واحد للاستعمال وواحد احتياطي في مكان آمن.',
     useKey: 'استعمل مفتاح الأمان', keyPrompt: 'أدخل مفتاح الأمان في الجهاز أو قرّبه، ثم المسه حين يومض', keyAdd: 'تسجيل مفتاح', keyName: 'اسم المفتاح (مثل: مفتاح المكتب)', keyRemoveQ: 'لن يفتح هذا المفتاح الحساب بعد الآن.',
     keyOther: 'أو أدخل رمز التطبيق أو رمزا احتياطيا', keyInstead: 'أو سجّل مفتاح أمان بدل التطبيق', noKeySupport: 'هذا المتصفح لا يدعم مفاتيح الأمان', keyCancelled: 'أُلغي طلب المفتاح أو انتهت مهلته', lastUsed: 'آخر استعمال', keyWhen: 'تاريخ التسجيل',
+    evT: 'طابور الأحداث', evSub: 'كل حدث يُكتب مع التغيير نفسه، ويُسلَّم بعده بثوان إلى الأنظمة المشتركة فيه. المشترك الذي يتعطل لا يمسّ التغيير ولا غيره: يُعاد بعد 30 ثانية ثم دقيقة ثم 2 و4 و8، ثم يُعزل هنا لتعيد إرساله.',
+    evSubs: 'الاشتراكات', evTopic: 'الموضوع', evFn: 'الدالة', evFailing: 'تسليمات متعثرة', evLatest: 'آخر الأحداث', evRetry: 'إعادة الإرسال', evNow: 'تسليم الآن', evAttempts: 'المحاولات', evError: 'الخطأ',
+    ev_pending: 'في الانتظار', ev_done: 'سُلّم', ev_failed: 'متعثر', evRecord: 'السجل', evSys: 'النظام',
     reset2Q: 'يعود الحساب إلى الرمز بالبريد أو الرسائل، ثم يُفعّل تطبيقا جديدا إن كان إلزاميا. تُحذف مفاتيح أمانه وتُغلق جلساته.', logins: 'سجل الدخول', step: 'المرحلة', result: 'النتيجة', ip: 'العنوان', method: 'الطريقة' });
   Object.assign(W.fr, { appCode: "Saisissez le code affiché par l'application d'authentification", useRecovery: 'Utiliser un code de secours', recoveryCode: 'Code de secours (ex. ABCD-EF23)',
     sso: 'Se connecter via', or: 'ou', enrollT: "Activer l'application d'authentification", enrollSub: "Votre compte exige un code d'une application sur le téléphone (Google Authenticator, Microsoft Authenticator, FreeOTP). Scannez le code, puis saisissez le nombre affiché.",
@@ -81,6 +84,9 @@
     sf_key: 'Clé de sécurité', keys: 'Clés de sécurité', keysSub: "Clé physique (USB ou NFC) ou empreinte de l'appareil : elle ne répond qu'à la vraie adresse de la plateforme, aucune fausse page ne la trompe et son code ne se copie pas. Enregistrez-en deux : une en usage, une de secours en lieu sûr.",
     useKey: 'Utiliser la clé de sécurité', keyPrompt: "Insérez ou approchez la clé de sécurité, puis touchez-la quand elle clignote", keyAdd: 'Enregistrer une clé', keyName: 'Nom de la clé (ex. clé du bureau)', keyRemoveQ: "Cette clé n'ouvrira plus le compte.",
     keyOther: "Ou saisir le code de l'application ou un code de secours", keyInstead: "Ou enregistrer une clé de sécurité à la place de l'application", noKeySupport: 'Ce navigateur ne prend pas en charge les clés de sécurité', keyCancelled: 'Demande de clé annulée ou expirée', lastUsed: 'Dernière utilisation', keyWhen: 'Enregistrée le',
+    evT: "File d'événements", evSub: "Chaque événement s'écrit avec le changement même et se livre quelques secondes après aux systèmes abonnés. Un abonné en panne ne touche ni le changement ni les autres : il est réessayé après 30 s, puis 1, 2, 4 et 8 min, puis mis de côté ici pour que vous le renvoyiez.",
+    evSubs: 'Abonnements', evTopic: 'Sujet', evFn: 'Fonction', evFailing: 'Livraisons en échec', evLatest: 'Derniers événements', evRetry: 'Renvoyer', evNow: 'Livrer maintenant', evAttempts: 'Essais', evError: 'Erreur',
+    ev_pending: 'En attente', ev_done: 'Livré', ev_failed: 'En échec', evRecord: 'Fiche', evSys: 'Système',
     reset2Q: "Le compte revient au code par e-mail ou SMS, puis active une nouvelle application si elle est obligatoire. Ses clés de sécurité sont supprimées et ses sessions fermées.", logins: 'Journal des connexions', step: 'Étape', result: 'Résultat', ip: 'Adresse', method: 'Méthode' });
   Object.assign(W.en, { appCode: 'Enter the code shown now in your authenticator app', useRecovery: 'Use a recovery code', recoveryCode: 'Recovery code (e.g. ABCD-EF23)',
     sso: 'Sign in with', or: 'or', enrollT: 'Set up the authenticator app', enrollSub: 'Your account needs a code from an app on your phone (Google Authenticator, Microsoft Authenticator, FreeOTP). Scan the code with the app, then enter the number it shows.',
@@ -93,6 +99,9 @@
     sf_key: 'Security key', keys: 'Security keys', keysSub: "A physical key (USB or NFC) or the device's fingerprint: it answers only the platform's real address, so no fake page fools it, and its code cannot be copied. Register two: one in use, one spare kept somewhere safe.",
     useKey: 'Use the security key', keyPrompt: 'Insert or tap the security key, then touch it when it blinks', keyAdd: 'Register a key', keyName: 'Key name (e.g. office key)', keyRemoveQ: 'This key will no longer open the account.',
     keyOther: 'Or enter the app code or a recovery code', keyInstead: 'Or register a security key instead of the app', noKeySupport: 'This browser does not support security keys', keyCancelled: 'The key request was cancelled or timed out', lastUsed: 'Last used', keyWhen: 'Registered',
+    evT: 'Event queue', evSub: 'Each event is written with the change itself and delivered a few seconds later to the systems that subscribe. A failing subscriber touches neither the change nor the others: it is retried after 30 s, then 1, 2, 4 and 8 minutes, then set aside here for you to send again.',
+    evSubs: 'Subscriptions', evTopic: 'Topic', evFn: 'Function', evFailing: 'Failing deliveries', evLatest: 'Latest events', evRetry: 'Send again', evNow: 'Deliver now', evAttempts: 'Attempts', evError: 'Error',
+    ev_pending: 'Pending', ev_done: 'Delivered', ev_failed: 'Failed', evRecord: 'Record', evSys: 'System',
     reset2Q: 'The account goes back to the code by e-mail or SMS, then sets up a new app if it must. Its security keys are removed and its sessions closed.', logins: 'Sign-in log', step: 'Step', result: 'Result', ip: 'Address', method: 'Method' });
   Object.assign(W.ar, { audit: 'سجل التدقيق', auditSub: 'كل إنشاء وتعديل وحذف في كل نظام: من، متى، من أين، والقيمة قبل وبعد. الحقول المشفرة تظهر «•••» فقط.',
     verify: 'التحقق من السلسلة', chainOk: 'السلسلة سليمة', grants: 'الدخول الاستثنائي المؤقت', grantsSub: 'أنظمة (وغرفة) لحساب لبضع ساعات، بسبب مكتوب: تُفتح فورا وتنتهي وحدها، وكل خطوة في سجل التدقيق', grantWho: 'الحساب', grantApps: 'الأنظمة', grantRoom: 'الغرفة', grantHours: 'المدة (ساعات، حتى 72)', grantReason: 'السبب', grantGive: 'منح', revoke: 'سحب', revokeQ: 'يُغلق هذا الدخول فورا.', g_active: 'جارٍ', g_ended: 'انتهى', g_revoked: 'سُحب', grantUntil: 'حتى', grantBy: 'منحه', grantBanner: 'دخول استثنائي مؤقت', noRoom: 'غرفته', linkedRO: 'نسخة من المنصة المندمجة: تتغير هناك وتصل هنا بالتزامن. الملاحظات والمرفقات محلية', chainBad: 'السلسلة مكسورة عند السطر', lines: 'سطر', head: 'رأس السلسلة', allSystems: 'كل الأنظمة',
@@ -438,6 +447,7 @@
     if (app.key === 'settings') m.push({ href: '#/users', label: t('users'), on: cur === '_users' });
     if (app.key === 'settings') m.push({ href: '#/security', label: t('security'), on: cur === '_security' });
     if (app.key === 'settings') m.push({ href: '#/audit', label: t('audit'), on: cur === '_audit' });
+    if (app.key === 'settings' && S.session.user.is_admin) m.push({ href: '#/events', label: t('evT'), on: cur === '_events' });
     return m;
   }
   async function viewApp(key, model, rid) {
@@ -823,6 +833,30 @@
     })));
   }
 
+  // ------------------------------------------------------------------ the queue of events between the systems (administrator)
+  async function viewEvents() {
+    S.apps = await api('/api/apps');
+    const app = S.apps.find((a) => a.key === 'settings');
+    root.innerHTML = topbar({ app, menus: appMenus(app, '_events') }) + '<main></main>'; wireTop();
+    const st = await api('/api/events?limit=100'), main = $('main');
+    const sys = (k) => esc(nm((S.apps.find((x) => x.key === k) || { name: k }).name));
+    const when = (v) => `<bdi dir="ltr">${esc(String(v || '').replace('T', ' ').slice(0, 19))}</bdi>`;
+    const pill = (s) => `<span class="pill ${s === 'done' ? 'ok' : s === 'failed' ? 'bad' : 'warn'}">${t('ev_' + s)}</span>`;
+    main.innerHTML = `<div class="cp"><div class="crumbs">${t('evT')}</div><div class="row"><button class="btn" id="evNow">${t('evNow')}</button></div></div>
+      <p class="sub">${t('evSub')}</p>
+      <div class="kpis" style="margin-bottom:14px">${['pending', 'done', 'failed'].map((k) => `<div class="card pad"><div class="sub">${t('ev_' + k)}</div><b style="font-size:1.6rem">${st.counts[k] || 0}</b></div>`).join('')}</div>
+      <h2>${t('evSubs')}</h2><div class="card scroll" style="margin-bottom:14px"><table class="tbl"><thead><tr><th>${t('evSys')}</th><th>${t('evTopic')}</th><th>${t('evFn')}</th></tr></thead><tbody>
+      ${st.subscriptions.map((x) => `<tr><td>${sys(x.addon)}</td><td dir="ltr" style="text-align:right"><code>${esc(x.topic)}</code></td><td dir="ltr" style="text-align:right"><code>${esc(x.function)}</code></td></tr>`).join('') || '<tr><td colspan="3" class="sub">—</td></tr>'}</tbody></table></div>
+      <h2>${t('evFailing')}</h2><div class="card scroll" style="margin-bottom:14px"><table class="tbl"><thead><tr><th>⌚</th><th>${t('evTopic')}</th><th>${t('evSys')}</th><th>${t('evAttempts')}</th><th>${t('evError')}</th><th></th></tr></thead><tbody>
+      ${st.failing.map((x) => `<tr><td>${when(x.event_at)}</td><td dir="ltr" style="text-align:right"><code>${esc(x.topic)}</code> #${esc(x.res_id ?? '')}</td><td>${sys(x.addon)}</td><td>${pill(x.state)} ${x.attempts}</td>
+        <td dir="ltr" style="max-width:420px;text-align:right"><small>${esc(x.error || '')}</small></td><td>${x.state === 'failed' ? `<button class="btn" data-retry="${x.id}">${t('evRetry')}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="sub">—</td></tr>'}</tbody></table></div>
+      <h2>${t('evLatest')}</h2><div class="card scroll"><table class="tbl"><thead><tr><th>⌚</th><th>${t('evTopic')}</th><th>${t('evRecord')}</th><th>${t('evSys')}</th></tr></thead><tbody>
+      ${st.latest.map((e) => `<tr><td>${when(e.at)}</td><td dir="ltr" style="text-align:right"><code>${esc(e.topic)}</code></td><td dir="ltr" style="text-align:right">${e.res_id ? `<a href="#/app/${esc(e.topic.split('.')[0])}/${esc(e.model)}/${e.res_id}">#${e.res_id}</a>` : '—'}</td>
+        <td>${e.deliveries.map((d) => `${sys(d.addon)} ${pill(d.state)}`).join(' ')}</td></tr>`).join('') || '<tr><td colspan="4" class="sub">—</td></tr>'}</tbody></table></div>`;
+    $('#evNow').onclick = () => busy($('#evNow'), async () => { await api('/api/events/dispatch', { method: 'POST' }); toast(t('saved')); viewEvents(); });
+    main.querySelectorAll('[data-retry]').forEach((b) => (b.onclick = () => busy(b, async () => { await api(`/api/events/deliveries/${b.dataset.retry}/retry`, { method: 'POST' }); toast(t('saved')); viewEvents(); })));
+  }
+
   // ------------------------------------------------------------------ the audit log of the changes (administrator)
   async function viewAudit() {
     S.apps = await api('/api/apps');
@@ -881,6 +915,7 @@
       if (h[0] === 'users') return await viewUsers();
       if (h[0] === 'security') return await viewSecurity();
       if (h[0] === 'keys') return await viewKeys();
+      if (h[0] === 'events') return await viewEvents();
       if (h[0] === 'audit') return await viewAudit();
       if (h[0] === 'app') return await viewApp(h[1], h[2], h[3]);
       return await viewHome();

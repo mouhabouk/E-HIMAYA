@@ -1042,6 +1042,31 @@ def crons(_=Depends(admin)):
              "stopped": P.setting(f"cron.{cr['name']}.stopped", False)} for cr in P.crons()]
 
 
+@app.get("/api/events")
+def events_state(limit: int = 100, _=Depends(admin)):
+    from ehimaya import events
+    out = events.state(P, min(limit, 500))
+    for k in ("failing", "latest"):
+        out[k] = [{a: jsonable(b) for a, b in x.items()} for x in out[k]]
+    return out
+
+
+@app.post("/api/events/dispatch")
+def events_dispatch(_=Depends(admin)):
+    from ehimaya import events
+    return events.dispatch(P)
+
+
+@app.post("/api/events/deliveries/{did}/retry")
+def events_retry(did: int, u=Depends(admin)):
+    from ehimaya import events
+    try:
+        events.retry(P, did, u.login)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return {"ok": True}
+
+
 @app.post("/api/admin/crons/run")
 def run_crons(_=Depends(admin)):
     return P.run_crons(force=True)
@@ -1060,6 +1085,21 @@ def _cron_loop():
             except Exception:  # noqa: BLE001 (the loop must outlive one bad run)
                 pass
     threading.Thread(target=loop, name="ehimaya-cron", daemon=True).start()
+
+    def deliver():  # the queue of events between the systems (ehimaya.events): a few seconds after the change
+        from ehimaya import events
+        n = 0
+        while True:
+            time.sleep(int(os.environ.get("EH_EVENTS_EVERY", "5")))
+            try:
+                P.follow(every=0)
+                events.dispatch(P)
+                n += 1
+                if n % 720 == 0:  # about every hour
+                    events.prune(P)
+            except Exception:  # noqa: BLE001
+                pass
+    threading.Thread(target=deliver, name="ehimaya-events", daemon=True).start()
 
 
 if os.environ.get("EH_CRON", "1") == "1" and not os.environ.get("PYTEST_CURRENT_TEST"):

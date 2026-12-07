@@ -188,7 +188,7 @@ class KnowledgeTest(unittest.TestCase):
         shutil.rmtree(src)
         shutil.move(keep, src)
         publish(self.w.dev)
-        P.approve("knowledge", "2.0.1", "Yamen")
+        P.approve("knowledge", "2.1.0", "Yamen")
         P.update("knowledge", "t")
         e = self.records("entry")
         self.assertEqual([(r["title"], r["status"], r["published_version"]) for r in e], [("فيضانات نابل 2018", "published", 1)])
