@@ -20,6 +20,10 @@ on:
         description: SMS reporting number (empty hides the SMS button)
         required: false
         default: ''
+      trust_user_ca:
+        description: On-premises server signed by an internal certificate authority (the phones install it)
+        type: boolean
+        default: false
   push:
     tags: ['v*']
 
@@ -44,6 +48,7 @@ jobs:
       API_BASE_URL: ${{ inputs.api_base_url || vars.API_BASE_URL || 'https://api.ehimaya.tn' }}
       AUTH_BASE_URL: ${{ inputs.auth_base_url || vars.AUTH_BASE_URL || 'https://auth.ehimaya.tn' }}
       SMS_NUMBER: ${{ inputs.sms_number || vars.SMS_REPORT_NUMBER || '' }}
+      EHIMAYA_TRUST_USER_CA: ${{ inputs.trust_user_ca && 'true' || vars.TRUST_USER_CA || 'false' }}
       FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
       FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
       FIREBASE_STAFF_APP_ID: ${{ secrets.FIREBASE_STAFF_APP_ID }}

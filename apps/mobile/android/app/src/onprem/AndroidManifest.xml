@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- On-premises release builds only (EHIMAYA_TRUST_USER_CA=true, build.gradle.kts): the platform's servers are
+         signed by the organisation's own certificate authority, installed on the phones by their administrator. -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>

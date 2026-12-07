@@ -88,6 +88,16 @@ android {
         }
     }
 
+    // On-premises servers (Yamen 2026-12-07): a platform installed inside an organisation signs its addresses with the
+    // organisation's own certificate authority. EHIMAYA_TRUST_USER_CA=true at build time makes the release accept the
+    // authorities installed on the phone (src/onprem); without it, Android's own authorities alone, as before.
+    if (System.getenv("EHIMAYA_TRUST_USER_CA") == "true") {
+        sourceSets.getByName("release") {
+            manifest.srcFile("src/onprem/AndroidManifest.xml")
+            res.srcDir("src/onprem/res")
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
