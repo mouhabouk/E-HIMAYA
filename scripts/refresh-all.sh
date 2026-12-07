@@ -26,6 +26,11 @@
 #                             commands of every phase, and troubleshooting (§19 of the install guide, taken as it is),
 #                             the committee demonstration on a personal laptop, and the DMZ deployment (§20)
 #                             (scripts/operator_guides/build.py, sources in docs/operator-guides/)
+#   user-guides/             the user guides, each in PDF and Word: one per role of the code (27) and one per party
+#                             that uses the system (citizen, institution, inspector, commander, committees, operations
+#                             room, partners, services, administration, oversight); each role's screens, tabs and buttons
+#                             are read from the permissions catalogue, with the atlas screenshots when the atlas ran
+#                             (scripts/user_guides/build.py, sources in docs/user-guides/)
 #   sim-guide.html            the guide to the [SIM] data and how each item becomes real, with what is still [SIM] in
 #                             the database (scripts/sim_guide/build.py); docs/sql/sim-guide.md is rewritten with it
 #
@@ -72,6 +77,9 @@ python3 "$ROOT/scripts/sim_guide/build.py" --check
 echo "0/6 operator guides: every install script, service and § is known to them"
 python3 "$ROOT/scripts/operator_guides/build.py" --check
 
+echo "0/6 user guides: every role of the code has its guide"
+python3 "$ROOT/scripts/user_guides/build.py" --check
+
 echo "1/6 backend dump"
 (cd "$ROOT/services/api" && "$PY" ../../scripts/ui_reference/backend_dump.py >"$OUT/backend.json")
 
@@ -116,4 +124,7 @@ if [ -f "$OUT/atlas/index.html" ]; then
   node "$ROOT/scripts/atlas/atlas-pptx.mjs" "$OUT/atlas" "$OUT/atlas.pptx"
   DECK_SETS=day node "$ROOT/scripts/atlas/atlas-pptx.mjs" "$OUT/atlas" "$OUT/atlas-day.pptx"
 fi
+echo "8/8 user guides: one per role and one per party (PDF and Word), screens from the permissions catalogue"
+(cd "$ROOT/services/api" && "$PY" ../../scripts/user_guides/screens.py)
+python3 "$ROOT/scripts/user_guides/build.py" "$OUT" --shots "$OUT/atlas/shots"
 echo "done → $OUT"
