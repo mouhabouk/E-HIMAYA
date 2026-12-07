@@ -1,7 +1,9 @@
 # العرض أمام اللجنة: حاسوب واحد وهاتفان دون إنترنت
 
 النقطة 16 من حوصلة المراجعة (المرحلة D). كل ما يُعرض يعمل على حاسوب واحد في شبكة Wi-Fi مغلقة، والهاتفان يتصلان
-به وحده. لا يخرج أي معطى من الحاسوب: الإشعارات والرسائل القصيرة والبريد تمرّ بالمحاكيات المحلية، وكل شاشة تحمل
+به وحده. على حاسوب شخصي بنظام Windows (8 غ.ب ذاكرة مثلا) يُتبع دليل التشغيل الخامس
+[`operator-guides/05-laptop-demo.md`](operator-guides/05-laptop-demo.md): WSL والشبكة المعكوسة، المفاتيح، الجدار الناري،
+وجدول الساعة الأخيرة. لا يخرج أي معطى من الحاسوب: الإشعارات والرسائل القصيرة والبريد تمرّ بالمحاكيات المحلية، وكل شاشة تحمل
 الشريط الكهرماني «تدريب»، وكل معطى مصطنع يحمل [SIM].
 
 ## 1. ما يلزم
@@ -28,9 +30,12 @@
    الفريق `SIM001` (صالح 72 ساعة، يُجدَّد بإعادة الأمر).
 5. **الشهادة:** `scripts/demo.sh ca` يكتب `demo-ca.crt`؛ تُثبَّت على كل هاتف (الإعدادات › الأمان › تثبيت شهادة ›
    شهادة CA) ثم على المتصفح إن لزم.
-6. **التطبيقان:** يُبنيان بعناوين العرض، دون Firebase (الإشعارات من المحاكي):
+6. **التطبيقان:** يُبنيان بعناوين العرض، دون Firebase (الإشعارات من المحاكي)، ويقبلان شهادة العرض المثبتة على الهاتف.
+   دون أي أداة على الحاسوب: مهمة APK على GitHub (`install-guide.md` §14.4) بالحقول `trust_user_ca` و
+   `push_simulator_url=https://push.ehimaya.demo` (الدليل الخامس، القسم 11). أو محليا بـ Flutter:
 
 ```bash
+export EHIMAYA_TRUST_USER_CA=true   # release builds accept the demo CA installed on the phone
 flutter build apk --flavor citizen \
   --dart-define=API_BASE_URL=https://api.ehimaya.demo \
   --dart-define=TUS_URL=https://api.ehimaya.demo/api/v1/uploads/ \
@@ -139,4 +144,4 @@ flutter build apk --flavor staff -t lib/main_staff.dart \
 
 ## 7. بعد العرض
 
-`scripts/demo.sh down` يوقف كل شيء ويحفظ المعطيات. `scripts/demo.sh down --volumes` يمحوها لتمرين نظيف.
+`scripts/demo.sh down` يوقف كل شيء ويحفظ المعطيات، و`scripts/demo.sh start` يعيد التشغيل دون بناء ولا إنترنت. `scripts/demo.sh down --volumes` يمحوها لتمرين نظيف.
