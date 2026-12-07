@@ -66,7 +66,10 @@
     idpIssuer: 'عنوان المزوّد (issuer)', idpClient: 'معرّف المنظومة لدى المزوّد', idpLabel: 'اسمه على شاشة الدخول', idpSecret: 'السر على الخادم (EH_OIDC_CLIENT_SECRET)', idpRedirect: 'عنوان العودة',
     idpNote: 'عند التفعيل يدخل كل الحسابات عبر المزوّد، ويبقى للمدير الدخول بكلمة المرور والتطبيق إن تعطل المزوّد.', present: 'موجود', absent: 'غير موجود',
     sf: 'المصادقة', sf_app: 'التطبيق', sf_none: 'لم يُفعَّل', sf_pending: 'قيد التفعيل', required: 'إلزامي', locked: 'موقوف', unlock: 'فتح', reset2: 'إعادة تهيئة التطبيق', recLeft: 'رموز احتياطية',
-    reset2Q: 'يعود الحساب إلى الرمز بالبريد أو الرسائل، ثم يُفعّل تطبيقا جديدا إن كان إلزاميا. تُغلق جلساته.', logins: 'سجل الدخول', step: 'المرحلة', result: 'النتيجة', ip: 'العنوان', method: 'الطريقة' });
+    sf_key: 'مفتاح أمان', keys: 'مفاتيح الأمان', keysSub: 'مفتاح مادي (USB أو NFC) أو بصمة الجهاز: لا يقبل إلا عنوان المنظومة الحقيقي، فلا تخدعه صفحة مزيفة، ولا يُنسخ رمزه. سجّل مفتاحين: واحد للاستعمال وواحد احتياطي في مكان آمن.',
+    useKey: 'استعمل مفتاح الأمان', keyPrompt: 'أدخل مفتاح الأمان في الجهاز أو قرّبه، ثم المسه حين يومض', keyAdd: 'تسجيل مفتاح', keyName: 'اسم المفتاح (مثل: مفتاح المكتب)', keyRemoveQ: 'لن يفتح هذا المفتاح الحساب بعد الآن.',
+    keyOther: 'أو أدخل رمز التطبيق أو رمزا احتياطيا', keyInstead: 'أو سجّل مفتاح أمان بدل التطبيق', noKeySupport: 'هذا المتصفح لا يدعم مفاتيح الأمان', keyCancelled: 'أُلغي طلب المفتاح أو انتهت مهلته', lastUsed: 'آخر استعمال', keyWhen: 'تاريخ التسجيل',
+    reset2Q: 'يعود الحساب إلى الرمز بالبريد أو الرسائل، ثم يُفعّل تطبيقا جديدا إن كان إلزاميا. تُحذف مفاتيح أمانه وتُغلق جلساته.', logins: 'سجل الدخول', step: 'المرحلة', result: 'النتيجة', ip: 'العنوان', method: 'الطريقة' });
   Object.assign(W.fr, { appCode: "Saisissez le code affiché par l'application d'authentification", useRecovery: 'Utiliser un code de secours', recoveryCode: 'Code de secours (ex. ABCD-EF23)',
     sso: 'Se connecter via', or: 'ou', enrollT: "Activer l'application d'authentification", enrollSub: "Votre compte exige un code d'une application sur le téléphone (Google Authenticator, Microsoft Authenticator, FreeOTP). Scannez le code, puis saisissez le nombre affiché.",
     secretKey: "Ou saisissez cette clé dans l'application", recoveryT: 'Codes de secours', recoverySub: "Gardez-les en lieu sûr, hors du téléphone : chacun sert une fois si le téléphone est perdu. Ils ne s'afficheront plus.",
@@ -75,7 +78,10 @@
     idpIssuer: 'Adresse (issuer)', idpClient: 'Identifiant client', idpLabel: "Nom sur l'écran de connexion", idpSecret: 'Secret sur le serveur (EH_OIDC_CLIENT_SECRET)', idpRedirect: 'Adresse de retour',
     idpNote: "Une fois activé, tous les comptes passent par le fournisseur ; l'administrateur garde son mot de passe et l'application en cas de panne.", present: 'présent', absent: 'absent',
     sf: 'Authentification', sf_app: 'Application', sf_none: 'Non activée', sf_pending: 'En cours', required: 'Obligatoire', locked: 'Bloqué', unlock: 'Débloquer', reset2: "Réinitialiser l'application", recLeft: 'Codes de secours',
-    reset2Q: "Le compte revient au code par e-mail ou SMS, puis active une nouvelle application si elle est obligatoire. Ses sessions sont fermées.", logins: 'Journal des connexions', step: 'Étape', result: 'Résultat', ip: 'Adresse', method: 'Méthode' });
+    sf_key: 'Clé de sécurité', keys: 'Clés de sécurité', keysSub: "Clé physique (USB ou NFC) ou empreinte de l'appareil : elle ne répond qu'à la vraie adresse de la plateforme, aucune fausse page ne la trompe et son code ne se copie pas. Enregistrez-en deux : une en usage, une de secours en lieu sûr.",
+    useKey: 'Utiliser la clé de sécurité', keyPrompt: "Insérez ou approchez la clé de sécurité, puis touchez-la quand elle clignote", keyAdd: 'Enregistrer une clé', keyName: 'Nom de la clé (ex. clé du bureau)', keyRemoveQ: "Cette clé n'ouvrira plus le compte.",
+    keyOther: "Ou saisir le code de l'application ou un code de secours", keyInstead: "Ou enregistrer une clé de sécurité à la place de l'application", noKeySupport: 'Ce navigateur ne prend pas en charge les clés de sécurité', keyCancelled: 'Demande de clé annulée ou expirée', lastUsed: 'Dernière utilisation', keyWhen: 'Enregistrée le',
+    reset2Q: "Le compte revient au code par e-mail ou SMS, puis active une nouvelle application si elle est obligatoire. Ses clés de sécurité sont supprimées et ses sessions fermées.", logins: 'Journal des connexions', step: 'Étape', result: 'Résultat', ip: 'Adresse', method: 'Méthode' });
   Object.assign(W.en, { appCode: 'Enter the code shown now in your authenticator app', useRecovery: 'Use a recovery code', recoveryCode: 'Recovery code (e.g. ABCD-EF23)',
     sso: 'Sign in with', or: 'or', enrollT: 'Set up the authenticator app', enrollSub: 'Your account needs a code from an app on your phone (Google Authenticator, Microsoft Authenticator, FreeOTP). Scan the code with the app, then enter the number it shows.',
     secretKey: 'Or type this key in the app', recoveryT: 'Recovery codes', recoverySub: 'Keep them somewhere safe, away from the phone: each works once if the phone is lost. They will not be shown again.',
@@ -84,7 +90,10 @@
     idpIssuer: 'Issuer address', idpClient: 'Client id at the provider', idpLabel: 'Name on the sign-in screen', idpSecret: 'Secret on the server (EH_OIDC_CLIENT_SECRET)', idpRedirect: 'Return address',
     idpNote: 'Once on, every account signs in through the provider; the administrator keeps the password and the app for when the provider is down.', present: 'present', absent: 'missing',
     sf: 'Second factor', sf_app: 'App', sf_none: 'Not set', sf_pending: 'Pending', required: 'Required', locked: 'Locked', unlock: 'Unlock', reset2: 'Reset the app', recLeft: 'Recovery codes',
-    reset2Q: 'The account goes back to the code by e-mail or SMS, then sets up a new app if it must. Its sessions are closed.', logins: 'Sign-in log', step: 'Step', result: 'Result', ip: 'Address', method: 'Method' });
+    sf_key: 'Security key', keys: 'Security keys', keysSub: "A physical key (USB or NFC) or the device's fingerprint: it answers only the platform's real address, so no fake page fools it, and its code cannot be copied. Register two: one in use, one spare kept somewhere safe.",
+    useKey: 'Use the security key', keyPrompt: 'Insert or tap the security key, then touch it when it blinks', keyAdd: 'Register a key', keyName: 'Key name (e.g. office key)', keyRemoveQ: 'This key will no longer open the account.',
+    keyOther: 'Or enter the app code or a recovery code', keyInstead: 'Or register a security key instead of the app', noKeySupport: 'This browser does not support security keys', keyCancelled: 'The key request was cancelled or timed out', lastUsed: 'Last used', keyWhen: 'Registered',
+    reset2Q: 'The account goes back to the code by e-mail or SMS, then sets up a new app if it must. Its security keys are removed and its sessions closed.', logins: 'Sign-in log', step: 'Step', result: 'Result', ip: 'Address', method: 'Method' });
   Object.assign(W.ar, { audit: 'سجل التدقيق', auditSub: 'كل إنشاء وتعديل وحذف في كل نظام: من، متى، من أين، والقيمة قبل وبعد. الحقول المشفرة تظهر «•••» فقط.',
     verify: 'التحقق من السلسلة', chainOk: 'السلسلة سليمة', grants: 'الدخول الاستثنائي المؤقت', grantsSub: 'أنظمة (وغرفة) لحساب لبضع ساعات، بسبب مكتوب: تُفتح فورا وتنتهي وحدها، وكل خطوة في سجل التدقيق', grantWho: 'الحساب', grantApps: 'الأنظمة', grantRoom: 'الغرفة', grantHours: 'المدة (ساعات، حتى 72)', grantReason: 'السبب', grantGive: 'منح', revoke: 'سحب', revokeQ: 'يُغلق هذا الدخول فورا.', g_active: 'جارٍ', g_ended: 'انتهى', g_revoked: 'سُحب', grantUntil: 'حتى', grantBy: 'منحه', grantBanner: 'دخول استثنائي مؤقت', noRoom: 'غرفته', linkedRO: 'نسخة من المنصة المندمجة: تتغير هناك وتصل هنا بالتزامن. الملاحظات والمرفقات محلية', chainBad: 'السلسلة مكسورة عند السطر', lines: 'سطر', head: 'رأس السلسلة', allSystems: 'كل الأنظمة',
     allOps: 'كل العمليات', op_create: 'إنشاء', op_write: 'تعديل', op_delete: 'حذف', op_wipe: 'حذف بيانات نظام', op_account: 'حساب وأمان', op_store: 'المتجر', since: 'من', until: 'إلى',
@@ -102,6 +111,7 @@
 
   // ------------------------------------------------------------------ icons (Material Symbols paths, Apache 2.0)
   const I = {
+    key: 'M280-400q-33 0-56.5-23.5T200-480q0-33 23.5-56.5T280-560q33 0 56.5 23.5T360-480q0 33-23.5 56.5T280-400Zm0 160q-100 0-170-70T40-480q0-100 70-170t170-70q67 0 121.5 33t86.5 87h352l120 120-180 180-80-60-80 60-85-60h-47q-32 54-86.5 87T280-240Zm0-80q56 0 98.5-34t56.5-86h125l58 41 82-61 71 55 75-75-40-40H435q-14-52-56.5-86T280-640q-66 0-113 47t-47 113q0 66 47 113t113 47Z',
     store: 'M200-80q-33 0-56.5-23.5T120-160v-451q-18-11-29-28.5T80-680v-120q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v120q0 23-11 40.5T840-611v451q0 33-23.5 56.5T760-80H200Zm-40-600h640v-120H160v120Zm240 280h160v-80H400v80Z',
     home: 'M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Z',
     moon: 'M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Z',
@@ -133,6 +143,29 @@
     });
   }
   const busy = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; } };
+  // security keys (WebAuthn): the server sends the binary fields in base64url, the browser wants bytes, and back
+  const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+  const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const hasKeys = () => !!(window.PublicKeyCredential && navigator.credentials);
+  async function keyAsk(fn) {
+    if (!hasKeys()) throw new Error(t('noKeySupport'));
+    try { return await fn(); } catch (e) { throw new Error(e.name === 'NotAllowedError' || e.name === 'AbortError' ? t('keyCancelled') : e.message); }
+  }
+  async function keyCreate(o) {
+    const c = await keyAsk(() => navigator.credentials.create({ publicKey: { ...o, challenge: unb64u(o.challenge), user: { ...o.user, id: unb64u(o.user.id) },
+      excludeCredentials: (o.excludeCredentials || []).map((x) => ({ ...x, id: unb64u(x.id) })) } }));
+    return { id: c.id, rawId: b64u(c.rawId), type: c.type, response: { clientDataJSON: b64u(c.response.clientDataJSON), attestationObject: b64u(c.response.attestationObject) } };
+  }
+  async function keyGet(o) {
+    const c = await keyAsk(() => navigator.credentials.get({ publicKey: { ...o, challenge: unb64u(o.challenge), allowCredentials: (o.allowCredentials || []).map((x) => ({ ...x, id: unb64u(x.id) })) } }));
+    return { id: c.id, rawId: b64u(c.rawId), type: c.type, response: { clientDataJSON: b64u(c.response.clientDataJSON), authenticatorData: b64u(c.response.authenticatorData), signature: b64u(c.response.signature) } };
+  }
+  async function keyRegister(name) {
+    const st = await api('/api/auth/key/register/start', { method: 'POST', quiet: true });
+    return api('/api/auth/key/register/finish', { method: 'POST', body: { token: st.token, credential: await keyCreate(st.options), name }, quiet: true });
+  }
+  const recoveryHtml = (codes) => `<h1>${t('recoveryT')}</h1><p class="sub">${t('recoverySub')}</p>
+    <ol dir="ltr" style="columns:2;font-family:monospace;font-size:1.05rem">${codes.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>`;
 
   // ------------------------------------------------------------------ frame: top bar
   function topbar(opts = {}) {
@@ -146,6 +179,7 @@
         ${u.is_admin ? `<a class="ib gold" href="#/store" title="${t('store')}" aria-label="${t('store')}">${svg(I.store)}</a>` : ''}
         <button class="ib" id="themeB" title="${t('theme')}" aria-label="${t('theme')}">${svg(document.documentElement.classList.contains('light') ? I.moon : I.sun)}</button>
         <button class="ib lang" id="langB" title="ar / fr / en">${{ ar: 'FR', fr: 'EN', en: 'ع' }[S.lang]}</button>
+        <a class="ib" href="#/keys" title="${t('keys')}" aria-label="${t('keys')}">${svg(I.key)}</a>
         <span class="who">${esc(u.name)}</span>
         <button class="ib" id="outB" title="${t('logout')}" aria-label="${t('logout')}">${svg(I.logout)}</button>
       </div></header>`;
@@ -201,6 +235,7 @@
     };
   }
   function viewCode(ch) {
+    if (ch.channel === 'key') return viewKeyStep(ch);
     const f = $('#f');
     const app = ch.channel === 'totp';
     f.innerHTML = `<div class="steps"><span class="on"></span><span class="on"></span></div><h1>${t('confirm')}</h1>
@@ -227,6 +262,33 @@
       } catch (e) { $('#e').textContent = e.message; }
     };
   }
+  // the second step with a security key: the key signs the challenge for this site; a lost key takes a recovery code
+  // (or the app's code when the account also has the app)
+  function viewKeyStep(ch) {
+    const f = $('#f');
+    f.innerHTML = `<div class="steps"><span class="on"></span><span class="on"></span></div><h1>${t('confirm')}</h1>
+      <p class="sub">${t('keyPrompt')}</p><div style="text-align:center;margin:10px 0">${svg(I.key).replace('<svg', '<svg width="64" height="64" fill="currentColor"')}</div>
+      <p class="err" id="e" role="alert"></p><button type="button" class="btn primary" id="kB">${t('useKey')}</button>
+      <p><a href="#" id="recL">${t('keyOther')}</a></p><label class="f" id="recF" style="display:none">${ch.totp ? `${t('appCode')} · ` : ''}${t('recoveryCode')}<input id="rec" dir="ltr" autocomplete="one-time-code"></label>
+      <button class="btn" id="recB" style="display:none">${t('confirm')}</button><button type="button" class="btn" id="bk">${t('back')}</button>`;
+    const go = async () => {
+      $('#e').textContent = '';
+      try {
+        const o = await api('/api/auth/key/options', { method: 'POST', body: { challenge: ch.challenge }, quiet: true });
+        await api('/api/auth/key/verify', { method: 'POST', body: { challenge: ch.challenge, credential: await keyGet(o) }, quiet: true });
+        await boot(); location.hash = '#/home';
+      } catch (e) { $('#e').textContent = e.message; }
+    };
+    $('#kB').onclick = () => busy($('#kB'), go);
+    $('#recL').onclick = (e) => { e.preventDefault(); $('#recF').style.display = ''; $('#recB').style.display = ''; $('#rec').focus(); };
+    $('#bk').onclick = viewLogin;
+    f.onsubmit = async (ev) => {
+      ev.preventDefault();
+      try { await api('/api/auth/verify', { method: 'POST', body: { challenge: ch.challenge, code: $('#rec').value.trim() }, quiet: true }); await boot(); location.hash = '#/home'; }
+      catch (e) { $('#e').textContent = e.message; }
+    };
+    if (hasKeys()) go();
+  }
   // the enrollment of the authenticator app: a session that opens nothing else until it is done
   async function viewEnroll() {
     const st = await api('/api/auth/totp/start', { method: 'POST', quiet: true });
@@ -235,7 +297,16 @@
       <div class="qr" style="background:#fff;border-radius:12px;padding:8px;width:max-content;margin:0 auto">${st.svg}</div>
       <p class="sub" style="text-align:center">${t('secretKey')}<br><bdi dir="ltr"><code>${esc(st.secret)}</code></bdi></p>
       <div class="otp">${Array.from({ length: 6 }, (_, i) => `<input inputmode="numeric" maxlength="1" aria-label="${t('code')} ${i + 1}">`).join('')}</div>
-      <p class="err" id="e" role="alert"></p><button class="btn primary">${t('confirm')}</button></form></div></div>`;
+      <p class="err" id="e" role="alert"></p><button class="btn primary">${t('confirm')}</button>
+      ${hasKeys() ? `<p style="text-align:center"><a href="#" id="kL">${svg(I.key).replace('<svg', '<svg width="18" height="18" fill="currentColor" style="vertical-align:middle"')} ${t('keyInstead')}</a></p>` : ''}</form></div></div>`;
+    $('#kL')?.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try {
+        const r = await keyRegister(t('sf_key'));
+        $('#f').innerHTML = recoveryHtml(r.recovery) + `<button class="btn primary" id="done" type="button">${t('savedThem')}</button>`;
+        $('#done').onclick = async () => { await boot(); location.hash = '#/home'; };
+      } catch (er) { $('#e').textContent = er.message; }
+    });
     const boxes = [...root.querySelectorAll('.otp input')];
     boxes.forEach((b, i) => { b.oninput = () => { b.value = b.value.replace(/\D/g, '').slice(0, 1); if (b.value && boxes[i + 1]) boxes[i + 1].focus(); }; });
     boxes[0].focus();
@@ -243,9 +314,7 @@
       ev.preventDefault();
       try {
         const r = await api('/api/auth/totp/confirm', { method: 'POST', body: { code: boxes.map((b) => b.value).join('') }, quiet: true });
-        $('#f').innerHTML = `<h1>${t('recoveryT')}</h1><p class="sub">${t('recoverySub')}</p>
-          <ol dir="ltr" style="columns:2;font-family:monospace;font-size:1.05rem">${r.recovery.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
-          <button class="btn primary" id="done" type="button">${t('savedThem')}</button>`;
+        $('#f').innerHTML = recoveryHtml(r.recovery) + `<button class="btn primary" id="done" type="button">${t('savedThem')}</button>`;
         $('#done').onclick = async () => { await boot(); location.hash = '#/home'; };
       } catch (e) { $('#e').textContent = e.message; }
     };
@@ -675,7 +744,7 @@
       api('/api/m/base.governorate?limit=50').then((r) => r.records).catch(() => [])]);
     const sysName = (k) => nm((S.apps.find((x) => x.key === k) || { name: k }).name);
     const p = st.policy, main = $('main');
-    const sf = (a) => (a.second_factor === 'app' ? `<span class="pill ok">${t('sf_app')}</span>` : `<span class="pill${a.required ? ' warn' : ''}">${t('sf_' + a.second_factor)}${a.required ? ' · ' + t('required') : ''}</span>`);
+    const sf = (a) => (a.second_factor === 'key' ? `<span class="pill ok">${t('sf_key')} · ${a.keys}</span>` : a.second_factor === 'app' ? `<span class="pill ok">${t('sf_app')}</span>` : `<span class="pill${a.required ? ' warn' : ''}">${t('sf_' + a.second_factor)}${a.required ? ' · ' + t('required') : ''}</span>`);
     main.innerHTML = `<div class="cp"><div class="crumbs">${t('security')}</div></div>
       <form class="card pad" id="pol" style="margin-bottom:14px"><h2>${t('policy')}</h2>
         <label class="f">${t('totpReq')}<select name="totp_required">${['staff', 'all', 'admins', 'off'].map((m) => `<option value="${m}" ${p.totp_required === m ? 'selected' : ''}>${t('m_' + m)}</option>`).join('')}</select></label>
@@ -690,7 +759,7 @@
         <p class="err" id="pe"></p><div class="row"><button class="btn primary">${t('save')}</button></div></form>
       <h2>${t('users')}</h2><div class="card scroll" style="margin-bottom:14px"><table class="tbl"><thead><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('sf')}</th><th>${t('recLeft')}</th><th></th></tr></thead><tbody>
       ${st.accounts.map((a) => `<tr><td>${esc(a.name)} ${a.is_admin ? `<span class="pill fix">${t('admin')}</span>` : ''}</td><td dir="ltr">${esc(a.login)}</td><td>${sf(a)} ${a.locked ? `<span class="pill bad">${t('locked')} · ${a.locked}′</span>` : ''}</td>
-        <td>${a.second_factor === 'app' ? a.recovery_left : '—'}</td><td style="white-space:nowrap">${a.locked ? `<button class="btn" data-unlock="${a.id}">${t('unlock')}</button>` : ''}
+        <td>${a.second_factor === 'app' || a.second_factor === 'key' ? a.recovery_left : '—'}</td><td style="white-space:nowrap">${a.locked ? `<button class="btn" data-unlock="${a.id}">${t('unlock')}</button>` : ''}
         ${a.second_factor !== 'none' && a.id !== S.session.user.id ? `<button class="btn danger" data-reset="${a.id}">${t('reset2')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
       <h2>${t('grants')}</h2><p class="sub">${t('grantsSub')}</p>
       <form class="card pad" id="gf" style="margin-bottom:10px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end">
@@ -725,6 +794,32 @@
     main.querySelectorAll('[data-reset]').forEach((b) => (b.onclick = () => busy(b, async () => {
       if (!(await ask(t('reset2'), `<p>${t('reset2Q')}</p>`, t('reset2'), true))) return;
       await api(`/api/security/accounts/${b.dataset.reset}/reset`, { method: 'POST' }); toast(t('saved')); viewSecurity();
+    })));
+  }
+
+  // ------------------------------------------------------------------ my security keys (every account)
+  async function viewKeys() {
+    root.innerHTML = topbar() + '<main></main>'; wireTop();
+    const keys = await api('/api/auth/keys'), main = $('main');
+    const when = (v) => (v ? `<bdi dir="ltr">${esc(String(v).replace('T', ' ').slice(0, 16))}</bdi>` : '—');
+    main.innerHTML = `<div class="cp"><div class="crumbs">${t('keys')}</div></div><p class="sub">${t('keysSub')}</p>
+      <form class="card pad" id="kf" style="margin-bottom:14px;display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+        <label class="f" style="flex:1;min-width:220px">${t('keyName')}<input name="name" maxlength="64" required></label>
+        <button class="btn primary">${svg(I.key).replace('<svg', '<svg width="18" height="18" fill="currentColor" style="vertical-align:middle"')} ${t('keyAdd')}</button>
+        <p class="err" id="ke" style="flex-basis:100%"></p></form><div id="rc"></div>
+      <div class="card scroll"><table class="tbl"><thead><tr><th>${t('name')}</th><th>${t('keyWhen')}</th><th>${t('lastUsed')}</th><th></th></tr></thead><tbody>
+      ${keys.map((k) => `<tr><td>${esc(k.name)}</td><td>${when(k.created)}</td><td>${when(k.last_used)}</td>
+        <td><button class="btn danger" data-del="${k.id}">${t('remove')}</button></td></tr>`).join('') || `<tr><td colspan="4" class="sub">—</td></tr>`}</tbody></table></div>`;
+    $('#kf').onsubmit = (ev) => { ev.preventDefault(); const b = ev.target.querySelector('button'); busy(b, async () => {
+      try {
+        const r = await keyRegister(new FormData(ev.target).get('name'));
+        toast(t('saved')); await viewKeys();
+        if (r.recovery.length) $('#rc').innerHTML = `<div class="card pad" style="margin-bottom:14px">${recoveryHtml(r.recovery)}</div>`;
+      } catch (e) { $('#ke').textContent = e.message; }
+    }); };
+    main.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => busy(b, async () => {
+      if (!(await ask(t('remove'), `<p>${t('keyRemoveQ')}</p>`, t('remove'), true))) return;
+      await api(`/api/auth/keys/${b.dataset.del}`, { method: 'DELETE' }); toast(t('saved')); viewKeys();
     })));
   }
 
@@ -785,6 +880,7 @@
       if (h[0] === 'store') return await viewStore();
       if (h[0] === 'users') return await viewUsers();
       if (h[0] === 'security') return await viewSecurity();
+      if (h[0] === 'keys') return await viewKeys();
       if (h[0] === 'audit') return await viewAudit();
       if (h[0] === 'app') return await viewApp(h[1], h[2], h[3]);
       return await viewHome();

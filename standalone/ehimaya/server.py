@@ -101,7 +101,7 @@ def session(request: Request):
             "sso": pol["oidc_label"] if pol["oidc_enabled"] else None,
             "enroll": scope == "enroll" or None,
             "user": u and scope == "full" and {"id": u.id, "name": u.name, "login": u.login, "is_admin": u.is_admin, "lang": u.lang,
-                                               "room": u.room or "central", "second_factor": auth.second_factor_state(u),
+                                               "room": u.room or "central", "second_factor": auth.second_factor_state(u, len(auth.key_ids(P, u.id))),
                                                "grants": [{"apps": json.loads(g["apps"] or "[]"), "room": g["room"],
                                                            "until": jsonable(g["until"])} for g in getattr(u, "grants", [])]}}
 
@@ -163,6 +163,54 @@ async def totp_confirm(request: Request, u=Depends(enrolling)):
     return {"ok": True, "recovery": codes}
 
 
+# ------------------------------------------------------------------ security keys (WebAuthn)
+def relying_party(request: Request) -> tuple[str, str]:
+    """(origin, relying party id) a key answers for: the public address of the platform (EH_PUBLIC_URL behind nginx),
+    else the address of the request."""
+    s = urllib.parse.urlsplit((os.environ.get("EH_PUBLIC_URL") or str(request.base_url)).rstrip("/"))
+    return f"{s.scheme}://{s.netloc}", s.hostname or ""
+
+
+@app.post("/api/auth/key/register/start")
+def key_register_start(request: Request, u=Depends(enrolling)):
+    return auth.key_register_start(P, u, relying_party(request)[1])
+
+
+@app.post("/api/auth/key/register/finish")
+async def key_register_finish(request: Request, u=Depends(enrolling)):
+    b = await request.json()
+    origin, rp_id = relying_party(request)
+    codes = auth.key_register_finish(P, u, request.cookies.get(COOKIE), b.get("token", ""), b.get("credential") or {},
+                                     b.get("name", ""), origin, rp_id, *client(request))
+    return {"ok": True, "recovery": codes}
+
+
+@app.get("/api/auth/keys")
+def my_keys(u=Depends(user)):
+    return [{k: jsonable(v) for k, v in x.items()} for x in auth.keys_of(P, u.id)]
+
+
+@app.delete("/api/auth/keys/{kid}")
+def my_key_remove(kid: int, u=Depends(user)):
+    auth.key_remove(P, u.id, kid, u)
+    return {"ok": True}
+
+
+@app.post("/api/auth/key/options")
+async def key_options(request: Request):
+    b = await request.json()
+    return auth.key_options(P, b.get("challenge", ""), relying_party(request)[1])
+
+
+@app.post("/api/auth/key/verify")
+async def key_verify(request: Request, response: Response):
+    b = await request.json()
+    origin, rp_id = relying_party(request)
+    sid, scope = auth.key_verify(P, b.get("challenge", ""), b.get("credential") or {}, origin, rp_id, *client(request))
+    set_session_cookie(request, response, sid)
+    return {"ok": True, "enroll": False}
+
+
 # ------------------------------------------------------------------ the identity provider (OpenID Connect)
 def _redirect_uri(request: Request) -> str:
     return os.environ.get("EH_PUBLIC_URL", str(request.base_url)).rstrip("/") + "/api/auth/oidc/callback"
@@ -222,10 +270,12 @@ def oidc_callback(request: Request, code: str = "", state: str = ""):
 @app.get("/api/security")
 def security(_=Depends(admin)):
     users = P.q(sa.select(P.ir_user).order_by(P.ir_user.c.id))
+    keys = auth.key_counts(P)
     return {"policy": auth.policy(P), "oidc_secret": bool(os.environ.get("EH_OIDC_CLIENT_SECRET")),
             "redirect_uri": os.environ.get("EH_PUBLIC_URL", "").rstrip("/") + "/api/auth/oidc/callback",
             "accounts": [{"id": u.id, "name": u.name, "login": u.login, "is_admin": u.is_admin, "staff": auth.is_staff(u),
-                          "second_factor": auth.second_factor_state(u), "required": auth.totp_required(P, u),
+                          "second_factor": auth.second_factor_state(u, keys.get(u.id, 0)), "keys": keys.get(u.id, 0),
+                          "required": auth.totp_required(P, u),
                           "recovery_left": len(json.loads(u.recovery or "[]")), "locked": auth._locked(u),
                           "failed": u.failed or 0} for u in users]}
 
@@ -249,6 +299,17 @@ def security_unlock(uid: int, u=Depends(admin)):
 @app.post("/api/security/accounts/{uid}/reset")
 def security_reset(uid: int, u=Depends(admin)):
     auth.reset_second_factor(P, uid, u)
+    return {"ok": True}
+
+
+@app.get("/api/security/accounts/{uid}/keys")
+def security_keys(uid: int, _=Depends(admin)):
+    return [{k: jsonable(v) for k, v in x.items()} for x in auth.keys_of(P, uid)]
+
+
+@app.delete("/api/security/accounts/{uid}/keys/{kid}")
+def security_key_remove(uid: int, kid: int, u=Depends(admin)):
+    auth.key_remove(P, uid, kid, u)
     return {"ok": True}
 
 

@@ -37,7 +37,7 @@ from types import SimpleNamespace
 
 import sqlalchemy as sa
 
-from ehimaya import audit, crypto, totp
+from ehimaya import audit, crypto, totp, webauthn
 
 CODE_TTL = dt.timedelta(minutes=5)
 SESSION_TTL = dt.timedelta(hours=12)
@@ -77,6 +77,13 @@ def define(p):
                           sa.Column("result", sa.String(16)), sa.Column("ip", sa.String(64)),
                           sa.Column("agent", sa.String(255)), sa.Column("detail", sa.String(255)))
     # a sign-in sent to the identity provider, until it comes back (state, nonce, PKCE verifier)
+    # security keys (WebAuthn): only their public key and their counter
+    p.ir_webauthn = sa.Table("ir_webauthn", m, sa.Column("id", sa.Integer, primary_key=True),
+                             sa.Column("user_id", sa.Integer, index=True, nullable=False),
+                             sa.Column("cred_id", sa.String(512), unique=True, nullable=False),
+                             sa.Column("public_key", sa.Text, nullable=False), sa.Column("sign_count", sa.BigInteger, default=0),
+                             sa.Column("name", sa.String(64)), sa.Column("aaguid", sa.String(32)),
+                             sa.Column("created", sa.DateTime), sa.Column("last_used", sa.DateTime))
     # exceptional access: systems (and a room) given to an account for a few hours, with its reason; it ends by itself
     p.ir_grant = sa.Table("ir_grant", m, sa.Column("id", sa.Integer, primary_key=True),
                           sa.Column("user_id", sa.Integer, index=True, nullable=False), sa.Column("apps", sa.Text),
@@ -236,7 +243,7 @@ def _locked(u) -> int:
     return 0
 
 
-def _failure(p, c, u, step, ip, agent, method="local") -> bool:
+def _failure(p, c, u, step, ip, agent, method="local", detail=None) -> bool:
     """Count a wrong password or code; lock the account at the limit. True when it is now locked."""
     pol = policy(p)
     n = (u.failed or 0) + 1
@@ -247,7 +254,7 @@ def _failure(p, c, u, step, ip, agent, method="local") -> bool:
         log_login(p, c, u.login, u.id, step, "locked", ip, agent, f"{n} محاولات خاطئة", method)
         return True
     c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == u.id).values(failed=n))
-    log_login(p, c, u.login, u.id, step, "fail", ip, agent, None, method)
+    log_login(p, c, u.login, u.id, step, "fail", ip, agent, detail, method)
     return False
 
 
@@ -289,6 +296,12 @@ def second_step(p, u, method: str, provider_mfa: bool = False) -> dict:
     """The second factor after a good password (or a sign-in through the provider): the app's code when the account
     enrolled, else a code by e-mail or SMS, after which an account that must enroll gets an enrollment session."""
     token = secrets.token_urlsafe(24)
+    if key_ids(p, u.id):  # a security key: the strongest factor first (its challenge also takes the app's code)
+        with p.engine.begin() as c:
+            c.execute(sa.delete(p.ir_challenge).where(p.ir_challenge.c.user_id == u.id))
+            c.execute(sa.insert(p.ir_challenge).values(token=token, user_id=u.id, code=webauthn.new_challenge(), channel="key",
+                                                       expires=_now() + CODE_TTL, attempts=0, scope="full", method=method))
+        return {"challenge": token, "channel": "key", "to": mask(u), "via": "key", "totp": bool(u.totp_secret)}
     must_enroll = not u.totp_secret and totp_required(p, u) and not provider_mfa
     if u.totp_secret:
         with p.engine.begin() as c:
@@ -316,13 +329,15 @@ def verify(p, token: str, code: str, ip: str | None = None, agent: str | None = 
         raise AuthError("انتهت المحاولة، أعد الدخول")
     ch = ch[0]
     u = p.q(sa.select(p.ir_user).where(p.ir_user.c.id == ch.user_id))[0]
-    step = "totp" if ch.channel == "totp" else "code"
+    if ch.channel == "keyreg":
+        raise AuthError("انتهت المحاولة، أعد الدخول")
+    step = "totp" if ch.channel in ("totp", "key") else "code"
     if ch.expires < _now() or ch.attempts >= MAX_ATTEMPTS or _locked(u):
         with p.engine.begin() as c:
             c.execute(sa.delete(p.ir_challenge).where(p.ir_challenge.c.token == token))
         raise AuthError("انتهت صلاحية الرمز، أعد الدخول")
     ok, used = False, None
-    if ch.channel == "totp":
+    if ch.channel in ("totp", "key"):  # the key's challenge also takes a recovery code, and the app's code if enrolled
         if totp.looks_like_recovery(code):
             hashes = json.loads(u.recovery or "[]")
             h = totp.recovery_hash(code)
@@ -330,7 +345,7 @@ def verify(p, token: str, code: str, ip: str | None = None, agent: str | None = 
                 ok, step = True, "recovery"
                 hashes.remove(h)
                 used = {"recovery": json.dumps(hashes)}
-        else:
+        elif u.totp_secret:
             got = totp.check(crypto.open_(u.totp_secret, "ir_user.totp"), code, u.totp_step)
             if got is not None:
                 ok, used = True, {"totp_step": got}
@@ -426,6 +441,7 @@ def reset_second_factor(p, uid: int, by) -> None:
             totp_secret=None, totp_pending=None, totp_step=None, recovery=None,
             channel="phone" if (u.channel == "totp" and u.phone) else ("email" if u.channel == "totp" else u.channel)))
         c.execute(sa.delete(p.ir_session).where(p.ir_session.c.user_id == uid))
+        c.execute(sa.delete(p.ir_webauthn).where(p.ir_webauthn.c.user_id == uid))
         p.log(c, "second_factor_reset", "base", None, None, by.login, u.login)
         audit.record(p, c, "account", "ir_user", uid, {"second_factor": [u.channel, "reset"], "sessions": ["open", "closed"]},
                      by, addon="base")
@@ -542,8 +558,129 @@ def logins(p, limit: int = 200, user_id: int | None = None) -> list[dict]:
     return [dict(r._mapping) for r in p.q(stmt)]
 
 
-def second_factor_state(u) -> str:
-    return "app" if u.totp_secret else ("pending" if u.totp_pending else "none")
+def second_factor_state(u, keys: int = 0) -> str:
+    return "key" if keys else "app" if u.totp_secret else ("pending" if u.totp_pending else "none")
+
+
+# ------------------------------------------------------------------ security keys (WebAuthn)
+MAX_KEYS = 5
+
+
+def key_ids(p, uid: int) -> list[str]:
+    return [r.cred_id for r in p.q(sa.select(p.ir_webauthn.c.cred_id).where(p.ir_webauthn.c.user_id == uid))]
+
+
+def keys_of(p, uid: int) -> list[dict]:
+    t = p.ir_webauthn
+    return [dict(r._mapping) for r in p.q(sa.select(t.c.id, t.c.name, t.c.created, t.c.last_used, t.c.aaguid)
+                                          .where(t.c.user_id == uid).order_by(t.c.id))]
+
+
+def key_counts(p) -> dict[int, int]:
+    t = p.ir_webauthn
+    return {r.user_id: r.n for r in p.q(sa.select(t.c.user_id, sa.func.count().label("n")).group_by(t.c.user_id))}
+
+
+def key_register_start(p, u, rp_id: str, rp_name: str = "ء-حماية") -> dict:
+    """The options of a new key for the account signed in (or enrolling); the challenge waits 5 minutes."""
+    have = key_ids(p, u.id)
+    if len(have) >= MAX_KEYS:
+        raise AuthError(f"{MAX_KEYS} مفاتيح على الأكثر لكل حساب: احذف واحدا أولا")
+    token, challenge = secrets.token_urlsafe(24), webauthn.new_challenge()
+    with p.engine.begin() as c:
+        c.execute(sa.delete(p.ir_challenge).where((p.ir_challenge.c.user_id == u.id) & (p.ir_challenge.c.channel == "keyreg")))
+        c.execute(sa.insert(p.ir_challenge).values(token=token, user_id=u.id, code=challenge, channel="keyreg",
+                                                   expires=_now() + CODE_TTL, attempts=0, scope="full", method="local"))
+    return {"token": token, "options": webauthn.creation_options(rp_id, rp_name, u.id, u.login, u.name, challenge, have)}
+
+
+def key_register_finish(p, u, sid: str, token: str, cred: dict, name: str, origin: str, rp_id: str,
+                        ip=None, agent=None) -> list[str]:
+    """Keep the new key; an enrollment session becomes full. Returns new recovery codes when the account had none
+    (shown once), else []."""
+    ch = p.q(sa.select(p.ir_challenge).where((p.ir_challenge.c.token == (token or "")) & (p.ir_challenge.c.channel == "keyreg")
+                                              & (p.ir_challenge.c.user_id == u.id)))
+    if not ch or ch[0].expires < _now():
+        raise AuthError("انتهت مهلة التسجيل: أعد المحاولة")
+    try:
+        got = webauthn.verify_creation(cred or {}, ch[0].code, origin, rp_id)
+    except webauthn.WebAuthnError as e:
+        with p.engine.begin() as c:
+            log_login(p, c, u.login, u.id, "enroll", "fail", ip, agent, f"key: {e}"[:255])
+        raise AuthError(f"لم يُقبل المفتاح: {e}") from e
+    codes = [] if u.recovery and json.loads(u.recovery) else totp.new_recovery()
+    with p.engine.begin() as c:
+        c.execute(sa.delete(p.ir_challenge).where(p.ir_challenge.c.token == token))
+        if c.execute(sa.select(p.ir_webauthn.c.id).where(p.ir_webauthn.c.cred_id == got["cred_id"])).first():
+            raise AuthError("هذا المفتاح مسجّل من قبل")
+        kid = c.execute(sa.insert(p.ir_webauthn).values(user_id=u.id, cred_id=got["cred_id"], public_key=got["public_key"],
+                                                        sign_count=got["sign_count"], aaguid=got["aaguid"],
+                                                        name=(name or "مفتاح أمان").strip()[:64], created=_now())).inserted_primary_key[0]
+        if codes:
+            c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == u.id).values(recovery=json.dumps([totp.recovery_hash(x) for x in codes])))
+        c.execute(sa.update(p.ir_session).where(p.ir_session.c.token == _sha(sid)).values(scope="full"))
+        log_login(p, c, u.login, u.id, "enroll", "ok", ip, agent, "key")
+        audit.record(p, c, "account", "ir_webauthn", kid, {"user": [None, u.login], "key": [None, (name or "")[:64] or "مفتاح أمان"]},
+                     u, addon="base")
+    return codes
+
+
+def key_remove(p, uid: int, key: int, by) -> None:
+    """An account removes its own key, or the administrator one of any account."""
+    if uid != by.id and not by.is_admin:
+        raise AuthError("لا يحذف مفتاح حساب إلا صاحبه أو المدير")
+    t = p.ir_webauthn
+    with p.engine.begin() as c:
+        r = c.execute(sa.select(t).where((t.c.id == key) & (t.c.user_id == uid))).first()
+        if not r:
+            raise AuthError("لا مفتاح بهذا الرقم")
+        c.execute(sa.delete(t).where(t.c.id == key))
+        audit.record(p, c, "account", "ir_webauthn", key, {"key": [r.name, None]}, by, addon="base")
+
+
+def key_options(p, token: str, rp_id: str) -> dict:
+    """The options of ``navigator.credentials.get`` for the second step of a sign-in."""
+    ch = p.q(sa.select(p.ir_challenge).where((p.ir_challenge.c.token == (token or "")) & (p.ir_challenge.c.channel == "key")))
+    if not ch or ch[0].expires < _now():
+        raise AuthError("انتهت المحاولة، أعد الدخول")
+    return webauthn.request_options(rp_id, ch[0].code, key_ids(p, ch[0].user_id))
+
+
+def key_verify(p, token: str, cred: dict, origin: str, rp_id: str, ip=None, agent=None) -> tuple[str, str]:
+    """The key's answer to the second step: a session, or a failure that counts toward the lock."""
+    ch = p.q(sa.select(p.ir_challenge).where((p.ir_challenge.c.token == (token or "")) & (p.ir_challenge.c.channel == "key")))
+    if not ch:
+        raise AuthError("انتهت المحاولة، أعد الدخول")
+    ch = ch[0]
+    u = p.q(sa.select(p.ir_user).where(p.ir_user.c.id == ch.user_id))[0]
+    if ch.expires < _now() or ch.attempts >= MAX_ATTEMPTS or _locked(u):
+        with p.engine.begin() as c:
+            c.execute(sa.delete(p.ir_challenge).where(p.ir_challenge.c.token == token))
+        raise AuthError("انتهت المحاولة، أعد الدخول")
+    t = p.ir_webauthn
+    row = p.q(sa.select(t).where((t.c.cred_id == str((cred or {}).get("id", ""))) & (t.c.user_id == u.id)))
+    try:
+        if not row:
+            raise webauthn.WebAuthnError("this key is not one of the account's")
+        count = webauthn.verify_assertion(cred, ch.code, origin, rp_id, row[0].public_key, row[0].sign_count or 0)
+    except webauthn.WebAuthnError as e:
+        with p.engine.begin() as c:
+            c.execute(sa.update(p.ir_challenge).where(p.ir_challenge.c.token == token).values(attempts=ch.attempts + 1))
+            copied = "copied" in str(e)  # a security event the administrator must see in the sign-in log
+            locked = _failure(p, c, u, "key", ip, agent, ch.method or "local",
+                              "عداد المفتاح رجع إلى الوراء: قد يكون منسوخا" if copied else None)
+        if locked:
+            raise _locked_error(int(policy(p)["lock_minutes"])) from e
+        raise AuthError(f"لم يُقبل المفتاح ({MAX_ATTEMPTS - ch.attempts - 1} محاولات متبقية)") from e
+    sid = secrets.token_urlsafe(32)
+    with p.engine.begin() as c:
+        c.execute(sa.delete(p.ir_challenge).where(p.ir_challenge.c.token == token))
+        c.execute(sa.update(t).where(t.c.id == row[0].id).values(sign_count=count, last_used=_now()))
+        c.execute(sa.update(p.ir_user).where(p.ir_user.c.id == u.id).values(failed=0))
+        c.execute(sa.insert(p.ir_session).values(token=_sha(sid), user_id=u.id, expires=_now() + SESSION_TTL, scope="full",
+                                                 ip=(ip or "")[:64] or None))
+        log_login(p, c, u.login, u.id, "key", "ok", ip, agent, row[0].name, ch.method or "local")
+    return sid, "full"
 
 
 def user_apps(user) -> list[str] | None:
