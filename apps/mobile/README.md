@@ -3,7 +3,7 @@
 تطبيق Flutter للمواطنين (Android و iOS) للتبليغ عن حالات الطوارئ لدى الحماية المدنية، مبني على
 عقد الواجهة البرمجية [`docs/api/phase-2-contract.md`](../../docs/api/phase-2-contract.md).
 
-- معرّف التطبيق (Android applicationId و iOS bundle id): `tn.ehimaya.app`
+- معرّف التطبيق (Android applicationId و iOS bundle id): `tn.ehimaya.citoyen` (منذ 2026-12-07، طلب يامن؛ كان `tn.ehimaya.app`). فضاء أسماء الشيفرة الأصلية (`namespace` و `MainActivity` وقناة `tn.ehimaya.app/device`) لم يتغير لأنه داخلي
 - الاسم: ء-حماية (بالعربية) و e-Himaya (بالفرنسية والإنجليزية)
 - اللغات: العربية (افتراضية، من اليمين إلى اليسار)، الفرنسية، الإنجليزية
 
@@ -96,7 +96,7 @@ flutter run \
 | `SMS_REPORT_NUMBER` | فارغ (يُخفى خيار «الإرسال عبر رسالة قصيرة» عند غياب الإنترنت؛ FR-A-048). رقم بوابة الرسائل القصيرة للمنصة بصيغة `+216…` أو أرقام فقط. نص الرسالة: `EH1 <الصنف> <lat>,<lon> <الدقة>m <أول 8 أرقام ست عشرية من client_uuid>` (انظر docs/api/phase-7-contract.md) |
 
 القيم الافتراضية بـ 10.0.2.2 تكفي للوضع المجهول (الواجهة و tus)؛ الدخول بحساب يتطلب الطريقة أعلاه.
-رابط العودة بعد الدخول: `tn.ehimaya.app:/oauth2redirect`.
+رابط العودة بعد الدخول: `tn.ehimaya.citoyen:/oauth2redirect`.
 
 ملاحظات:
 - HTTP غير المشفر مسموح به فقط في نسخة debug على Android ولـ `10.0.2.2` و`localhost`
@@ -136,7 +136,7 @@ flutter run --dart-define=PUSH_SIMULATOR_URL=http://10.0.2.2:8090
    وتختفي اللافتة).
 2. **Android:** مرّر ‎`--dart-define` لـ `FIREBASE_API_KEY` و `FIREBASE_APP_ID`
    و `FIREBASE_MESSAGING_SENDER_ID` و `FIREBASE_PROJECT_ID`، من Firebase console > Project settings >
-   General > Your apps (تطبيق Android ‏`tn.ehimaya.app`). لا يُستعمل ملحق google-services في هذا البناء،
+   General > Your apps (تطبيق Android ‏`tn.ehimaya.citoyen`). لا يُستعمل ملحق google-services في هذا البناء،
    فبدون هذه القيم الأربع يبقى الدفع معطلا على Android.
 3. **iOS:** أضف `ios/Runner/GoogleService-Info.plist` (أو القيم الأربع نفسها)، فعّل قدرة Push
    Notifications (‏`aps-environment`) في Xcode، وارفع مفتاح APNs في Firebase console > Project settings >

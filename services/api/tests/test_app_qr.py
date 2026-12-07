@@ -10,7 +10,7 @@ from app.core.config import get_settings
 
 async def test_download_redirects_and_qr_is_drawn(client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        get_settings(), "app_download_url", "https://play.google.com/store/apps/details?id=tn.ehimaya.app"
+        get_settings(), "app_download_url", "https://play.google.com/store/apps/details?id=tn.ehimaya.citoyen"
     )
     r = await client.get("/api/v1/app/download", follow_redirects=False)
     assert r.status_code == 307 and r.headers["location"].startswith("https://play.google.com/")

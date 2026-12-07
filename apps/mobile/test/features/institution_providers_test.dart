@@ -25,7 +25,7 @@ const _config = AppConfig(
   tusUrl: 'http://tus.test/api/v1/uploads/',
   oidcIssuer: 'http://kc.test/realms/ehimaya-public',
   oidcClientId: 'ehimaya-mobile',
-  oidcRedirectUrl: 'tn.ehimaya.app:/oauth2redirect',
+  oidcRedirectUrl: 'tn.ehimaya.citoyen:/oauth2redirect',
   mapTileUrl: 'http://tiles.test/{z}/{x}/{y}.png',
   mapAttribution: 'test',
   portalUrl: 'http://localhost:5174',

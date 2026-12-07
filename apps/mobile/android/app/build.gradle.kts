@@ -30,7 +30,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "tn.ehimaya.app"
+        applicationId = "tn.ehimaya.citoyen"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Support floor: Android 7.0 (API 24). flutter_secure_storage 11 needs at least API 23.
@@ -53,9 +53,9 @@ android {
     productFlavors {
         create("citizen") {
             dimension = "app"
-            applicationId = "tn.ehimaya.app"
-            // Redirect scheme of the Keycloak login (flutter_appauth): tn.ehimaya.app:/oauth2redirect
-            manifestPlaceholders["appAuthRedirectScheme"] = "tn.ehimaya.app"
+            applicationId = "tn.ehimaya.citoyen"
+            // Redirect scheme of the Keycloak login (flutter_appauth): tn.ehimaya.citoyen:/oauth2redirect
+            manifestPlaceholders["appAuthRedirectScheme"] = "tn.ehimaya.citoyen"
             manifestPlaceholders["showWhenLocked"] = "false"
         }
         create("staff") {
