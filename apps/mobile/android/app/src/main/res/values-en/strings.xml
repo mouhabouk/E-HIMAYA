@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">e-Himaya</string>
+    <string name="app_name">e-Himaya Citizen</string>
     <!-- Phase B2: app shortcuts (res/xml/shortcuts.xml). -->
     <string name="shortcut_call_short">Call 198</string>
     <string name="shortcut_call_long">Call Civil Protection (198)</string>
