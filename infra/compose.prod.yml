@@ -42,8 +42,9 @@ x-api-prod-env: &api-prod-env
   # The SQL window (docs/sql/console.md): empty, it reads the API's own database; a SELECT-only role is advised.
   SQL_CONSOLE_TARGETS: ${SQL_CONSOLE_TARGETS:-}
   DATABASE_URL: postgresql+asyncpg://${EHIMAYA_DB_RUNTIME_USER:-ehimaya_app}:${EHIMAYA_DB_RUNTIME_PASSWORD:?set EHIMAYA_DB_RUNTIME_PASSWORD}@postgres:5432/${EHIMAYA_DB_NAME:-ehimaya}
-  # Only the edge proxy (fixed address below) may set X-Forwarded-For: per-address limits see real clients.
-  FORWARDED_ALLOW_IPS: ${EDGE_PROXY_IP:-172.31.250.10}
+  # Only the edge proxy (fixed address below) may set X-Forwarded-For: per-address limits see real clients. Behind a
+  # DMZ edge (docs/install-guide.md §20), DMZ_PROXY_IP is its address as the inner Caddy sees it, trusted the same way.
+  FORWARDED_ALLOW_IPS: ${EDGE_PROXY_IP:-172.31.250.10},${DMZ_PROXY_IP:-${EDGE_PROXY_IP:-172.31.250.10}}
   # Real channels only: empty values are recorded as "skipped" (no simulator in production).
   SMTP_HOST: ${SMTP_HOST:-}
   SMTP_PORT: ${SMTP_PORT:-587}
@@ -268,8 +269,8 @@ services:
       MTX_WEBRTCIPSFROMINTERFACES: "false"
       # Signalling and HLS arrive through Caddy: its address is trusted for X-Forwarded-For (client address in the
       # auth log), and only the dashboard origin may call WHEP/HLS from a browser (phones use WHIP natively).
-      MTX_WEBRTCTRUSTEDPROXIES: ${EDGE_PROXY_IP:-172.31.250.10}
-      MTX_HLSTRUSTEDPROXIES: ${EDGE_PROXY_IP:-172.31.250.10}
+      MTX_WEBRTCTRUSTEDPROXIES: ${EDGE_PROXY_IP:-172.31.250.10},${DMZ_PROXY_IP:-${EDGE_PROXY_IP:-172.31.250.10}}
+      MTX_HLSTRUSTEDPROXIES: ${EDGE_PROXY_IP:-172.31.250.10},${DMZ_PROXY_IP:-${EDGE_PROXY_IP:-172.31.250.10}}
       MTX_WEBRTCALLOWORIGINS: https://${DASHBOARD_HOST}
       MTX_HLSALLOWORIGINS: https://${DASHBOARD_HOST}
     ports: !override

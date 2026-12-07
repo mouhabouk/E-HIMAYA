@@ -107,6 +107,8 @@ updates:
       - /infra/postgres
       - /apps/dashboard
       - /apps/portal
+      # DMZ edge (Caddy builder and runtime); the Coraza module version is raised by hand in the Dockerfile (§20.5.4).
+      - /infra/dmz
     schedule:
       interval: weekly
       day: monday

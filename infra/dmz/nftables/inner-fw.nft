@@ -1,0 +1,70 @@
+#!/usr/sbin/nft -f
+# ء-حماية / e-Himaya — INNER firewall (DMZ ↔ internal zone), docs/install-guide.md §20.3.
+# For a Linux gateway. On a commercial firewall, the same rules are the table of §20.3.2 (use FQDN objects for egress).
+# Edit the defines (example addresses only), then:  sudo nft -c -f inner-fw.nft  and  sudo nft -f inner-fw.nft
+# No NAT between the DMZ and the internal server: the inner Caddy must see the DMZ host's own address (DMZ_PROXY_IP).
+
+define DMZ_IF        = "eth1"
+define LAN_IF        = "eth2"              # internal servers zone
+define USERS_IF      = "eth3"              # operations rooms, users
+define MGMT_IF       = "eth4"              # management network, VPN termination
+define DMZ_HOST      = 10.10.50.10
+define INNER_SERVER  = 10.10.60.10         # the internal server (API, database, Keycloak ...)
+define AD_DNS        = 10.10.60.5          # Active Directory DNS (forwarder to the internet)
+define USERS_NET     = 10.10.70.0/24
+define MGMT_NET      = 10.10.80.0/24       # administrators, through the VPN with two factors
+define SMTP_SERVER   = 10.10.60.25         # the Office's mail relay
+
+table inet ehimaya_inner {
+  # Egress allowlist of the internal server: addresses of the allowed names of §20.8. A commercial firewall uses FQDN
+  # objects instead; here, fill the set from the names (§20.8.2):  nft add element inet ehimaya_inner egress_https_v4 { ... }
+  set egress_https_v4 {
+    type ipv4_addr
+    flags interval
+    # elements = { ... }
+  }
+
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iif lo accept
+    ct state established,related accept
+    ct state invalid drop
+    iifname $MGMT_IF ip saddr $MGMT_NET tcp dport 22 accept
+    icmp type { echo-request, destination-unreachable, time-exceeded } limit rate 10/second accept
+    log prefix "ehimaya-inner-in-drop " level info limit rate 5/second
+  }
+
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ct state established,related accept
+    ct state invalid drop
+
+    # 1. DMZ → internal server: HTTPS only (the inner Caddy). Nothing else, never the database or Keycloak's port.
+    iifname $DMZ_IF oifname $LAN_IF ip saddr $DMZ_HOST ip daddr $INNER_SERVER tcp dport 443 ct state new accept
+    # Live video relayed by the DMZ host (§20.7 only): remove the # of the next line.
+    # iifname $DMZ_IF oifname $LAN_IF ip saddr $DMZ_HOST ip daddr $INNER_SERVER udp dport 8189 accept
+    # Anything else from the DMZ towards the inside is a sign of compromise: logged loudly, dropped.
+    iifname $DMZ_IF oifname { $LAN_IF, $USERS_IF, $MGMT_IF } log prefix "ehimaya-DMZ-LATERAL " level warn drop
+
+    # 2. Administrators (VPN, two factors) → DMZ host and internal server: SSH; → internal server: HTTPS.
+    iifname $MGMT_IF ip saddr $MGMT_NET ip daddr { $DMZ_HOST, $INNER_SERVER } tcp dport 22 accept
+    iifname $MGMT_IF ip saddr $MGMT_NET ip daddr $INNER_SERVER tcp dport 443 accept
+
+    # 3. Users (operations rooms) → internal server: HTTPS and HTTP/3, WebRTC media; → AD DNS.
+    iifname $USERS_IF ip saddr $USERS_NET ip daddr $INNER_SERVER tcp dport { 80, 443 } accept
+    iifname $USERS_IF ip saddr $USERS_NET ip daddr $INNER_SERVER udp dport { 443, 8189 } accept
+    iifname $USERS_IF ip saddr $USERS_NET ip daddr $AD_DNS udp dport 53 accept
+    iifname $USERS_IF ip saddr $USERS_NET ip daddr $AD_DNS tcp dport 53 accept
+
+    # 4. Internal server → outside (egress allowlist, §20.8): HTTPS to the allowed names only, mail to the relay,
+    #    DNS only through AD (the server never asks a public resolver), NTP.
+    iifname $LAN_IF ip saddr $INNER_SERVER ip daddr @egress_https_v4 tcp dport 443 accept
+    iifname $LAN_IF ip saddr $INNER_SERVER ip daddr $SMTP_SERVER tcp dport 587 accept
+    iifname $LAN_IF ip saddr $AD_DNS udp dport 53 accept
+    iifname $LAN_IF ip saddr $AD_DNS tcp dport 53 accept
+    iifname $LAN_IF ip saddr $INNER_SERVER udp dport 123 accept
+    iifname $LAN_IF ip saddr $INNER_SERVER log prefix "ehimaya-egress-denied " level info limit rate 5/second drop
+
+    log prefix "ehimaya-inner-fwd-drop " level info limit rate 5/second
+  }
+}

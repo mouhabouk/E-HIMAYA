@@ -63,9 +63,9 @@
   the symptom, the commands, the result branches and the fix (message_thread), or add the row yourself in the pull request
   that carries the fix. No real internal address, network name or secret in the rows.
 - The operator guides follow the work until the project closes (Yamen, 2026-12-07, standing rule: «ولا تنسى عملية تحيين
-  الدلائل إلى حين إغلاق المشروع والمواءمة تتم آليا»): the five guides of `docs/operator-guides/` (procedures, system with
-  its glossary and component cards, commands, troubleshooting, the demonstration on a personal laptop) are rebuilt in PDF and Word by `scripts/refresh-all.sh`
-  (`scripts/operator_guides/build.py`), never edited as files. Troubleshooting is §19 of the install guide taken as it is;
+  الدلائل إلى حين إغلاق المشروع والمواءمة تتم آليا»): the six guides of `docs/operator-guides/` (procedures, system with
+  its glossary and component cards, commands, troubleshooting, the demonstration on a personal laptop, the DMZ deployment) are rebuilt in PDF and Word by `scripts/refresh-all.sh`
+  (`scripts/operator_guides/build.py`), never edited as files. Troubleshooting is §19 of the install guide taken as it is, and the DMZ guide §20;
   the services table comes from the compose files and the scripts table from `scripts/install/`. A change to installation,
   a new install script, a new service or a renumbered § of `docs/install-guide.md` updates the matching line of
   `01-procedures.md`, `02-system.md` (a card) or `03-commands.md` in the same pull request (a change to `scripts/demo.sh` updates `05-laptop-demo.md`); `build.py --check` (CI

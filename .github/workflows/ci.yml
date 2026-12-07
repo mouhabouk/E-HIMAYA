@@ -646,6 +646,23 @@ jobs:
       - name: Operator guides up to date
         run: python3 scripts/operator_guides/build.py --check
 
+      # DMZ edge (docs/install-guide.md §20): the Caddy + Coraza image builds, its Caddyfile and WAF rules load with the
+      # OWASP CRS, the firewall files parse, and the install script is clean shell.
+      - name: DMZ edge (Caddy + Coraza config, nftables, script 18)
+        run: |
+          docker build -t ehimaya/dmz-edge:check infra/dmz
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout /tmp/ci-root.key -out /tmp/ci-root.crt -days 1 -subj /CN=ci
+          docker run --rm -e API_HOST=api.ci.test -e DASHBOARD_HOST=dashboard.ci.test -e PORTAL_HOST=portal.ci.test \
+            -e AUTH_HOST=auth.ci.test -e MEDIA_HOST=media.ci.test -e CADDY_TLS=internal -e WAF_MODE=On --tmpfs /var/log/coraza \
+            -v "$PWD/infra/dmz/Caddyfile:/etc/caddy/Caddyfile:ro" -v "$PWD/infra/dmz/waf:/etc/caddy/waf:ro" \
+            -v /tmp/ci-root.crt:/etc/caddy/inner-root.crt:ro ehimaya/dmz-edge:check caddy validate --config /etc/caddy/Caddyfile
+          sudo apt-get install -y -qq nftables >/dev/null
+          for f in infra/dmz/nftables/outer-fw.nft infra/dmz/nftables/inner-fw.nft; do sudo nft -c -f "$f"; done
+          sed -e 's/@INNER_IP@/10.10.60.10/g' -e 's/@DMZ_IF@/eth0/g' infra/dmz/nftables/dmz-webrtc-relay.nft > /tmp/relay.nft
+          sudo nft -c -f /tmp/relay.nft
+          bash -n scripts/install/18-dmz-edge.sh
+          shellcheck -P scripts/install -e SC1091,SC2015 scripts/install/18-dmz-edge.sh
+
       # Phase 10 §2.3: promtool from the pinned Prometheus image.
       - name: Alert rules (promtool check and unit tests)
         run: |
