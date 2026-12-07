@@ -21,9 +21,10 @@
 #                             the approved guide to build and run the system from zero: the install steps, the phases,
 #                             every tool with its version, licence, cost and download link, then the commands of the install
 #                             guides (scripts/guide/build.py)
-#   operator-guides/          the four operator guides of the national platform, each in PDF and Word: procedures from day
+#   operator-guides/          the five operator guides of the national platform, each in PDF and Word: procedures from day
 #                             one to the platform in service, the system (glossary and one card per component), the
-#                             commands of every phase, and troubleshooting (§19 of the install guide, taken as it is)
+#                             commands of every phase, and troubleshooting (§19 of the install guide, taken as it is),
+#                             and the committee demonstration on a personal laptop
 #                             (scripts/operator_guides/build.py, sources in docs/operator-guides/)
 #   sim-guide.html            the guide to the [SIM] data and how each item becomes real, with what is still [SIM] in
 #                             the database (scripts/sim_guide/build.py); docs/sql/sim-guide.md is rewritten with it

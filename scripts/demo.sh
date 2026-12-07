@@ -2,6 +2,7 @@
 # ء-حماية / e-Himaya — the demonstration before the committee (review point 16, docs/demo.md).
 #
 #   scripts/demo.sh up          start the stack on the demonstration computer (443 only, no Internet)
+#   scripts/demo.sh start       start it again without rebuilding the images (the day itself, without Internet)
 #   scripts/demo.sh users       create the demonstration accounts in Keycloak (passwords from .env.demo)
 #   scripts/demo.sh seed        the [SIM] institution, the team leader's activation code, the camera link
 #   scripts/demo.sh prealert    the institution's camera «sees» a fire: the owner's phone rings, 90 s countdown
@@ -20,6 +21,8 @@ COMPOSE=(docker compose --env-file "$ENV_FILE" -f infra/compose.yml -f infra/com
   --profile sim --profile logs)
 # The camera relay only when a real camera is configured (Tapo or any RTSP camera, docs/demo.md §4).
 if grep -Eq '^CAMERA_RTSP_URL=.+' "$ENV_FILE"; then COMPOSE+=(--profile camera); fi
+# The Office's map server once prepared (docs/offline-maps.md) and named in MAP_STYLE_URL: the maps without Internet.
+if grep -Eq '^MAP_STYLE_URL=.+' "$ENV_FILE"; then COMPOSE+=(--profile maps); fi
 
 env_value() { grep -E "^$1=" "$ENV_FILE" | tail -1 | cut -d= -f2-; }
 
@@ -54,6 +57,11 @@ case "${1:-}" in
   up)
     "${COMPOSE[@]}" up -d --build --wait
     echo "demo: up. Next: scripts/demo.sh users, then scripts/demo.sh seed"
+    ;;
+  start)
+    # The images built by `up` (with Internet) are kept; nothing is pulled or rebuilt.
+    "${COMPOSE[@]}" up -d --wait --no-build --pull never
+    echo "demo: started. Check: scripts/demo.sh status"
     ;;
   users)
     password=$(env_value DEMO_PASSWORD)
@@ -97,7 +105,7 @@ case "${1:-}" in
     "${COMPOSE[@]}" down "$@"
     ;;
   *)
-    sed -n '2,13p' "$0"
+    sed -n '2,14p' "$0"
     exit 1
     ;;
 esac
