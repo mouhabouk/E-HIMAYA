@@ -2,11 +2,11 @@
  "schema": 1,
  "publisher": "e-Himaya development team",
  "channel": "stable",
- "sequence": 34,
- "issued": "2026-12-06T22:11:58+00:00",
- "expires": "2027-01-05T22:11:58+00:00",
+ "sequence": 35,
+ "issued": "2026-12-07T01:18:22+00:00",
+ "expires": "2027-01-06T01:18:22+00:00",
  "platform": {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "releases": [
    {
     "version": "1.1.0",
@@ -67,6 +67,12 @@
     "file": "platform/ehimaya-platform-1.9.0.tar.gz",
     "sha256": "b4df5f2d4ef2c290f63f5de3983879661600ea70a61dac78a2db23aefcf78f5a",
     "size": 42184113
+   },
+   {
+    "version": "1.10.0",
+    "file": "platform/ehimaya-platform-1.10.0.tar.gz",
+    "sha256": "11ee782894cfae7494346b70203b258293960cf0534dfbcd521ec583a1a74adf",
+    "size": 43300339
    }
   ]
  },
