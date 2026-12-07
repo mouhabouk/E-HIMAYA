@@ -69,6 +69,7 @@
     sf_key: 'مفتاح أمان', keys: 'مفاتيح الأمان', keysSub: 'مفتاح مادي (USB أو NFC) أو بصمة الجهاز: لا يقبل إلا عنوان المنظومة الحقيقي، فلا تخدعه صفحة مزيفة، ولا يُنسخ رمزه. سجّل مفتاحين: واحد للاستعمال وواحد احتياطي في مكان آمن.',
     useKey: 'استعمل مفتاح الأمان', keyPrompt: 'أدخل مفتاح الأمان في الجهاز أو قرّبه، ثم المسه حين يومض', keyAdd: 'تسجيل مفتاح', keyName: 'اسم المفتاح (مثل: مفتاح المكتب)', keyRemoveQ: 'لن يفتح هذا المفتاح الحساب بعد الآن.',
     keyOther: 'أو أدخل رمز التطبيق أو رمزا احتياطيا', keyInstead: 'أو سجّل مفتاح أمان بدل التطبيق', noKeySupport: 'هذا المتصفح لا يدعم مفاتيح الأمان', keyCancelled: 'أُلغي طلب المفتاح أو انتهت مهلته', lastUsed: 'آخر استعمال', keyWhen: 'تاريخ التسجيل',
+    mobT: 'تطبيق الهاتف', mobSub: 'المنصة نفسها على شاشة الهاتف الرئيسية: الحساب والرمز ومفتاح الأمان والأنظمة والنطاق نفسها، وكل تحديث يصله فورا. لا تطبيق ثانيا ينشر ولا نسخة ثانية.', mobScan: 'امسح الرمز بكاميرا الهاتف أو افتح العنوان', mobAndroid: 'أندرويد (Chrome أو Edge): القائمة ⋮ ثم «تثبيت التطبيق»', mobIos: 'آيفون (Safari): زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»', mobSign: 'ثم الدخول كالعادة: كلمة المرور ثم الرمز أو مفتاح الأمان', mobKeptT: 'ما يحفظه الهاتف دون شبكة', mobKept: 'آخر نسخة قُرئت من هذه السجلات فقط، للقراءة، مدة {h} ساعة على الأكثر؛ تُمسح عند الخروج وعند كل دخول. لا تغيير دون شبكة.', mobHttp: 'العنوان ليس https: الهاتف لا يثبّت التطبيق ولا يقبل مفاتيح الأمان إلا عبر https (ضع EH_PUBLIC_URL)', mobInstall: 'تثبيت على هذا الجهاز', mobVer: 'الإصدار', offline: 'دون شبكة: نسخة محفوظة من', noNet: 'لا شبكة: يحتاج هذا التغيير إلى الاتصال بالمنصة',
     evT: 'طابور الأحداث', evSub: 'كل حدث يُكتب مع التغيير نفسه، ويُسلَّم بعده بثوان إلى الأنظمة المشتركة فيه. المشترك الذي يتعطل لا يمسّ التغيير ولا غيره: يُعاد بعد 30 ثانية ثم دقيقة ثم 2 و4 و8، ثم يُعزل هنا لتعيد إرساله.',
     evSubs: 'الاشتراكات', evTopic: 'الموضوع', evFn: 'الدالة', evFailing: 'تسليمات متعثرة', evLatest: 'آخر الأحداث', evRetry: 'إعادة الإرسال', evNow: 'تسليم الآن', evAttempts: 'المحاولات', evError: 'الخطأ',
     ev_pending: 'في الانتظار', ev_done: 'سُلّم', ev_failed: 'متعثر', evRecord: 'السجل', evSys: 'النظام', brT: 'الجسر مع المنظومة المندمجة', brSub: 'الربط الآلي OS20-1 من جهة الجهة: رسائل موقّعة HMAC-SHA256 عبر TLS المتبادل، بمفتاح يُضبط في بيئة الخادم وحدها. ما ترسله الجهة ينتظر مع التغيير ويُعاد عند انقطاع الشبكة، وما ترفضه المنظومة المندمجة يبقى هنا بسببه.', brOn: 'مفعّل', brOff: 'معطّل: اضبط EH_BRIDGE_URL وEH_BRIDGE_KEY_ID وEH_BRIDGE_SECRET', brUrl: 'العنوان', brKey: 'معرّف المفتاح', brCert: 'شهادة العميل', brHandlers: 'من يجيب كل حدث', brDir_in: 'وارد', brDir_out: 'صادر', brEvent: 'الحدث', br_pending: 'ينتظر', br_sent: 'أُرسل', br_received: 'استُقبل', br_refused: 'رُفض', br_failed: 'متعثر', brDir: 'الاتجاه', yesW: 'نعم', noW: 'لا', band_critical: 'حرج', band_high: 'عالٍ', band_normal: 'عادي', band_low: 'منخفض',
@@ -84,6 +85,7 @@
     sf_key: 'Clé de sécurité', keys: 'Clés de sécurité', keysSub: "Clé physique (USB ou NFC) ou empreinte de l'appareil : elle ne répond qu'à la vraie adresse de la plateforme, aucune fausse page ne la trompe et son code ne se copie pas. Enregistrez-en deux : une en usage, une de secours en lieu sûr.",
     useKey: 'Utiliser la clé de sécurité', keyPrompt: "Insérez ou approchez la clé de sécurité, puis touchez-la quand elle clignote", keyAdd: 'Enregistrer une clé', keyName: 'Nom de la clé (ex. clé du bureau)', keyRemoveQ: "Cette clé n'ouvrira plus le compte.",
     keyOther: "Ou saisir le code de l'application ou un code de secours", keyInstead: "Ou enregistrer une clé de sécurité à la place de l'application", noKeySupport: 'Ce navigateur ne prend pas en charge les clés de sécurité', keyCancelled: 'Demande de clé annulée ou expirée', lastUsed: 'Dernière utilisation', keyWhen: 'Enregistrée le',
+    mobT: 'Application mobile', mobSub: "La plateforme elle-même sur l'écran d'accueil du téléphone : le même compte, le même code ou la même clé de sécurité, les mêmes systèmes et la même portée ; chaque mise à jour l'atteint aussitôt. Aucune seconde application à publier, aucune seconde copie.", mobScan: "Scannez le code avec l'appareil photo ou ouvrez l'adresse", mobAndroid: "Android (Chrome ou Edge) : menu ⋮ puis « Installer l'application »", mobIos: "iPhone (Safari) : bouton Partager puis « Sur l'écran d'accueil »", mobSign: 'Puis connexion habituelle : mot de passe puis code ou clé de sécurité', mobKeptT: 'Ce que le téléphone garde sans réseau', mobKept: 'Seulement la dernière copie lue de ces enregistrements, en lecture, {h} heures au plus ; effacée à la déconnexion et à chaque connexion. Aucune modification sans réseau.', mobHttp: "L'adresse n'est pas en https : le téléphone n'installe l'application et n'accepte les clés de sécurité qu'en https (réglez EH_PUBLIC_URL)", mobInstall: 'Installer sur cet appareil', mobVer: 'Version', offline: 'Hors réseau : copie gardée du', noNet: 'Pas de réseau : cette modification a besoin de la plateforme',
     evT: "File d'événements", evSub: "Chaque événement s'écrit avec le changement même et se livre quelques secondes après aux systèmes abonnés. Un abonné en panne ne touche ni le changement ni les autres : il est réessayé après 30 s, puis 1, 2, 4 et 8 min, puis mis de côté ici pour que vous le renvoyiez.",
     evSubs: 'Abonnements', evTopic: 'Sujet', evFn: 'Fonction', evFailing: 'Livraisons en échec', evLatest: 'Derniers événements', evRetry: 'Renvoyer', evNow: 'Livrer maintenant', evAttempts: 'Essais', evError: 'Erreur',
     ev_pending: 'En attente', ev_done: 'Livré', ev_failed: 'En échec', evRecord: 'Fiche', evSys: 'Système', brT: 'Pont avec la plateforme intégrée', brSub: 'La liaison automatique OS20-1 côté organisme : messages signés HMAC-SHA256 sur TLS mutuel, avec une clé fixée dans l’environnement du serveur seulement. Ce que l’organisme envoie attend avec le changement et est renvoyé si le réseau coupe ; ce que la plateforme intégrée refuse reste ici avec son motif.', brOn: 'Actif', brOff: 'Inactif : réglez EH_BRIDGE_URL, EH_BRIDGE_KEY_ID et EH_BRIDGE_SECRET', brUrl: 'Adresse', brKey: 'Identifiant de clé', brCert: 'Certificat client', brHandlers: 'Qui répond à chaque événement', brDir_in: 'Entrant', brDir_out: 'Sortant', brEvent: 'Événement', br_pending: 'En attente', br_sent: 'Envoyé', br_received: 'Reçu', br_refused: 'Refusé', br_failed: 'En échec', brDir: 'Sens', yesW: 'Oui', noW: 'Non', band_critical: 'Critique', band_high: 'Élevé', band_normal: 'Normal', band_low: 'Faible',
@@ -99,6 +101,7 @@
     sf_key: 'Security key', keys: 'Security keys', keysSub: "A physical key (USB or NFC) or the device's fingerprint: it answers only the platform's real address, so no fake page fools it, and its code cannot be copied. Register two: one in use, one spare kept somewhere safe.",
     useKey: 'Use the security key', keyPrompt: 'Insert or tap the security key, then touch it when it blinks', keyAdd: 'Register a key', keyName: 'Key name (e.g. office key)', keyRemoveQ: 'This key will no longer open the account.',
     keyOther: 'Or enter the app code or a recovery code', keyInstead: 'Or register a security key instead of the app', noKeySupport: 'This browser does not support security keys', keyCancelled: 'The key request was cancelled or timed out', lastUsed: 'Last used', keyWhen: 'Registered',
+    mobT: 'Phone app', mobSub: "The platform itself on the phone's home screen: the same account, code or security key, the same systems and scope; every update reaches it at once. No second app to publish, no second copy.", mobScan: "Scan the code with the phone's camera or open the address", mobAndroid: 'Android (Chrome or Edge): menu ⋮ then «Install app»', mobIos: 'iPhone (Safari): Share button then «Add to Home Screen»', mobSign: 'Then sign in as usual: password, then code or security key', mobKeptT: 'What the phone keeps without the network', mobKept: 'Only the last copy read of these records, read-only, for {h} hours at most; wiped at sign-out and at every sign-in. No change without the network.', mobHttp: 'The address is not https: the phone installs the app and accepts security keys over https only (set EH_PUBLIC_URL)', mobInstall: 'Install on this device', mobVer: 'Version', offline: 'Offline: copy kept from', noNet: 'No network: this change needs the platform',
     evT: 'Event queue', evSub: 'Each event is written with the change itself and delivered a few seconds later to the systems that subscribe. A failing subscriber touches neither the change nor the others: it is retried after 30 s, then 1, 2, 4 and 8 minutes, then set aside here for you to send again.',
     evSubs: 'Subscriptions', evTopic: 'Topic', evFn: 'Function', evFailing: 'Failing deliveries', evLatest: 'Latest events', evRetry: 'Send again', evNow: 'Deliver now', evAttempts: 'Attempts', evError: 'Error',
     ev_pending: 'Pending', ev_done: 'Delivered', ev_failed: 'Failed', evRecord: 'Record', evSys: 'System', brT: 'Bridge with the integrated platform', brSub: 'The OS20-1 automatic link on the body’s side: messages signed HMAC-SHA256 over mutual TLS, with a key set in the server’s environment only. What the body sends waits with the change and is sent again when the network drops; what the integrated platform refuses stays here with its reason.', brOn: 'On', brOff: 'Off: set EH_BRIDGE_URL, EH_BRIDGE_KEY_ID and EH_BRIDGE_SECRET', brUrl: 'Address', brKey: 'Key id', brCert: 'Client certificate', brHandlers: 'Who answers each event', brDir_in: 'Incoming', brDir_out: 'Outgoing', brEvent: 'Event', br_pending: 'Pending', br_sent: 'Sent', br_received: 'Received', br_refused: 'Refused', br_failed: 'Failed', brDir: 'Direction', yesW: 'Yes', noW: 'No', band_critical: 'Critical', band_high: 'High', band_normal: 'Normal', band_low: 'Low',
@@ -131,13 +134,32 @@
 
   // ------------------------------------------------------------------ server
   async function api(path, opts = {}) {
-    const r = await fetch(path, { method: opts.method || 'GET', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-EH': '1', 'X-Lang': S.lang }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    let r;
+    try {
+      r = await fetch(path, { method: opts.method || 'GET', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-EH': '1', 'X-Lang': S.lang }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    } catch (e) { throw new Error(navigator.onLine === false || opts.method ? t('noNet') : e.message); }
+    offlineBanner(r.headers.get('x-eh-offline'));
     const data = r.headers.get('content-type')?.includes('json') ? await r.json() : null;
     if (r.status === 401 && !opts.quiet) { location.hash = '#/login'; throw new Error('401'); }
     if (!r.ok) throw new Error((data && (data.error || data.detail)) || r.statusText);
     return data;
   }
+  // ------------------------------------------------------------------ the phone app (platform 1.15.0)
+  const p2 = (n) => String(n).padStart(2, '0');
+  function offlineBanner(at) {
+    let el = $('#offl');
+    if (!at) { if (el && navigator.onLine !== false) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'offl'; el.className = 'offl'; document.body.prepend(el); }
+    el.innerHTML = `⚠ ${esc(t('offline'))} <bdi dir="ltr">${esc(((d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`)(new Date(at)))}</bdi>`;
+  }
+  function wipeKept() { try { navigator.serviceWorker?.controller?.postMessage('clear'); } catch (e) { /* no worker */ } }
+  let installPrompt = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; $('#mobInst')?.removeAttribute('hidden'); });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
+    addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}));
+  }
+
   function toast(msg, bad) {
     const el = document.createElement('div'); el.textContent = msg; if (bad) el.className = 'bad';
     $('#toast').replaceChildren(el); setTimeout(() => el.remove(), 3800);
@@ -197,7 +219,7 @@
   function wireTop() {
     $('#themeB')?.addEventListener('click', () => { const l = document.documentElement.classList.toggle('light'); try { localStorage.setItem('eh.theme', l ? 'light' : 'dark'); } catch (e) {} route(); });
     $('#langB')?.addEventListener('click', () => setLang({ ar: 'fr', fr: 'en', en: 'ar' }[S.lang]));
-    $('#outB')?.addEventListener('click', async () => { await api('/api/auth/logout', { method: 'POST' }); S.session = null; location.hash = '#/login'; });
+    $('#outB')?.addEventListener('click', async () => { wipeKept(); await api('/api/auth/logout', { method: 'POST' }); history.replaceState(null, '', '#/login'); await boot(); });
   }
   function setLang(l) {
     S.lang = l; document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
@@ -240,7 +262,7 @@
     if (q.get('challenge')) { history.replaceState(null, '', '#/login'); return viewCode({ challenge: q.get('challenge'), channel: q.get('channel'), to: q.get('to'), dev_code: q.get('dev_code') }); }
     $('#f').onsubmit = async (ev) => {
       ev.preventDefault();
-      try { const r = await api('/api/auth/login', { method: 'POST', body: Object.fromEntries(new FormData(ev.target)), quiet: true }); viewCode(r); }
+      try { wipeKept(); const r = await api('/api/auth/login', { method: 'POST', body: Object.fromEntries(new FormData(ev.target)), quiet: true }); viewCode(r); }
       catch (e) { $('#e').textContent = e.message; }
     };
   }
@@ -450,6 +472,7 @@
     if (app.key === 'settings') m.push({ href: '#/audit', label: t('audit'), on: cur === '_audit' });
     if (app.key === 'settings' && S.session.user.is_admin) m.push({ href: '#/events', label: t('evT'), on: cur === '_events' });
     if (app.key === 'settings' && S.session.user.is_admin) m.push({ href: '#/bridge', label: t('brT'), on: cur === '_bridge' });
+    if (app.key === 'settings' && S.session.user.is_admin) m.push({ href: '#/mobile', label: t('mobT'), on: cur === '_mobile' });
     return m;
   }
   async function viewApp(key, model, rid) {
@@ -862,6 +885,25 @@
     main.querySelectorAll('[data-retry]').forEach((b) => (b.onclick = () => busy(b, async () => { await api(`/api/bridge/${b.dataset.retry}/retry`, { method: 'POST' }); toast(t('saved')); viewBridge(); })));
   }
 
+  async function viewMobile() {
+    S.apps = await api('/api/apps');
+    const app = S.apps.find((a) => a.key === 'settings');
+    root.innerHTML = topbar({ app, menus: appMenus(app, '_mobile') }) + '<main></main>'; wireTop();
+    const st = await api('/api/mobile'), main = $('main');
+    const names = Object.fromEntries((await Promise.all(st.offline.map((m) => api(`/api/m/${m}/fields`).catch(() => null)))).filter(Boolean).map((f) => [f.model, f.string]));
+    main.innerHTML = `<div class="cp"><div class="crumbs">${t('mobT')}</div><div class="row"><button class="btn primary" id="mobInst" ${installPrompt ? '' : 'hidden'}>${t('mobInstall')}</button></div></div>
+      <p class="sub">${t('mobSub')}</p>
+      ${st.secure ? '' : `<div class="banner warn"><span>⚠ ${t('mobHttp')}</span></div>`}
+      <div class="mob">
+        <div class="card pad mob-qr"><div class="qr">${st.qr}</div><div class="sub">${t('mobScan')}</div><code dir="ltr">${esc(st.url)}</code></div>
+        <div class="card pad"><ol class="howto"><li>${t('mobAndroid')}</li><li>${t('mobIos')}</li><li>${t('mobSign')}</li></ol>
+          <h2>${t('mobKeptT')}</h2><ul class="list-plain">${st.offline.map((m) => `<li>${esc(names[m] || m)}</li>`).join('') || '<li>—</li>'}</ul>
+          <p class="sub">${t('mobKept').replace('{h}', st.keep_hours)}</p>
+          <p class="sub">${t('mobVer')} <bdi dir="ltr">${esc(st.version)}</bdi></p></div>
+      </div>`;
+    $('#mobInst').onclick = async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice.catch(() => null); installPrompt = null; $('#mobInst').hidden = true; };
+  }
+
   async function viewEvents() {
     S.apps = await api('/api/apps');
     const app = S.apps.find((a) => a.key === 'settings');
@@ -945,6 +987,7 @@
       if (h[0] === 'keys') return await viewKeys();
       if (h[0] === 'events') return await viewEvents();
       if (h[0] === 'bridge') return await viewBridge();
+      if (h[0] === 'mobile') return await viewMobile();
       if (h[0] === 'audit') return await viewAudit();
       if (h[0] === 'app') return await viewApp(h[1], h[2], h[3]);
       return await viewHome();

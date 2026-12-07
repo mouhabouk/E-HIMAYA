@@ -209,3 +209,19 @@ textarea.mono { min-height: 180px; }
 .qq input { width: auto; min-height: 0; }
 .pill.warn { background: color-mix(in srgb, var(--amber) 16%, var(--card)); color: var(--amber); }
 .pill.bad { background: color-mix(in srgb, var(--red) 12%, var(--card)); color: var(--red); }
+/* the phone app (platform 1.15.0) */
+.offl { position: sticky; top: 0; z-index: 60; background: var(--gold); color: #1a1405; padding: 6px 16px; font-size: .9rem; text-align: center; }
+.mob { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 14px; margin-top: 14px; align-items: start; }
+.mob-qr { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.mob-qr .qr svg { display: block; border-radius: 8px; }
+.mob-qr code { word-break: break-all; }
+.howto { margin: 0 0 12px; padding-inline-start: 22px; line-height: 2; }
+@media (max-width: 720px) { .mob { grid-template-columns: 1fr; } }
+@media (max-width: 720px) {
+  .top { flex-wrap: wrap; row-gap: 6px; padding: 8px 10px; }
+  .top nav { order: 3; flex: 1 0 100%; }
+  .top .tools { gap: 4px; }
+  .top > b { font-size: .95rem; line-height: 1.3; max-width: 40vw; }
+  .search { flex-wrap: wrap; flex: 1 1 100%; } .search input { width: 100%; flex: 1 1 200px; }
+  .tbl td code, .tbl td small { overflow-wrap: anywhere; }
+}

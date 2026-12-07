@@ -1165,6 +1165,31 @@ if os.environ.get("EH_CRON", "1") == "1" and not os.environ.get("PYTEST_CURRENT_
     _cron_loop()
 
 
+# ------------------------------------------------------------------ the phone app (platform 1.15.0)
+@app.get("/api/mobile")
+def mobile_state(request: Request, _=Depends(admin)):
+    """What the administrator hands to the staff: the address to open on the phone (as a QR code) and what it keeps."""
+    from ehimaya import mobile, totp
+    url = (os.environ.get("EH_PUBLIC_URL") or str(request.base_url)).rstrip("/") + "/"
+    return {"url": url, "qr": totp.qr_svg(url), "secure": url.startswith("https://"), "version": mobile.version(),
+            "offline": mobile.offline_models(P), "keep_hours": mobile.KEEP_HOURS}
+
+
+@app.get("/manifest.webmanifest")
+def web_manifest(request: Request):
+    from ehimaya import mobile
+    return JSONResponse(mobile.manifest(i18n.lang_of(request)), media_type="application/manifest+json",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/sw.js")
+def service_worker():
+    """The service worker, at the root so that it serves the whole platform; its version changes with every update."""
+    from ehimaya import mobile
+    return Response(mobile.service_worker(P, ROOT / "web"), media_type="text/javascript",
+                    headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+
 # ------------------------------------------------------------------ the web client
 app.mount("/web", StaticFiles(directory=ROOT / "web"), name="web")
 
