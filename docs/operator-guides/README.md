@@ -9,6 +9,8 @@
 | 3 | مرجع الأوامر | [`03-commands.md`](03-commands.md) | كل أمر في كل مرحلة مع ما يفعله والنتيجة المنتظرة، وملحق السكربتات المرقّمة (مولَّد من رؤوسها) |
 | 4 | دليل استكشاف الأعطال | `docs/install-guide.md` §19 | يُؤخذ كما هو عند كل بناء، مع فهرس مرقّم للحالات؛ يغذّيه خيط «تغذية دليل استكشاف الأعطال» |
 
+**التحقق:** `python3 scripts/operator_guides/build.py --check` (في CI «Quality» وفي أول `refresh-all.sh`) يفشل إن ظهر سكربت تنصيب أو خدمة لا يعرفها دليل، أو إشارة § لا قسم لها في `install-guide.md`.
+
 **البناء:** `python3 scripts/operator_guides/build.py <out-dir>` يكتب في `<out-dir>/operator-guides/` ملفات HTML و PDF و
 DOCX، ويُشغَّل مع بقية المراجع الحية في `scripts/refresh-all.sh` (الخطوة 5d). يحتاج pandoc (`sudo apt install -y pandoc`)،
 و node مع Chromium الخاص بـ Playwright للـ PDF. الخط IBM Plex Sans Arabic في `apps/mobile/assets/fonts/` (يُثبَّت على الحاسوب

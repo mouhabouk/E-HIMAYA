@@ -331,13 +331,68 @@ def build_docx(md: Path, out: Path, ref: Path, title: str, subtitle: str, meta: 
     fix_docx(out)
 
 
+# ---------------------------------------------------------------- check (CI, «Quality»)
+
+# Services named only in the generated inventory of guide 2, with the reason they have no card of their own.
+NO_CARD = {
+    "maps-tiles": "one-shot preparation of the offline maps (card «maps»)",
+    "maps-fonts": "one-shot preparation of the offline maps (card «maps»)",
+    "maps-satellite": "one-shot preparation of the offline maps (card «maps»)",
+    "maps-satellite-import": "one-shot preparation of the offline maps (card «maps»)",
+    "maps-config": "one-shot configuration of the offline maps (card «maps»)",
+    "routing-init": "one-shot step of «routing»",
+    "routing-prepare": "one-shot step of «routing», named in the card",
+}
+
+
+def check() -> list[str]:
+    """What makes the guides fall behind the repository: an install script, a service or a § the guides do not know."""
+    errors: list[str] = []
+    guides = {name: (SRC / name).read_text(encoding="utf-8") for _, _, _, name in GUIDES if name}
+    hand = "\n".join(guides.values())
+    install = (ROOT / "docs/install-guide.md").read_text(encoding="utf-8")
+    try:
+        if "| 19." not in troubleshooting_md():
+            errors.append("install-guide §19: no numbered case found for the index of guide 4")
+    except SystemExit as exc:
+        errors.append(str(exc))
+    for f in sorted((ROOT / "scripts/install").glob("[0-9][0-9]-*.sh")):
+        if f.name != "00-common.sh" and f.name not in hand:
+            errors.append(f"scripts/install/{f.name}: named in no operator guide (01-procedures.md or 03-commands.md)")
+    services = set(compose_services(ROOT / "infra/compose.yml")) | set(compose_services(ROOT / "infra/compose.prod.yml"))
+    for name in sorted(services - set(NO_CARD)):
+        if f"`{name}`" not in guides["02-system.md"]:
+            errors.append(f"service {name}: no card names it in 02-system.md (or a line in NO_CARD with the reason)")
+    heads = set(re.findall(r"^#{2,6} (\d+(?:\.\d+)*)[.\s]", install, re.M))
+    for name, text in guides.items():
+        for ref in sorted(set(re.findall(r"§(\d+(?:\.\d+)*)", text))):
+            if ref not in heads:
+                errors.append(f"{name}: §{ref} is not a section of docs/install-guide.md")
+    for name, text in guides.items():
+        for marker in re.findall(r"<!-- generated:(\w+) -->", text):
+            if marker not in ("services", "scripts"):
+                errors.append(f"{name}: unknown generated part «{marker}»")
+    return errors
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("out", type=Path)
+    ap.add_argument("out", type=Path, nargs="?")
+    ap.add_argument("--check", action="store_true", help="fail when the guides fell behind the repository (CI)")
     ap.add_argument("--no-pdf", action="store_true", help="HTML and Word only")
     args = ap.parse_args()
+    if args.check:
+        errors = check()
+        for e in errors:
+            print("✖", e)
+        if errors:
+            sys.exit(f"{len(errors)} gap(s): update docs/operator-guides/ (docs/operator-guides/README.md)")
+        print("operator guides: in step with the install scripts, the services and the install guide")
+        return
+    if args.out is None:
+        ap.error("out is needed (or --check)")
     if not shutil.which("pandoc"):
         print("note: pandoc missing, the operator guides are skipped (sudo apt install -y pandoc)")
         return

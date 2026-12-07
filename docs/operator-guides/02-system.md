@@ -371,6 +371,7 @@
 
 | البند | الوصف |
 |---|---|
+| الخدمات | `prometheus` و `alertmanager` و `backup-metrics` |
 | ماذا تفعل | Prometheus يجمع المقاييس من `api` و `worker` و `mediamtx` و `backup-metrics` كل دقيقة؛ Alertmanager يرسل التنبيهات |
 | القواعد | `infra/monitoring/alerts.yml` (منها `WalArchiveLag` و `BaseBackupMissing`)؛ الوجهة في `alertmanager.yml` (البريد) |
 | أين | ملف `monitoring` في `compose.prod.yml`؛ لا منفذ منشور |
@@ -382,6 +383,7 @@
 
 | البند | الوصف |
 |---|---|
+| الخدمات | `loki` و `alloy` |
 | ماذا تفعل | Alloy يقرأ سجلات كل الحاويات (مقبس Docker للقراءة فقط)؛ Loki يحفظها 30 يوما |
 | أين تُقرأ | نافذة «سجلات المنظومة» في اللوحة، لمدير النظام ومسؤول الأمن الوطنيين |
 | أين | ملف `logs` في `compose.prod.yml`؛ البيانات `lokidata`؛ لا منفذ منشور |

@@ -68,6 +68,9 @@ python3 "$ROOT/scripts/menu/check.py"
 echo "0/6 [SIM] guide: every simulated source of the migrations is in the guide"
 python3 "$ROOT/scripts/sim_guide/build.py" --check
 
+echo "0/6 operator guides: every install script, service and § is known to them"
+python3 "$ROOT/scripts/operator_guides/build.py" --check
+
 echo "1/6 backend dump"
 (cd "$ROOT/services/api" && "$PY" ../../scripts/ui_reference/backend_dump.py >"$OUT/backend.json")
 

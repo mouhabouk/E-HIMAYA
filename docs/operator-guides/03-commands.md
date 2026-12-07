@@ -429,6 +429,15 @@ done
 docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --profile ai --profile vision up -d --wait
 ```
 
+## المرحلة 18: أجهزة أخرى: خادم GPU وجهاز المطوّر
+
+| الأمر | أين | ما يفعله | النتيجة المنتظرة |
+|---|---|---|---|
+| `scripts/install/08-gpu-server.sh` | 🐧 خادم GPU (مرتين: قبل إعادة التشغيل وبعدها) | مشغّل NVIDIA و Container Toolkit والذكاء الاصطناعي على GPU (§10) | `nvidia-smi` يُظهر البطاقة |
+| `scripts/install/14-dev-tools.sh all` | 🐧 جهاز المطوّر أو البناء فقط، لا الخادم | Python و uv، و Node.js 22، و Flutter و Java (§15) | الأدوات بإصداراتها |
+| `scripts/install/15-quality-checks.sh ci` | 🐧 جهاز المطوّر، قبل كل إصدار | كل مهام CI محليا (§16) | دون فشل |
+| `ADMIN_NET=<ADMIN_NET> scripts/install/15-quality-checks.sh harden` | 🐧 الخادم، قبل كل إصدار | فحص تحصين الخادم | دون بند مانع |
+
 ## ملحق: السكربتات المرقّمة
 
 يُولَّد هذا الجدول عند كل بناء للأدلة من رأس كل سكربت في `scripts/install/` (سطر «الاستعمال»)، فهو مطابق للسكربتات.

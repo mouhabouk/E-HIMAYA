@@ -294,6 +294,8 @@ scripts/install/06-optional-profiles.sh ai vision terrain   # حسب القرا�
 scripts/install/07-data-load.sh layers programmes
 ```
 
+إن كان للمنظومة خادم ثان ببطاقة NVIDIA للنماذج الكبيرة: `scripts/install/08-gpu-server.sh` عليه (مرتين: قبل إعادة التشغيل وبعدها، §10).
+
 `routing` يحتاج أولا ملف خريطة مؤرّخا وبصمته في `.env` (§9 «المسارات»). `ai` ينزّل نحو 6 GB من النماذج أول مرة.
 
 **النتيجة المنتظرة:**
@@ -545,6 +547,7 @@ PROD=1 scripts/install/16-final-verify.sh
 | بعد كل تحيين | التحقق | `PROD=1 scripts/install/16-final-verify.sh` |
 | عند دخول معطيات حقيقية | رفع وسم [SIM] | `scripts/install/17-sim-badge.sh` (`docs/guides/sim-badge.md`) |
 | كل ثلاثة أشهر | تمرين الاستعادة | `scripts/install/11-backup-check.sh drill` |
+| قبل كل إصدار يُنشر | فحوص الجودة والأمن (على جهاز المطوّر، والتحصين على الخادم) | `scripts/install/15-quality-checks.sh ci`، ثم `ADMIN_NET=<ADMIN_NET> scripts/install/15-quality-checks.sh harden` |
 | عند أي عطل | الفحص بالطبقات | الدليل 4، §19.0 |
 
 **قبل الإنتاج الفعلي** (خادم التجربة ما زال يتبع `main`): `git pull --ff-only` ثم `$DC up -d --build` ثم اختبار الدخان.
