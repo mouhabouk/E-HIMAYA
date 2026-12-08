@@ -104,9 +104,17 @@ def test_wrong_times_are_repaired_from_the_line_or_left_out() -> None:
     end = (times[0], times[1], at("2043-01-09T04:52"), at("2043-01-08T02:00"), None)
     fixed, changed = domain.repair_times({"duration": "80"}, end) or ((), [])
     assert changed == ["ended"] and fixed[3] == at("2043-01-09T06:00")
-    # The arrival between the call and the departure, and nothing in the line says which is wrong: left out.
-    assert domain.repair_times({}, (times[0], times[1], at("2043-01-09T04:42"), None, None)) is None
-    assert domain.times_problem((times[0], times[1], at("2043-01-09T04:42"), None, None)) == ("arrived", "before")
+    # The arrival before the departure, nothing in the line to correct it: the departure + 10 minutes (Yamen), never
+    # after the end.
+    early = (times[0], times[1], at("2043-01-09T04:42"), None, None)
+    assert domain.times_problem(early) == ("arrived", "before")
+    fixed, changed = domain.repair_times({}, early) or ((), [])
+    assert changed == ["arrived_estimated"] and fixed[2] == at("2043-01-09T04:56")
+    soon = (times[0], times[1], at("2043-01-09T04:42"), at("2043-01-09T04:50"), at("2043-01-09T04:50"))
+    fixed, changed = domain.repair_times({}, soon) or ((), [])
+    assert changed == ["arrived_estimated"] and fixed[2] == at("2043-01-09T04:50")
+    # An arrival before the call, no departure: nothing to go on, left out.
+    assert domain.repair_times({}, (times[0], None, at("2043-01-09T03:00"), None, None)) is None
     # A missing time stays missing.
     assert domain.repair_times({}, (times[0], None, None, None, None)) == ((times[0], None, None, None, None), [])
 
@@ -223,7 +231,7 @@ async def test_cli_writes_a_corrected_copy(tmp_path: Path, monkeypatch: pytest.M
     late = _line(12, "2044-04-01T11:00", "رواد", "")
     late[8] = late[8] + timedelta(days=1)  # the arrival a day too late
     wrong = _line(13, "2044-04-01T12:00", "رواد", "")
-    wrong[6], wrong[13] = wrong[8] + timedelta(minutes=5), -5  # departed after the arrival, as its travel says
+    wrong[1] = wrong[8] + timedelta(minutes=1)  # the call after the arrival: nothing repairs it
     (tmp_path / "in").mkdir()
     (tmp_path / "in" / "r.xlsx").write_bytes(_xlsx([good, late, wrong]))
 
@@ -241,7 +249,7 @@ async def test_cli_writes_a_corrected_copy(tmp_path: Path, monkeypatch: pytest.M
     assert kept[0] == tuple(HEAD) and [r[0] - SEQ for r in kept[1:]] == [11, 12]
     assert kept[2][8] == late[8] - timedelta(days=1) and kept[2][13] == 6  # TEMPS_MIS_EN_ROUTE again
     dropped = list(book["الأسطر المحذوفة"].iter_rows(values_only=True))
-    assert dropped[1][1] == SEQ + 13 and "الوصول" in dropped[1][0]
+    assert dropped[1][1] == SEQ + 13 and "أوقات متناقضة" in dropped[1][0]
     # The corrected copy is clean: nothing more to repair or leave out.
     (again,) = await cli.clean([Path(entry["corrected_file"])], tmp_path / "out2")
     assert again["kept"] == 2 and again["dropped"] == {} and again["repaired"] == {}

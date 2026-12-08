@@ -134,6 +134,7 @@ STAGES_AR = {
     "ended": "النهاية",
     "returned": "الرجوع",
     "crew": "عدد الأعوان",
+    "arrived_estimated": "الوصول (الخروج + 10 دقائق)",
 }
 
 
@@ -195,8 +196,8 @@ def clean_file(path: Path, out_dir: Path, places: domain.Places) -> dict[str, An
                         values[i] = row.crew_count
                         new.append(f"{STAGES_AR[stage]}: {row.crew_count}")
                     continue
-                date_col, hour_col = TIME_COLUMNS[stage]
-                at = _local(times[stage])
+                date_col, hour_col = TIME_COLUMNS["arrived" if stage == "arrived_estimated" else stage]
+                at = _local(times["arrived" if stage == "arrived_estimated" else stage])
                 if date_col in col:
                     was = values[col[date_col]]
                     old.append(f"{STAGES_AR[stage]}: {was if was not in (None, '') else '—'}")
