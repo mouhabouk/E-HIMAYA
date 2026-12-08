@@ -106,6 +106,18 @@
 # internal (scraped by Prometheus on the internal network).
 {$GRAFANA_HOST} {
 	import edge
+	# Internal only (Yamen, 2026-12-08, docs/monitoring/grafana.md §8): never through the DMZ edge (its address is
+	# DMZ_PROXY_IP; the DMZ Caddy does not carry this name either), and only from GRAFANA_ALLOW (private networks).
+	@outside {
+		not remote_ip {$GRAFANA_ALLOW}
+	}
+	@dmz remote_ip {$DMZ_PROXY_IP}
+	handle @dmz {
+		respond 403
+	}
+	handle @outside {
+		respond 403
+	}
 	@metrics path /metrics /metrics/*
 	handle @metrics {
 		respond 404

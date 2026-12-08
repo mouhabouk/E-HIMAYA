@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Merges e-Himaya's settings into /etc/docker/daemon.json without removing any key already there.
 
-Usage: docker-daemon-merge.py <daemon.json> [--dns 10.0.0.1,1.1.1.1]
+Usage: docker-daemon-merge.py <daemon.json> [--dns 10.0.0.1,1.1.1.1] [--mirror http://127.0.0.1:5000]
 Prints the merged JSON on stdout; the caller backs up, validates (dockerd --validate) and installs it.
 
 - Log rotation: added only when no log setting exists (an administrator's own values are kept).
 - DNS: written only when --dns is given and not empty. The list replaces the "dns" key, in the given order: on a
   local network the internal resolver must come FIRST, because a public resolver answers NXDOMAIN for internal names
   (*.ehimaya.lan) and the next server is then never asked.
+- Mirror: --mirror adds the local image mirror (19-image-mirror.sh, guide §13.5) first in "registry-mirrors", keeping
+  any other mirror after it.
 """
 
 import ipaddress
@@ -45,9 +47,21 @@ def main() -> int:
                 print(f"عنوان DNS غير صالح: {d}", file=sys.stderr)
                 return 2
             if ip.is_loopback:
-                print(f"{d}: عنوان حلقة محلية لا تصله الحاويات؛ استعمل عنوان خادم الأسماء نفسه", file=sys.stderr)
+                print(
+                    f"{d}: عنوان حلقة محلية لا تصله الحاويات؛ استعمل عنوان خادم الأسماء نفسه",
+                    file=sys.stderr,
+                )
                 return 2
         merged["dns"] = list(dict.fromkeys(dns))
+    if "--mirror" in sys.argv:
+        mirror = sys.argv[sys.argv.index("--mirror") + 1].strip().rstrip("/")
+        if not mirror.startswith(("http://", "https://")):
+            print(f"{mirror}: رابط المرآة يبدأ بـ http:// أو https://", file=sys.stderr)
+            return 2
+        others = [
+            m for m in merged.get("registry-mirrors", []) if m.rstrip("/") != mirror
+        ]
+        merged["registry-mirrors"] = [mirror, *others]
     json.dump(merged, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0

@@ -97,6 +97,10 @@ services:
       CADDY_TLS: ${CADDY_TLS:-internal}
       # Who may open the Keycloak admin console (CIDRs, space-separated). Default: private networks only.
       KEYCLOAK_ADMIN_ALLOW: ${KEYCLOAK_ADMIN_ALLOW:-private_ranges}
+      # Grafana is internal only (docs/monitoring/grafana.md §8): opened from these networks (default: private ones),
+      # never from the DMZ edge (DMZ_PROXY_IP, set by 18-dmz-edge.sh inner; unset, a documentation address nobody has).
+      GRAFANA_ALLOW: ${GRAFANA_ALLOW:-private_ranges}
+      DMZ_PROXY_IP: ${DMZ_PROXY_IP:-192.0.2.255}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data
@@ -461,7 +465,7 @@ services:
       GF_SECURITY_COOKIE_SAMESITE: lax
       GF_SECURITY_DISABLE_GRAVATAR: "true"
       GF_SECURITY_CONTENT_SECURITY_POLICY: "true"
-      GF_SECURITY_CONTENT_SECURITY_POLICY_TEMPLATE: "script-src 'self' 'unsafe-eval' 'unsafe-inline' 'strict-dynamic' $$NONCE;object-src 'none';font-src 'self';style-src 'self' 'unsafe-inline' blob:;img-src * data:;base-uri 'self';connect-src 'self' grafana.com ws://$$ROOT_PATH wss://$$ROOT_PATH;manifest-src 'self';media-src 'none';form-action 'self' https://${AUTH_HOST};frame-ancestors 'self' https://${DASHBOARD_HOST};"
+      GF_SECURITY_CONTENT_SECURITY_POLICY_TEMPLATE: "script-src 'self' 'unsafe-eval' 'unsafe-inline' 'strict-dynamic' $$NONCE;object-src 'none';font-src 'self';style-src 'self' 'unsafe-inline' blob:;img-src 'self' data: blob:;base-uri 'self';connect-src 'self' ws://$$ROOT_PATH wss://$$ROOT_PATH;manifest-src 'self';media-src 'none';form-action 'self' https://${AUTH_HOST};frame-ancestors 'self' https://${DASHBOARD_HOST};"
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_USERS_DEFAULT_THEME: dark
       GF_AUTH_DISABLE_LOGIN_FORM: "true"
@@ -486,11 +490,23 @@ services:
       GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: grafana_role
       GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT: "true"
       GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN: "false"
+      # No call out of the server (Yamen, 2026-12-08; docs/monitoring/grafana.md §8): no usage statistics
+      # (stats.grafana.org), no update or plugin checks (GitHub, grafana.com), no news feed, no feedback links, no
+      # Gravatar, no Grafana Cloud (snapshots.raintank.io, migration assistant), no plugin catalogue, download, install,
+      # key retrieval or auto-update, and no public dashboard (every view goes through Keycloak).
+      # tests/test_grafana.py fails if one is missing.
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_ANALYTICS_FEEDBACK_LINKS_ENABLED: "false"
       GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_CLOUD_MIGRATION_ENABLED: "false"
+      GF_PUBLIC_DASHBOARDS_ENABLED: "false"
       GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_PREINSTALL_AUTO_UPDATE: "false"
+      GF_PLUGINS_PLUGIN_ADMIN_ENABLED: "false"
+      GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_DISABLED: "true"
       GF_LOG_MODE: console
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
