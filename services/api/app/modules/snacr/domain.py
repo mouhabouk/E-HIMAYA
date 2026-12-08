@@ -44,6 +44,7 @@ HAZARDS: tuple[Hazard, ...] = (
 )
 FLAGS = (
     "times_repaired",
+    "arrival_estimated",
     "arrival_missing",
     "arrival_negative",
     "arrival_outlier",
@@ -459,6 +460,7 @@ GAP_MAX = {
     "returned": timedelta(days=2),
 }
 SPAN_MAX = timedelta(days=31)
+ARRIVAL_ESTIMATE = timedelta(minutes=10)
 _DAY = timedelta(days=1)
 
 
@@ -524,6 +526,10 @@ def repair_times(
     cars = vehicles_of(record.get("vehicles_packed"))
     sound = [(c.departed, c.arrived) for c in cars if c.departed and c.arrived and c.departed <= c.arrived]
     travel, duration = _minutes(record.get("travel")), _minutes(record.get("duration"))
+    estimate: datetime | None = None
+    if departed is not None and arrived is not None and arrived < departed:
+        later = [t for t in (ended, returned) if t is not None and t >= departed]
+        estimate = min([departed + ARRIVAL_ESTIMATE, *later])
     options: list[list[datetime | None]] = []
     for stage, at in zip(STAGES[1:], (departed, arrived, ended, returned), strict=True):
         found: list[datetime | None] = [at]
@@ -535,6 +541,10 @@ def repair_times(
         elif stage == "arrived":
             found += [min(a for _, a in sound)] if sound else []
             found += [departed + travel] if departed and travel is not None else []
+            # Yamen, 2026-12-08: an arrival recorded before the departure, with nothing in the line to correct it,
+            # becomes the departure + 10 minutes, never after the end (last resort, marked «arrival_estimated»).
+            if estimate is not None:
+                found.append(estimate)
         elif stage == "ended":
             found += [called + duration] if duration is not None else []
         else:
@@ -552,7 +562,9 @@ def repair_times(
     if best is None:
         return None
     fixed = best[1]
-    return fixed, [st for st, a, b in zip(STAGES, times, fixed, strict=True) if a != b]
+    changed = [st for st, a, b in zip(STAGES, times, fixed, strict=True) if a != b]
+    estimated = estimate is not None and fixed[2] == estimate and fixed[2] not in options[1][:-1]
+    return fixed, ["arrived_estimated" if estimated and st == "arrived" else st for st in changed]
 
 
 def clean(record: dict[str, Any], places: Places, quality: Quality) -> Row | None:
@@ -585,6 +597,8 @@ def clean(record: dict[str, Any], places: Places, quality: Quality) -> Row | Non
     (_, departed, arrived, ended, returned), changed = repaired
     if changed:
         flags.append("times_repaired")
+        if "arrived_estimated" in changed:
+            flags.append("arrival_estimated")
         for stage in changed:
             quality.repaired[stage] = quality.repaired.get(stage, 0) + 1
     arrival: float | None = None
