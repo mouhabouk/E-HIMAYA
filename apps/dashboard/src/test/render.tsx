@@ -704,6 +704,7 @@ export function fakeApi(overrides: Partial<StaffApi> = {}): StaffApi {
     snacr: vi.fn(),
     snacrAnalysis: vi.fn(),
     importSnacr: vi.fn(),
+    previewSnacr: vi.fn(),
     simulateSnacr: vi.fn(),
     liveSnacr: vi.fn(),
     deleteSnacrYear: vi.fn(),

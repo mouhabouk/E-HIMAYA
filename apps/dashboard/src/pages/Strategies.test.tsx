@@ -4,7 +4,16 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { navGroups } from "../components/Navigation";
 import { identityFromClaims } from "../auth/identity";
-import type { SnacrAnalysis, SnacrOverview, SnacrPlanSummary, SnacrStudy, StudyFigures } from "../lib/snacr";
+import type {
+  SnacrAnalysis,
+  SnacrDataset,
+  SnacrImportMode,
+  SnacrOverview,
+  SnacrPlanSummary,
+  SnacrPreview,
+  SnacrStudy,
+  StudyFigures,
+} from "../lib/snacr";
 import type { StrategyItem } from "../lib/strategies";
 import { fakeApi, fakeAuth, renderApp } from "../test/render";
 import { SnacrPage } from "./SnacrPage";
@@ -351,16 +360,17 @@ describe("SnacrPage", () => {
       snacr: vi.fn(() => Promise.resolve(OVERVIEW)),
       snacrAnalysis: vi.fn(() => Promise.resolve(ANALYSIS)),
       snacrUnmatched: vi.fn(() => Promise.resolve([])),
-      previewSnacr: vi.fn(() =>
-        Promise.resolve({
+      previewSnacr: vi.fn((_file: File) =>
+        Promise.resolve<SnacrPreview>({
           file_name: "ariana-sim.xlsx", read: 12, kept: 10, skipped: { times_invalid: 2 },
           flags: { times_repaired: 3, arrival_missing: 1 }, located: 7, crew_missing: 1, unmatched: [],
           years: [{ year: 2043, rows: 10, new: 8, existing: 2, without_number: 0, loaded: 5, loaded_source: "office" }],
         }),
       ),
-      importSnacr: vi.fn(() =>
-        Promise.resolve({ dataset: OVERVIEW.datasets[0], datasets: [{ ...OVERVIEW.datasets[0], quality: { added: 8, updated: 2 } }] }),
-      ),
+      importSnacr: vi.fn((_year: number | null, _file: File, _mode?: SnacrImportMode) => {
+        const first = OVERVIEW.datasets[0] as SnacrDataset;
+        return Promise.resolve({ dataset: first, datasets: [{ ...first, quality: { added: 8, updated: 2 } }] });
+      }),
     });
     renderApp(<SnacrPage />, { api, auth: fakeAuth(claims(["ops_manager"])), lang: "ar", path: "/snacr" });
     fireEvent.click(await screen.findByRole("tab", { name: "الأرشيف" }));
