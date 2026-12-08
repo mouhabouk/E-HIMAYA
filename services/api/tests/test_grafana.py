@@ -243,3 +243,79 @@ async def test_the_allowances_follow_the_catalogue(
     assert scope == {"61"}
     sys_scope = {dict(x)["code"] for x in _samples("ehimaya_grafana_scope") if dict(x)["login"] == "sys"}
     assert {"0", "61", "11"} <= sys_scope
+
+
+# Hardening (Yamen, 2026-12-08; docs/monitoring/grafana.md §8): no call out, internal only, pinned images.
+OFFLINE = {
+    "GF_ANALYTICS_REPORTING_ENABLED": "false",
+    "GF_ANALYTICS_CHECK_FOR_UPDATES": "false",
+    "GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES": "false",
+    "GF_ANALYTICS_FEEDBACK_LINKS_ENABLED": "false",
+    "GF_NEWS_NEWS_FEED_ENABLED": "false",
+    "GF_SECURITY_DISABLE_GRAVATAR": "true",
+    "GF_SNAPSHOTS_EXTERNAL_ENABLED": "false",
+    "GF_CLOUD_MIGRATION_ENABLED": "false",
+    "GF_PUBLIC_DASHBOARDS_ENABLED": "false",
+    "GF_PLUGINS_PREINSTALL_DISABLED": "true",
+    "GF_PLUGINS_PREINSTALL_AUTO_UPDATE": "false",
+    "GF_PLUGINS_PLUGIN_ADMIN_ENABLED": "false",
+    "GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_DISABLED": "true",
+}
+
+
+def _prod_service(name: str) -> dict[str, object]:
+    """One service of infra/compose.prod.yml, read as text: its image, whether it publishes ports, its environment."""
+    text = (ROOT / "infra/compose.prod.yml").read_text(encoding="utf-8")
+    block = re.search(rf"^  {re.escape(name)}:\n((?:    .*\n|\s*\n)+)", text, re.M)
+    assert block is not None, name
+    body = block.group(1)
+    image = re.search(r"^    image: (\S+)", body, re.M)
+    env = dict(re.findall(r"^      ([A-Z][A-Z0-9_]+): \"?(.*?)\"?$", body, re.M))
+    return {
+        "image": image.group(1) if image else "",
+        "ports": re.search(r"^    ports:", body, re.M),
+        "environment": env,
+    }
+
+
+def test_grafana_calls_nothing_outside_the_server() -> None:
+    env = _prod_service("grafana")["environment"]
+    assert isinstance(env, dict)
+    assert {k: env.get(k) for k in OFFLINE} == OFFLINE
+    assert not any(k.startswith("GF_INSTALL_PLUGINS") or k == "GF_PLUGINS_PREINSTALL" for k in env)
+    csp = env["GF_SECURITY_CONTENT_SECURITY_POLICY_TEMPLATE"]
+    assert "grafana.com" not in csp and "img-src *" not in csp
+
+
+def test_grafana_and_prometheus_stay_internal_and_pinned() -> None:
+    for name in ("grafana", "grafana-init", "prometheus"):
+        service = _prod_service(name)
+        assert service["ports"] is None, name
+        assert re.fullmatch(r"[\w./-]+:[\w.-]+@sha256:[0-9a-f]{64}", str(service["image"])), name
+    # The DMZ edge never carries Grafana's name.
+    for f in ("Caddyfile", "compose.dmz.yml"):
+        assert "GRAFANA" not in (ROOT / "infra/dmz" / f).read_text(encoding="utf-8").upper(), f
+    # The inner Caddy refuses Grafana from the DMZ host and from outside GRAFANA_ALLOW, before proxying.
+    caddy = (ROOT / "infra/caddy/Caddyfile").read_text(encoding="utf-8")
+    site = caddy[caddy.index("{$GRAFANA_HOST} {") :]
+    site = site[: site.index("\n}\n")]
+    assert "@dmz remote_ip {$DMZ_PROXY_IP}" in site and "not remote_ip {$GRAFANA_ALLOW}" in site
+    assert site.index("handle @dmz") < site.index("reverse_proxy grafana:3000")
+    assert site.index("handle @outside") < site.index("reverse_proxy grafana:3000")
+    env = _prod_service("caddy")["environment"]
+    assert isinstance(env, dict)
+    assert env["GRAFANA_ALLOW"].startswith("${GRAFANA_ALLOW:-") and env["DMZ_PROXY_IP"].startswith("${DMZ_PROXY_IP:-")
+
+
+def test_the_image_mirror_holds_every_docker_hub_image() -> None:
+    spec = importlib.util.spec_from_file_location("image_mirror", ROOT / "scripts/install/image-mirror.py")
+    assert spec is not None and spec.loader is not None
+    mirror = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mirror)
+    images = mirror.pinned_images()
+    hub = [r for r in images if mirror.split(r)[0] == "docker.io"]
+    for name in ("grafana/grafana:", "prom/prometheus:", "prom/alertmanager:", "grafana/loki:", "caddy:"):
+        assert any(r.startswith(name) for r in hub), name
+    assert mirror.split("caddy:2.11-alpine@sha256:" + "0" * 64) == ("docker.io", "library/caddy", "sha256:" + "0" * 64)
+    assert mirror.split("gcr.io/cadvisor/cadvisor:v1@sha256:" + "1" * 64)[:2] == ("gcr.io", "cadvisor/cadvisor")
+    assert mirror.split("prom/prometheus:v3@sha256:" + "2" * 64)[1] == "prom/prometheus"

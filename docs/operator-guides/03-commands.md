@@ -400,6 +400,9 @@ $DC logs --tail 50 worker | grep -iE 'sms|fcm|smtp|telephony'
 | `df -h /data` | المساحة الباقية | أقل من 80 % |
 | `docker system df` | ما تشغله الصور والأحجام | — |
 | `docker image prune -f` | يحذف الصور غير المستعملة (لا الأحجام) | المساحة المحرّرة |
+| `scripts/install/19-image-mirror.sh setup` | المرآة المحلية `ehimaya-mirror` على `127.0.0.1:5000` و `registry-mirrors` في Docker (§13.5) | `✔ Docker يسحب صور Docker Hub عبر المرآة` |
+| `scripts/install/19-image-mirror.sh warm` | يملأ المرآة بكل صورة مثبّتة في `infra/compose*.yml`، بعد كل تحيين يغيّر صورة | `N images, 0 missing` |
+| `scripts/install/19-image-mirror.sh check` | يتحقق دون إنترنت أن كل صورة في المرآة (الحالة 19.3.7) | `N images, 0 missing` |
 
 ## المرحلة 17: نقل المنظومة إلى خادم آخر (§13.4)
 
@@ -456,6 +459,7 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --
 | `sudo jq -r 'select(.event_type=="alert") \| .alert.signature' /var/log/suricata/eve.json \| sort \| uniq -c \| sort -rn \| head` | 🐧 خادم DMZ | ملخص تنبيهات Suricata (§20.6.3) | لا 9900001 ولا 9900003 |
 | `nmap -Pn -p 1-10000 <PUBLIC_IP>` | 🪟 حاسوب على 4G (لا على شبكة الديوان) | المنافذ المفتوحة من الإنترنت (§20.9.2) | 80 و 443 وحدهما |
 | `curl -sS -o /dev/null -w '%{http_code}\n' https://<AUTH_HOST>/admin/master/console/` | 🪟 حاسوب على 4G (لا على شبكة الديوان) | إدارة Keycloak لا تُفتح من الإنترنت | `403` |
+| `curl -sS -o /dev/null -w '%{http_code}\n' https://<GRAFANA_HOST>/login` | 🪟 حاسوب على 4G (لا على شبكة الديوان) | Grafana لا يُفتح من الإنترنت (داخلي فقط، §11.6.1) | لا جواب أو `000` (الاسم ليس على البوابة) |
 
 ## ملحق: السكربتات المرقّمة
 

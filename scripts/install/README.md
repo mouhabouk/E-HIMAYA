@@ -24,6 +24,7 @@
 | 16 | `16-final-verify.sh` | قائمة التحقق النهائية (قراءة فقط) | نعم | الخادم | §18 |
 | 17 | `17-sim-badge.sh` | إزالة وسم [SIM] جزئيا أو كليا عند إدخال المعطيات الحقيقية (تثبيت، حذف بعد نسخة، تراجع) | عند الانتقال إلى المعطيات الحقيقية | الخادم | [sim-badge.md](../../docs/guides/sim-badge.md) |
 | 18 | `18-dmz-edge.sh` | التركيز في منطقة DMZ: الخادم الداخلي (`inner`)، بوابة WAF (`edge`)، كشف التسلل (`ids`)، الفحوص (`check`) | قبل الفتح على الإنترنت | الخادم الداخلي وخادم DMZ | §20 |
+| 19 | `19-image-mirror.sh` | مرآة محلية لصور Docker (`setup`، `warm`، `check`) لإعادة التثبيت والتحديث دون إنترنت | نعم في الإنتاج المعزول | الخادم | §13.5 |
 
 ## المسار الكامل لخادم التجربة الميدانية
 
@@ -38,6 +39,7 @@ scripts/install/07-data-load.sh layers programmes
 # املأ API_HOST و DASHBOARD_HOST و PORTAL_HOST و AUTH_HOST و MEDIA_HOST و CADDY_TLS في .env، ثم:
 BANNER=pilot scripts/install/09-production-deploy.sh
 scripts/install/10-monitoring.sh
+scripts/install/19-image-mirror.sh setup && scripts/install/19-image-mirror.sh warm
 PROD=1 scripts/install/07-data-load.sh knowledge
 SMS_NUMBER=<الرقم> scripts/install/13-build-apk.sh          # أو من GitHub Actions دون تثبيت
 PROD=1 scripts/install/16-final-verify.sh
