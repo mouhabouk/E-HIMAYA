@@ -73,6 +73,9 @@ cmd_inner() {
   "${COMPOSE_PROD[@]}" exec -T api printenv FORWARDED_ALLOW_IPS | grep -q "$DMZ_PROXY_IP" \
     || die "FORWARDED_ALLOW_IPS في api لا يضم $DMZ_PROXY_IP: compose.prod.yml قديم؟ git pull --ff-only ثم أعد"
   ok "api يثق بخادم DMZ في X-Forwarded-For (حدود الطلبات لكل مستعمل لا لـ DMZ كله)"
+  "${COMPOSE_PROD[@]}" exec -T caddy printenv DMZ_PROXY_IP | grep -qx "$DMZ_PROXY_IP" \
+    || die "caddy لا يعرف DMZ_PROXY_IP: compose.prod.yml قديم؟ git pull --ff-only ثم أعد"
+  ok "Grafana داخلي فقط: Caddy يرفض (403) كل طلب له يصل من خادم DMZ (docs/monitoring/grafana.md §8)"
 
   step "4/4 جذر Caddy الداخلي لخادم DMZ"
   "${COMPOSE_PROD[@]}" exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > /tmp/caddy-root.crt
@@ -248,6 +251,18 @@ cmd_check() {
   expect 403 "إدارة Keycloak /admin/" "$(get "$auth" /admin/master/console/)"
   expect 403 "/realms/master" "$(get "$auth" /realms/master/protocol/openid-connect/auth)"
   expect 405 "الكتابة على $media" "$(get "$media" /x -X PUT --data x)"
+  # Grafana stays internal (docs/monitoring/grafana.md §8): this gateway does not carry its name (the request falls on
+  # no site), and the inner Caddy refuses it even when asked straight from this host (403).
+  local grafana=${GRAFANA_HOST:-grafana.${dash#*.}}
+  code=$(get "$grafana" /login)
+  case "$code" in 200 | 302) bad "Grafana ($grafana) يُفتح عبر البوابة: احذف اسمه من infra/dmz/Caddyfile" ;; *) good "Grafana ليس على البوابة ($code)" ;; esac
+  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 --cacert "$DMZ_DIR/inner-root.crt" \
+    --resolve "$grafana:443:$inner" "https://$grafana/login" 2>/dev/null || true)
+  case "$code" in
+    403) good "Grafana من خادم DMZ مباشرة إلى $inner: 403" ;;
+    200 | 302) bad "Grafana يُفتح من خادم DMZ ($code): DMZ_PROXY_IP في .env الخادم الداخلي ثم «18-dmz-edge.sh inner» (19.12)" ;;
+    *) warn "Grafana على $inner: «$code» (المراقبة غير مثبّتة، أو GRAFANA_HOST=<الاسم> قبل الأمر)" ;;
+  esac
 
   step "جدار تطبيقات الويب (WAF_MODE=$(dmz_value WAF_MODE))"
   probe="ehimaya_waf_probe_$(date +%s)"

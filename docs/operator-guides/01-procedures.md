@@ -456,7 +456,17 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml --
 | لا يظهر `node-exporter` | الخدمة اسمها `backup-metrics` | لا شيء |
 | النافذة تقول إن الجمع غير مشغّل | `LOKI_URL` غير مضبوط أو `api` لم تقرأه | `up -d api worker` بعد ضبطه |
 
-لوحات Grafana تُضاف في مرحلة لاحقة (ملف `grafana` على معطيات Prometheus)، وتُدرج بطاقتها في الدليل 2 عند دمجها.
+لوحات Grafana في الملف `monitoring` نفسه (§11.6.1): داخلية فقط (Caddy الداخلي، الشبكات الخاصة، لا من DMZ) ولا تتصل
+بأي جهة خارج الخادم.
+
+**مرآة الصور (السكربت 19، §13.5):** بعد المراقبة، ثم بعد كل تحيين يغيّر صورة، تُحفظ الصور المثبّتة على الخادم نفسه
+فتعمل إعادة التثبيت والتحديث دون إنترنت:
+
+```bash
+scripts/install/19-image-mirror.sh setup     # يسأل قبل إعادة تشغيل Docker
+scripts/install/19-image-mirror.sh warm
+scripts/install/19-image-mirror.sh check     # «0 missing»، ولو انقطع الإنترنت
+```
 
 ## المرحلة 12: النسخ الاحتياطي وتمرين الاستعادة (السكربت 11)
 
@@ -548,6 +558,7 @@ PROD=1 scripts/install/16-final-verify.sh
 | كل صباح | الخدمات | `$DC ps` (لا `Restarting` ولا `unhealthy`) |
 | عند كل إصدار معتمد | التحيين | `REF=v1.x.y scripts/install/12-upgrade.sh`، والرجوع: `12-upgrade.sh rollback` |
 | بعد كل تحيين | التحقق | `PROD=1 scripts/install/16-final-verify.sh` |
+| بعد كل تحيين يغيّر صورة | مرآة الصور | `scripts/install/19-image-mirror.sh warm` ثم `check` (§13.5) |
 | عند دخول معطيات حقيقية | رفع وسم [SIM] | `scripts/install/17-sim-badge.sh` (`docs/guides/sim-badge.md`) |
 | كل ثلاثة أشهر | تمرين الاستعادة | `scripts/install/11-backup-check.sh drill` |
 | قبل كل إصدار يُنشر | فحوص الجودة والأمن (على جهاز المطوّر، والتحصين على الخادم) | `scripts/install/15-quality-checks.sh ci`، ثم `ADMIN_NET=<ADMIN_NET> scripts/install/15-quality-checks.sh harden` |

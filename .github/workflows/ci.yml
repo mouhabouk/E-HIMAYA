@@ -667,6 +667,15 @@ jobs:
           bash -n scripts/install/18-dmz-edge.sh
           shellcheck -P scripts/install -e SC1091,SC2015 scripts/install/18-dmz-edge.sh
 
+      # The inner Caddy (infra/caddy/Caddyfile) loads with the production image, Grafana kept internal (2026-12-08).
+      - name: Inner Caddy config
+        run: |
+          img=$(grep -m1 -o 'caddy:2[^ ]*@sha256:[0-9a-f]*' infra/compose.prod.yml)
+          docker run --rm -e API_HOST=api.ci.test -e DASHBOARD_HOST=dashboard.ci.test -e PORTAL_HOST=portal.ci.test \
+            -e AUTH_HOST=auth.ci.test -e MEDIA_HOST=media.ci.test -e GRAFANA_HOST=grafana.ci.test -e CADDY_TLS=internal \
+            -e KEYCLOAK_ADMIN_ALLOW=private_ranges -e GRAFANA_ALLOW=private_ranges -e DMZ_PROXY_IP=10.10.50.10 \
+            -v "$PWD/infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" "$img" caddy validate --config /etc/caddy/Caddyfile
+
       # Phase 10 §2.3: promtool from the pinned Prometheus image.
       - name: Alert rules (promtool check and unit tests)
         run: |
