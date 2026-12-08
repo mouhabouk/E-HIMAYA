@@ -1467,6 +1467,20 @@ scripts/install/19-image-mirror.sh warm     # يملؤها بكل الصور ا�
 scripts/install/19-image-mirror.sh check    # والإنترنت مقطوع: «N images, 0 missing»
 ```
 
+**«والإنترنت مقطوع» دون نزع الكابل:** قاعدتان مؤقتتان تمنعان الخادم والحاويات من الخروج على 80 و 443، وجلسة SSH
+والمرآة المحلية تبقيان (تزولان أيضا عند إعادة تشغيل الخادم):
+
+```bash
+sudo iptables -I OUTPUT -p tcp -m multiport --dports 80,443 -j REJECT
+sudo iptables -I DOCKER-USER -p tcp -m multiport --dports 80,443 -j REJECT
+curl -sS -m 5 https://registry-1.docker.io/v2/ ; echo          # خطأ (Connection refused): مقطوع فعلا
+scripts/install/19-image-mirror.sh check                         # «N images, 0 missing»
+IMG=$(python3 scripts/install/image-mirror.py list | grep '^python:')
+docker image rm "$IMG" ; docker pull "$IMG"                      # اختياري: «Downloaded newer image» من المرآة
+sudo iptables -D OUTPUT -p tcp -m multiport --dports 80,443 -j REJECT        # إعادة الإنترنت
+sudo iptables -D DOCKER-USER -p tcp -m multiport --dports 80,443 -j REJECT
+```
+
 `warm` يقرأ عبر المرآة كل طبقات منصة الخادم، لأن `docker pull` وحده يتخطى الطبقات الموجودة فلا تحفظها المرآة.
 القائمة نفسها: `python3 scripts/install/image-mirror.py list`. **بعد كل ترقية** تغيّر صورة (13.3، أو دمج تحديث
 Dependabot): `warm` من جديد والإنترنت متاح (أو أسماء Docker Hub مفتوحة مؤقتا في الجدار، §20.8).
