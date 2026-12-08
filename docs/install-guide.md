@@ -1332,6 +1332,19 @@ BACKUP_REMOTE=               # موقع ثان عبر rclone (remote:path)، م�
 - كل ثلاثة أشهر (30 دقيقة): `sh infra/backup/drill.sh` على جهاز به PostgreSQL 16 و PostGIS و pgvector، ويجب أن ينتهي
   بـ `DRILL PASSED`، ثم استعادة نسخة حقيقية على خادم تجريبي حسب الدليل.
 
+#### دعم تقني (القسم 13.1)
+
+- **`11-backup-check.sh check` يُظهر `cannot create /metrics/.ehimaya_backup.prom.N: Permission denied` بعد كل سطر `daemon:`**
+  (كل دقيقة): الحاوية `backup` تتوقف وتعيد التشغيل قبل أي نسخة. المجلدان `/metrics` و `/archive` في المجلدين
+  (volumes) `backupmetrics` و `pgarchive` ملك root، والحاوية تعمل بالمستعمل postgres (خادم ركّب قبل 2026-12-08؛ الصورة
+  الحالية تنشئهما بالمالك الصحيح). الحل مرة واحدة، ثم نسخة يدوية تنتهي بـ `base backup ... done`:
+
+  ```bash
+  $DC run --rm --no-deps --user root --entrypoint sh backup -c 'chown -R postgres:postgres /metrics /archive && ls -ld /metrics /archive'
+  $DC restart backup
+  $DC exec -T backup sh /backup/backup.sh once
+  ```
+
 ### 13.3 الترقية
 
 ```bash
@@ -2298,6 +2311,7 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 | بطاقة «مهلة الخمول» تقول إن Keycloak لم يقبل التغيير | `$DC logs api 2>&1` وابحث عن `keycloak.session_idle_refused` | `reason: http_403` | حساب الخدمة دون `manage-realm`: امنحه كما في القسم 8، ثم احفظ المدة من جديد |
 | | | `token_401` أو `ConnectError` | سر `KEYCLOAK_ADMIN_CLIENT_SECRET` أو `KEYCLOAK_ADMIN_URL` (القسم 6.1)، ثم `$DC up -d api` |
 | لوحة «النسخ الاحتياطي» في Grafana: «آخر نسخة أساسية منذ» يتجاوز 26 ساعة (التنبيه `BaseBackupMissing`) | `$DC logs --tail 30 backup` | `no pg_hba.conf entry for replication connection` | خادم أقدم من 2026-12-07: صورة PostgreSQL دون سطر `replication`. حدّث (13.3) ثم `$DC build postgres && $DC up -d postgres backup`، وجرّب `$DC exec -u postgres backup sh /backup/backup.sh once` |
+| الحاوية `backup` تعيد التشغيل كل دقيقة، ولا نسخة قاعدية أبدا | `$DC logs --tail 10 backup` | `cannot create /metrics/.ehimaya_backup.prom.N: Permission denied` بعد سطر `daemon:` | المجلدان `/metrics` و `/archive` (المجلدان `backupmetrics` و `pgarchive`) ملك root والحاوية تعمل بالمستعمل postgres: خادم ركّب قبل 2026-12-08. `$DC run --rm --no-deps --user root --entrypoint sh backup -c 'chown -R postgres:postgres /metrics /archive'` ثم `$DC restart backup` ونسخة يدوية `$DC exec -T backup sh /backup/backup.sh once` (القسم 13.1). الصورة الحالية تنشئ المجلدين بالمالك الصحيح |
 | | | `could not connect` أو `password authentication failed` | `POSTGRES_PASSWORD` في `.env` يختلف عن كلمة سر `postgres` في القاعدة (القسم 13) |
 | إطار «لوحات المراقبة» في اللوحة فارغ أو «refused to connect» | `curl -sI https://<GRAFANA_HOST>/login` | `200` أو `302` | صفحة دخول Keycloak لا تُعرض في إطار: «الدخول إلى Grafana» فوق الإطار مرة واحدة (11.6.1) |
 | | | `502` | Grafana متوقف: `$DC --profile monitoring up -d grafana` ثم `$DC --profile monitoring logs --tail 30 grafana` |
