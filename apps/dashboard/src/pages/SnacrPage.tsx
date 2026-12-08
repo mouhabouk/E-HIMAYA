@@ -9,6 +9,7 @@ import { Link } from "react-router";
 import { BarChart } from "../components/BarChart";
 import { SimBadge } from "../components/crisis/CrisisBits";
 import { useDelegations } from "../components/DelegationPicker";
+import { ExportButtons } from "../components/ExportButtons";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { LazyMapView } from "../components/LazyMap";
 import type { MapAdmin } from "../components/MapView";
@@ -19,6 +20,7 @@ import { useServices } from "../context/services";
 import { directionOf } from "../i18n";
 import { ADMIN_LINE, adminKeys, type AdminProps } from "../lib/admin";
 import { errorMessageKey, isApiError } from "../lib/api";
+import { oneSheet } from "../lib/exports";
 import { saveDownload } from "../lib/layersApi";
 import { useFormat, useGouvernorats, useLanguage } from "../lib/hooks";
 import { localizedName } from "../lib/localized";
@@ -37,6 +39,7 @@ import {
   type Hazard,
   type Priority,
   type SnacrAnalysis,
+  type SnacrImportMode,
   type SnacrOverview,
   type SpecialRisk,
 } from "../lib/snacr";
@@ -831,16 +834,30 @@ function ArchiveTab({ overview }: { overview: SnacrOverview }) {
   const id = useId();
   const [year, setYear] = useState(new Date().getFullYear() - 1);
   const [file, setFile] = useState<File | null>(null);
-  const [allYears, setAllYears] = useState(false);
-  const [merge, setMerge] = useState(false);
+  const [mode, setMode] = useState<SnacrImportMode>("upsert");
   const [aliasing, setAliasing] = useState<string | null>(null);
   const unmatched = useQuery({ queryKey: snacrKeys.unmatched, queryFn: ({ signal }) => api.snacrUnmatched(signal) });
   const invalidate = () => void qc.invalidateQueries({ queryKey: snacrKeys.all });
-  const upload = useMutation({ mutationFn: () => api.importSnacr(allYears ? null : year, file as File, merge), onSuccess: invalidate });
+  // Preview first (nothing written), then load: «year» replaces the year typed, the others every year of the file.
+  const preview = useMutation({ mutationFn: () => api.previewSnacr(file as File) });
+  const upload = useMutation({
+    mutationFn: () => api.importSnacr(mode === "year" ? year : null, file as File, mode),
+    onSuccess: () => {
+      preview.reset();
+      invalidate();
+    },
+  });
+  const loadedNow = upload.data?.datasets ?? [];
   const simulate = useMutation({ mutationFn: () => api.simulateSnacr(year), onSuccess: invalidate });
   const live = useMutation({ mutationFn: () => api.liveSnacr(year), onSuccess: invalidate });
   const remove = useMutation({ mutationFn: (y: number) => api.deleteSnacrYear(y), onSuccess: invalidate });
-  const error = upload.error ?? simulate.error ?? live.error ?? remove.error;
+  const error = upload.error ?? preview.error ?? simulate.error ?? live.error ?? remove.error;
+  const p = preview.data;
+  const skippedText = (skipped: Record<string, number>) =>
+    Object.entries(skipped)
+      .filter(([k, n]) => n > 0 && k !== "other_year")
+      .map(([k, n]) => `${t(`snacr.archive.skipReasons.${k}`, { defaultValue: k })} (${fmt.number(n)})`)
+      .join("، ");
   return (
     <>
       <p className="muted">{t("snacr.archive.intro")}</p>
@@ -875,7 +892,13 @@ function ArchiveTab({ overview }: { overview: SnacrOverview }) {
                   )}
                 </td>
                 <td>{fmt.number(d.rows)}</td>
-                <td>{fmt.number(typeof d.quality.read === "number" ? d.quality.read - d.rows : 0)}</td>
+                <td>
+                  {fmt.number(
+                    Object.entries((d.quality.skipped ?? {}) as Record<string, number>)
+                      .filter(([k]) => k !== "other_year")
+                      .reduce((sum, [, n]) => sum + n, 0),
+                  )}
+                </td>
                 <td className="muted">
                   {d.imported_by_name ?? "—"} · {fmt.dateTime(d.imported_at)}
                 </td>
@@ -908,32 +931,103 @@ function ArchiveTab({ overview }: { overview: SnacrOverview }) {
           <h3>{t("snacr.archive.import")}</h3>
           <div className="form-grid">
             <div className="field">
-              <label htmlFor={`${id}-y`}>{t("snacr.archive.year")}</label>
-              <input id={`${id}-y`} type="number" min={2000} max={2100} value={year} disabled={allYears} onChange={(e) => setYear(Number(e.target.value))} />
-            </div>
-            <div className="field">
               <label htmlFor={`${id}-f`}>{t("snacr.archive.file")}</label>
-              <input id={`${id}-f`} type="file" accept=".xlsx,.csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <input
+                id={`${id}-f`}
+                type="file"
+                accept=".xlsx,.csv"
+                onChange={(e) => {
+                  setFile(e.target.files?.[0] ?? null);
+                  preview.reset();
+                  upload.reset();
+                }}
+              />
               <p className="field__hint">{t("snacr.archive.fileHint")}</p>
             </div>
             <div className="field">
-              <label className="checkbox">
-                <input type="checkbox" checked={allYears} onChange={(e) => setAllYears(e.target.checked)} />
-                <span>{t("snacr.archive.allYears")}</span>
-              </label>
-              <label className="checkbox">
-                <input type="checkbox" checked={merge} onChange={(e) => setMerge(e.target.checked)} />
-                <span>{t("snacr.archive.merge")}</span>
-              </label>
+              <label htmlFor={`${id}-m`}>{t("snacr.archive.mode")}</label>
+              <select id={`${id}-m`} value={mode} onChange={(e) => setMode(e.target.value as SnacrImportMode)}>
+                {(["upsert", "merge", "year"] as const).map((m) => (
+                  <option key={m} value={m}>
+                    {t(`snacr.archive.modes.${m}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor={`${id}-y`}>{t("snacr.archive.year")}</label>
+              <input id={`${id}-y`} type="number" min={2000} max={2100} value={year} onChange={(e) => setYear(Number(e.target.value))} />
             </div>
           </div>
+          {p && (
+            <section className="snacr-preview" aria-live="polite">
+              <div className="table-wrap">
+                <table className="table table--compact">
+                  <caption>{t("snacr.archive.previewTitle", { file: p.file_name })}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("snacr.archive.year")}</th>
+                      <th scope="col">{t("snacr.archive.rows")}</th>
+                      <th scope="col">{t("snacr.archive.previewNew")}</th>
+                      <th scope="col">{t("snacr.archive.previewExisting")}</th>
+                      <th scope="col">{t("snacr.archive.previewLoaded")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {p.years.map((y) => (
+                      <tr key={y.year}>
+                        <th scope="row">{y.year}</th>
+                        <td>{fmt.number(y.rows)}</td>
+                        <td>{fmt.number(y.new)}</td>
+                        <td>{fmt.number(y.existing)}</td>
+                        <td>{fmt.number(y.loaded)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <ExportButtons
+                label={t("snacr.archive.previewTitle", { file: p.file_name })}
+                table={() =>
+                  oneSheet(
+                    "snacr-preview",
+                    t("snacr.archive.previewTitle", { file: p.file_name }),
+                    [t("snacr.archive.year"), t("snacr.archive.rows"), t("snacr.archive.previewNew"), t("snacr.archive.previewExisting"), t("snacr.archive.previewLoaded")],
+                    p.years.map((y) => [y.year, y.rows, y.new, y.existing, y.loaded]),
+                  )
+                }
+              />
+              <p>
+                {t("snacr.archive.previewSummary", {
+                  read: fmt.number(p.read),
+                  kept: fmt.number(p.kept),
+                  repaired: fmt.number(p.flags.times_repaired ?? 0),
+                  arrival: fmt.number(p.flags.arrival_missing ?? 0),
+                  crew: fmt.number(p.crew_missing),
+                  located: fmt.number(p.located),
+                })}
+              </p>
+              {skippedText(p.skipped) && <p className="muted">{t("snacr.archive.previewSkipped", { list: skippedText(p.skipped) })}</p>}
+            </section>
+          )}
+          {loadedNow.length > 0 && (
+            <p className="alert alert--success" role="status">
+              {t("snacr.archive.done", {
+                added: fmt.number(loadedNow.reduce((n, d) => n + Number(d.quality.added ?? 0), 0)),
+                updated: fmt.number(loadedNow.reduce((n, d) => n + Number(d.quality.updated ?? 0), 0)),
+              })}
+            </p>
+          )}
           {error && (
             <p className="alert alert--error" role="alert">
               {t(errorMessageKey(error))}
             </p>
           )}
           <div className="actions">
-            <button type="submit" className="btn btn--primary" disabled={!file || upload.isPending}>
+            <button type="button" className="btn" disabled={!file || preview.isPending} onClick={() => preview.mutate()}>
+              {preview.isPending ? t("snacr.archive.reading") : t("snacr.archive.preview")}
+            </button>
+            <button type="submit" className="btn btn--primary" disabled={!file || !p || upload.isPending}>
               {upload.isPending ? t("snacr.archive.reading") : t("snacr.archive.import")}
             </button>
             <button type="button" className="btn" disabled={simulate.isPending} onClick={() => simulate.mutate()}>

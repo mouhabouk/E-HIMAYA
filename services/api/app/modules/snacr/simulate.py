@@ -98,16 +98,14 @@ def generate(year: int, rows: int | None = None, seed: int | None = None) -> Ite
         stats = p["arrival"].get(gouvernorat, {}).get(family) or {"n": 1, "recorded": 1, "valid": 1, "q": None}
         arrived: datetime | None = None
         if rng.random() < stats["recorded"] / stats["n"]:
+            # The archive's own defects (an arrival before the call, or days after it) are repaired or left out on
+            # import since 2026-12-08: what stays of them is an arrival far after the call, still within the gaps.
             if rng.random() < (stats["recorded"] - stats["valid"]) / max(1, stats["recorded"]):
-                # The archive's own defects: an arrival before the call, or days after it.
-                arrived = (
-                    called - timedelta(minutes=rng.randint(5, 600))
-                    if rng.random() < 0.5
-                    else (called + timedelta(minutes=rng.randint(200, 2000)))
-                )
+                arrived = called + timedelta(minutes=rng.randint(200, 350))
             else:
                 minutes = _quantile(rng, levels, stats["q"] or national_arrival[family])
                 arrived = called + timedelta(minutes=max(1, round(minutes)))
+            departed = min(departed, arrived)
         start = arrived if arrived is not None and arrived > called else departed
         ended = start + timedelta(minutes=max(5, round(_quantile(rng, levels, p["duration"][family]))))
         subtype = subtypes[family](rng)

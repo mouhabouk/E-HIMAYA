@@ -57,15 +57,19 @@ def test_cleaning_flags_without_dropping() -> None:
     }
     ok = domain.clean({**base, "arrived": "2023-05-01 10:12:00"}, _places(), quality)
     assert ok is not None and ok.arrival_min == 12 and ok.flags == [] and ok.delegation_id == 5208
+    # An arrival before the call is wrong (Yamen, 2026-12-08): repaired from the line when it can be, else left out.
     early = domain.clean({**base, "arrived": "2023-05-01 09:00:00"}, _places(), quality)
-    assert early is not None and "arrival_negative" in early.flags
+    assert early is None
+    late = domain.clean({**base, "arrived": "2023-05-02 10:09:00"}, _places(), quality)
+    assert late is not None and late.arrival_min == 9 and "times_repaired" in late.flags
     missing = domain.clean(base, _places(), quality)
     assert missing is not None and missing.flags == ["arrival_missing"]
     assert domain.clean({**base, "nature": "؟"}, _places(), quality) is None
     assert domain.clean({**base, "called": ""}, _places(), quality) is None
     out = quality.out()
-    assert out["kept"] == 3 and out["skipped"] == {"nature_unknown": 1, "called_missing": 1}
-    assert out["by_gouvernorat"]["52"]["arrival_complete_pct"] == 33.3
+    assert out["kept"] == 3 and out["skipped"] == {"times_invalid": 1, "nature_unknown": 1, "called_missing": 1}
+    assert out["repaired"] == {"arrived": 1}
+    assert out["by_gouvernorat"]["52"]["arrival_complete_pct"] == 66.7
 
 
 def test_grades() -> None:
@@ -93,9 +97,10 @@ def test_simulation_follows_the_2022_profile() -> None:
     assert all(r["called"].year == 2031 for r in rows)
     families = {domain.family_of(r["nature"]) for r in rows}
     assert families == {"medical", "road", "fire", "rescue"}
-    # The archive's defects are kept: missing and impossible arrivals.
+    # The archive as the import leaves it (2026-12-08): missing and late arrivals, never an impossible one.
     assert any(r["arrived"] is None for r in rows)
-    assert any(r["arrived"] is not None and r["arrived"] < r["called"] for r in rows)
+    assert any(r["arrived"] is not None and (r["arrived"] - r["called"]).total_seconds() > 180 * 60 for r in rows)
+    assert all(r["arrived"] is None or r["called"] <= r["departed"] <= r["arrived"] for r in rows)
     # Aggregates only in the profile: no address, free text or person.
     profile = simulate.profile()
     assert set(profile) >= {"cells", "month", "weekday_hour", "arrival"} and "rows_data" not in profile

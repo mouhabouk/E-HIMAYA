@@ -2582,6 +2582,7 @@ CATALOGUE: tuple[Spec, ...] = (
             "snacr.archive",
             ("أرشيف التدخلات", "Archive des interventions", "Intervention archive"),
             "POST /snacr/datasets",
+            "POST /snacr/datasets/preview",
             "POST /snacr/datasets/simulate",
             "POST /snacr/datasets/live",
             "DELETE /snacr/datasets/{year}",

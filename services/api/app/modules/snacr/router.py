@@ -99,6 +99,27 @@ async def _read_body(request: Request) -> bytes:
     return b"".join(chunks)
 
 
+@router.post("/datasets/preview", response_model=schemas.ImportPreview)
+async def preview_dataset(
+    principal: Editor,
+    session: Session,
+    request: Request,
+    file_name: Annotated[str, Query(min_length=1, max_length=200)],
+) -> dict[str, Any]:
+    """What loading the file would do, nothing written (Yamen, 2026-12-08: preview, then load): the rows of each year,
+    the new ones and those that replace an intervention of the same NUM_SEQUENTIEL, and what the cleaning found."""
+    _national(principal)
+    data = await _read_body(request)
+    try:
+        records = list(domain.read(file_name, data))
+        found = await service.preview(session, records)
+    except domain.FileError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, exc.code) from exc
+    if not found["years"]:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "file_empty")
+    return {**found, "file_name": file_name}
+
+
 @router.post("/datasets", response_model=schemas.ImportOut, status_code=status.HTTP_201_CREATED)
 async def import_dataset(
     principal: Editor,
@@ -107,15 +128,19 @@ async def import_dataset(
     file_name: Annotated[str, Query(min_length=1, max_length=200)],
     year: Annotated[int | None, Query(ge=2000, le=2100)] = None,
     merge: bool = False,
+    mode: service.Mode | None = None,
 ) -> schemas.ImportOut:
-    """The Office's export (xlsx or CSV) is the request body. Only the times, the place, the nature, the intervention
-    number, the unit and INTERV_OUI_NON are read; the address, the free texts, the crew and the vehicles never are.
+    """The Office's export (xlsx or CSV) is the request body. The times, the place, the nature, the intervention
+    number, the unit, INTERV_OUI_NON and the counts of vehicles and agents are read; the address only to find the
+    imada, never stored; the free texts and the packed vehicles never are.
 
-    ``year``: that year only, replacing the year already loaded. Without it, every year the file covers is loaded
-    (a regional file of 2022–2025). ``merge``: only the gouvernorats of the file are replaced in each year, the others
-    stay (the files of the 24 regional directorates loaded one after the other)."""
+    ``year``: that year only. Without it, every year the file covers is loaded (a regional file of 2022–2025).
+    ``mode`` (``merge`` is the older spelling of «merge»): «year» replaces each year, «merge» only the gouvernorats of
+    the file in each year (the files of the 24 regional directorates loaded one after the other), «upsert» each
+    intervention of the same NUM_SEQUENTIEL and keeps the others (the file of each month over the previous ones)."""
     _national(principal)
     data = await _read_body(request)
+    chosen: service.Mode = mode or ("merge" if merge else "year")
     try:
         records = list(domain.read(file_name, data))
         years = [year] if year is not None else service.years_in(records)
@@ -123,7 +148,14 @@ async def import_dataset(
             raise domain.FileError("file_empty")
         loaded = [
             await service.load(
-                session, y, records, "office", file_name, audit.actor_of(principal), audit.name_of(principal), merge
+                session,
+                y,
+                records,
+                "office",
+                file_name,
+                audit.actor_of(principal),
+                audit.name_of(principal),
+                mode=chosen,
             )
             for y in years
         ]
@@ -138,7 +170,9 @@ async def import_dataset(
             details={
                 "rows": dataset.rows,
                 "file_name": file_name,
-                "merge": merge,
+                "mode": chosen,
+                "added": dataset.quality.get("added"),
+                "updated": dataset.quality.get("updated"),
                 "skipped": dataset.quality.get("skipped"),
             },
         )

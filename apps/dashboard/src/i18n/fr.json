@@ -9241,7 +9241,7 @@
       "approve": "Approuver"
     },
     "archive": {
-      "intro": "Une année par fichier de l'Office (xlsx ou CSV). Seuls les heures, le lieu et la nature sont lus : l'adresse, les textes libres, les agents et les véhicules ne sont jamais stockés. Les années [SIM] sont générées sur les distributions de l'archive réelle de 2022 en attendant le fichier de l'année.",
+      "intro": "Le fichier de l’Office ou le registre régional des interventions (xlsx ou CSV), une ou plusieurs années. Sont lus les heures, le lieu, la nature, le numéro d’intervention et le nombre de véhicules et d’agents ; l’adresse sert seulement à trouver l’imada et n’est jamais stockée, les textes libres ne sont jamais lus. Une ligne aux heures fausses est corrigée à partir de la même ligne (véhicules, durées), sinon écartée. Les années [SIM] sont générées sur les distributions de l’archive réelle 2022 jusqu’à l’arrivée du fichier de l’année.",
       "title": "Années chargées",
       "year": "Année",
       "source": "Source",
@@ -9254,7 +9254,7 @@
       "import": "Charger le fichier de l'année",
       "reading": "Lecture du fichier…",
       "file": "Fichier",
-      "fileHint": "L'export de l'Office tel quel ; il remplace l'année si elle est déjà chargée.",
+      "fileHint": "L’export de l’Office ou du registre régional tel quel (xlsx ou CSV).",
       "simulate": "Générer {{year}} [SIM]",
       "unmatched": "Noms de délégations inconnus",
       "unmatchedIntro": "Des noms écrits par l'archive qui ne correspondent à aucune délégation. Rattachez chacun à sa délégation : les interventions stockées sont corrigées et les prochains fichiers le reconnaissent.",
@@ -9265,8 +9265,29 @@
       "pick": "Choisir la délégation",
       "live": "Relevés des salles",
       "fromRecords": "Construire {{year}} depuis les relevés",
-      "allYears": "Toutes les années du fichier",
-      "merge": "Fusionner avec l’année existante (remplace seulement les gouvernorats du fichier)"
+      "mode": "Mode de chargement",
+      "modes": {
+        "upsert": "Mise à jour par numéro d’intervention NUM_SEQUENTIEL (fichier mensuel)",
+        "merge": "Remplacer les gouvernorats du fichier dans chaque année",
+        "year": "Remplacer l’année entière"
+      },
+      "preview": "Aperçu",
+      "previewTitle": "Aperçu du fichier {{file}} : rien n’est encore écrit",
+      "previewNew": "Nouvelles",
+      "previewExisting": "Remplacent des interventions chargées",
+      "previewLoaded": "Déjà chargées",
+      "previewSummary": "{{read}} lignes lues, {{kept}} à charger ; heures corrigées sur {{repaired}} lignes ; sans heure d’arrivée : {{arrival}} ; sans nombre d’agents : {{crew}} ; situées dans leur imada : {{located}}.",
+      "previewSkipped": "Lignes écartées : {{list}}",
+      "skipReasons": {
+        "times_invalid": "heures incohérentes non corrigibles",
+        "called_missing": "sans date d’appel",
+        "nature_unknown": "nature inconnue",
+        "gouvernorat_unknown": "gouvernorat inconnu",
+        "seq_repeated": "numéro répété",
+        "seq_missing": "sans numéro d’intervention",
+        "other_year": "autre année"
+      },
+      "done": "Chargé : {{added}} nouvelles et {{updated}} mises à jour."
     },
     "method": {
       "title": "Méthode",

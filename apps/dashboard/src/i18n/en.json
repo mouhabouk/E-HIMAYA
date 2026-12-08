@@ -9241,7 +9241,7 @@
       "approve": "Approve"
     },
     "archive": {
-      "intro": "One year per file from the Office (xlsx or CSV). Only the times, the place and the nature are read: the address, the free texts, the crew and the vehicles are never stored. [SIM] years are generated on the distributions of the real 2022 archive until the year's file arrives.",
+      "intro": "The Office's file or a regional interventions register (xlsx or CSV), one year or several. The times, the place, the nature, the intervention number and the counts of vehicles and agents are read; the address only to find the imada, never stored, and the free texts never. A line with wrong times is repaired from the same line (vehicles, durations), otherwise left out. [SIM] years are generated on the distributions of the real 2022 archive until the year's file arrives.",
       "title": "Loaded years",
       "year": "Year",
       "source": "Source",
@@ -9254,7 +9254,7 @@
       "import": "Load the year's file",
       "reading": "Reading the file…",
       "file": "File",
-      "fileHint": "The Office's export as it is; it replaces the year if already loaded.",
+      "fileHint": "The Office's or the regional register's export as it is (xlsx or CSV).",
       "simulate": "Generate {{year}} [SIM]",
       "unmatched": "Unknown délégation names",
       "unmatchedIntro": "Names the archive writes that match no délégation. Tie each to its délégation: the stored interventions are fixed and the next files recognise it.",
@@ -9265,8 +9265,29 @@
       "pick": "Choose the délégation",
       "live": "Operations rooms' records",
       "fromRecords": "Build {{year}} from the records",
-      "allYears": "All years in the file",
-      "merge": "Merge into the existing year (replaces only the file's gouvernorats)"
+      "mode": "Loading mode",
+      "modes": {
+        "upsert": "Update by intervention number NUM_SEQUENTIEL (monthly file)",
+        "merge": "Replace the file's gouvernorats in each year",
+        "year": "Replace the whole year"
+      },
+      "preview": "Preview",
+      "previewTitle": "Preview of {{file}}: nothing written yet",
+      "previewNew": "New",
+      "previewExisting": "Replace loaded interventions",
+      "previewLoaded": "Loaded now",
+      "previewSummary": "{{read}} lines read, {{kept}} to load; times repaired on {{repaired}} lines; without arrival time: {{arrival}}; without agent count: {{crew}}; placed in their imada: {{located}}.",
+      "previewSkipped": "Lines left out: {{list}}",
+      "skipReasons": {
+        "times_invalid": "inconsistent times that cannot be repaired",
+        "called_missing": "no call date",
+        "nature_unknown": "unknown nature",
+        "gouvernorat_unknown": "unknown gouvernorat",
+        "seq_repeated": "repeated number",
+        "seq_missing": "no intervention number",
+        "other_year": "another year"
+      },
+      "done": "Loaded: {{added}} new and {{updated}} updated."
     },
     "method": {
       "title": "Method",
