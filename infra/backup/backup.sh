@@ -63,6 +63,8 @@ prune() {
     if grep -q "LABEL: ehimaya-$oldest" "$WAL_DIR/$b"; then echo "$b"; fi
   done | head -n 1)
   if [ -n "$label" ]; then
+    # Compressed segments (<segment>.gz, the current archive_command) and plain ones (archived before 2026-12-08).
+    pg_archivecleanup -x .gz "$WAL_DIR" "$label"
     pg_archivecleanup "$WAL_DIR" "$label"
   fi
 }

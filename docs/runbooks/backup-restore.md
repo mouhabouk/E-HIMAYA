@@ -6,7 +6,7 @@ Phase 10, contract §2.1. Objectives (NFR-12): lose at most 5 minutes of data (R
 
 | Piece | Where | What it does |
 |---|---|---|
-| WAL archiving | `postgres` service, `infra/postgres/ehimaya-archive-wal` | Copies each WAL segment to `/archive/wal` (volume `pgarchive`) as soon as it is full, and at least every 60 s |
+| WAL archiving | `postgres` service, `infra/postgres/ehimaya-archive-wal` | Copies each WAL segment to `/archive/wal` (volume `pgarchive`) as soon as it is full, and at least every 60 s, gzip-compressed (`<segment>.gz`: a segment switched early is mostly zeros, 16 MB becomes tens of KB); history and backup label files stay plain, and `restore.sh` reads both |
 | Base backup | `backup` service, `infra/backup/backup.sh daemon` | One `pg_basebackup` each night at `BACKUP_HOUR` (UTC) into `/archive/base/<date>`; keeps `BACKUP_KEEP` (7) and the WAL the oldest one needs |
 | Second site | `BACKUP_REMOTE` (rclone `remote:path`) | Copied after each base backup. Off by default; the target must be encrypted |
 | Metrics | `backup-metrics` (node-exporter, profile `monitoring`) | Age of the newest base backup and of the newest archived segment |

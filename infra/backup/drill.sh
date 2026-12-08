@@ -62,7 +62,7 @@ as_pg "$PG_BIN/pg_ctl" -D "$DATA_A" -l "$WORK/primary.log" -w start >/dev/null
 # Archiving must work before anything else, or pg_basebackup below would wait for it forever.
 wait_archived() {
   i=0
-  until [ -f "$ARCHIVE/wal/$1" ]; do
+  until [ -f "$ARCHIVE/wal/$1.gz" ] || [ -f "$ARCHIVE/wal/$1" ]; do
     i=$((i + 1))
     [ "$i" -le "$2" ] || { tail -5 "$WORK/primary.log" >&2; fail "segment $1 not archived after $2 s"; }
     sleep 1

@@ -3,21 +3,47 @@
 # Copies a finished WAL segment into $WAL_ARCHIVE_DIR (default /archive/wal, a separate volume) atomically:
 # written to a temporary name, flushed, then renamed. A segment already archived with the same bytes is accepted
 # (PostgreSQL may retry after a crash); one with different bytes is refused, so an archive is never overwritten.
+#
+# Segments are stored gzip-compressed (<segment>.gz): archive_timeout=60 closes a 16 MB segment every minute even
+# when little was written, about 23 GB a day uncompressed, and the unused part of a switched segment is zeros, so
+# it compresses to a small fraction (production server, 2026-12-08: /data filled up in a day). History and backup
+# label files stay plain (small, read by name). restore.sh reads both forms.
 set -eu
 src="$1"
 name="$2"
 dir="${WAL_ARCHIVE_DIR:-/archive/wal}"
-dest="$dir/$name"
 
 mkdir -p "$dir"
-if [ -f "$dest" ]; then
-  if cmp -s "$src" "$dest"; then
-    exit 0
-  fi
-  echo "ehimaya-archive-wal: $name already archived with different contents" >&2
-  exit 1
-fi
-tmp="$dir/.$name.$$"
-cp "$src" "$tmp"
+# A failed copy (a full disk) leaves no partial temporary file behind; after the rename there is nothing to remove.
+tmp=""
+trap '[ -z "$tmp" ] || rm -f "$tmp"' EXIT
+case "$name" in
+  [0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F][0-9A-F])
+    dest="$dir/$name.gz"
+    # Already archived (compressed now, or plain by an older version of this script): accept identical bytes only.
+    if [ -f "$dest" ]; then
+      if gzip -dc "$dest" | cmp -s "$src" -; then exit 0; fi
+      echo "ehimaya-archive-wal: $name already archived with different contents" >&2
+      exit 1
+    fi
+    if [ -f "$dir/$name" ]; then
+      if cmp -s "$src" "$dir/$name"; then exit 0; fi
+      echo "ehimaya-archive-wal: $name already archived with different contents" >&2
+      exit 1
+    fi
+    tmp="$dir/.$name.gz.$$"
+    gzip -c -1 "$src" >"$tmp"
+    ;;
+  *)
+    dest="$dir/$name"
+    if [ -f "$dest" ]; then
+      if cmp -s "$src" "$dest"; then exit 0; fi
+      echo "ehimaya-archive-wal: $name already archived with different contents" >&2
+      exit 1
+    fi
+    tmp="$dir/.$name.$$"
+    cp "$src" "$tmp"
+    ;;
+esac
 sync "$tmp" 2>/dev/null || sync
 mv "$tmp" "$dest"

@@ -1345,6 +1345,17 @@ BACKUP_REMOTE=               # موقع ثان عبر rclone (remote:path)، م�
   $DC exec -T backup sh /backup/backup.sh once
   ```
 
+- **القرص `/data` يمتلئ (`No space left on device` في سجل postgres) و `/archive/wal` يكبر حوالي 23G في اليوم**: كل ملف WAL
+  16 ميغا، و `archive_timeout=60` يغلق ملفا كل دقيقة. منذ 2026-12-08 تُضغط الملفات في الأرشيف (`<segment>.gz`، عشرات
+  الكيلوبايت بدل 16 ميغا). على خادم أقدم: `git pull --ff-only` ثم `$DC build postgres && $DC up -d postgres backup`.
+  إن امتلأ القرص قبل أي نسخة قاعدية كاملة فأرشيف WAL بلا فائدة: احذفه وحده (لا تلمس `pg_wal` داخل القاعدة) ثم نسخة جديدة:
+
+  ```bash
+  docker builder prune -f
+  $DC run --rm --no-deps --entrypoint sh backup -c 'find /archive/wal -mindepth 1 -delete; rm -rf /archive/base/.20*'
+  $DC exec -T backup sh /backup/backup.sh once
+  ```
+
 ### 13.3 الترقية
 
 ```bash
@@ -2326,6 +2337,7 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 | | | `token_401` أو `ConnectError` | سر `KEYCLOAK_ADMIN_CLIENT_SECRET` أو `KEYCLOAK_ADMIN_URL` (القسم 6.1)، ثم `$DC up -d api` |
 | لوحة «النسخ الاحتياطي» في Grafana: «آخر نسخة أساسية منذ» يتجاوز 26 ساعة (التنبيه `BaseBackupMissing`) | `$DC logs --tail 30 backup` | `no pg_hba.conf entry for replication connection` | خادم أقدم من 2026-12-07: صورة PostgreSQL دون سطر `replication`. حدّث (13.3) ثم `$DC build postgres && $DC up -d postgres backup`، وجرّب `$DC exec -u postgres backup sh /backup/backup.sh once` |
 | الحاوية `backup` تعيد التشغيل كل دقيقة، ولا نسخة قاعدية أبدا | `$DC logs --tail 10 backup` | `cannot create /metrics/.ehimaya_backup.prom.N: Permission denied` بعد سطر `daemon:` | المجلدان `/metrics` و `/archive` (المجلدان `backupmetrics` و `pgarchive`) ملك root والحاوية تعمل بالمستعمل postgres: خادم ركّب قبل 2026-12-08. `$DC run --rm --no-deps --user root --entrypoint sh backup -c 'chown -R postgres:postgres /metrics /archive'` ثم `$DC restart backup` ونسخة يدوية `$DC exec -T backup sh /backup/backup.sh once` (القسم 13.1). الصورة الحالية تنشئ المجلدين بالمالك الصحيح |
+| `/data` ممتلئ، سجل postgres: `archive command failed` و `No space left on device`، والنسخة اليدوية تنتظر `still waiting for all required WAL segments` | `df -h /data` و `$DC run --rm --no-deps --entrypoint sh backup -c 'du -sh /archive/wal /archive/base'` | `/archive/wal` بعشرات الجيغا | ملفات WAL غير مضغوطة (خادم أقدم من 2026-12-08): حدّث وأعد بناء postgres (13.3). دون نسخة قاعدية كاملة احذف أرشيف WAL وحده ثم نسخة جديدة (القسم 13.1 «دعم تقني»)؛ لا تحذف أبدا من `pg_wal` |
 | | | `could not connect` أو `password authentication failed` | `POSTGRES_PASSWORD` في `.env` يختلف عن كلمة سر `postgres` في القاعدة (القسم 13) |
 | إطار «لوحات المراقبة» في اللوحة فارغ أو «refused to connect» | `curl -sI https://<GRAFANA_HOST>/login` | `200` أو `302` | صفحة دخول Keycloak لا تُعرض في إطار: «الدخول إلى Grafana» فوق الإطار مرة واحدة (11.6.1) |
 | | | `502` | Grafana متوقف: `$DC --profile monitoring up -d grafana` ثم `$DC --profile monitoring logs --tail 30 grafana` |
