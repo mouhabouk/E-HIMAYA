@@ -35,7 +35,9 @@ if [ -f "$base/backup_manifest" ] && command -v pg_verifybackup >/dev/null; then
   pg_verifybackup -n -m "$base/backup_manifest" "$data"
 fi
 {
-  echo "restore_command = 'cp \"$wal_dir/%f\" \"%p\"'"
+  # Segments are archived gzip-compressed (<segment>.gz, infra/postgres/ehimaya-archive-wal); history files, and
+  # segments archived before 2026-12-08, are plain.
+  echo "restore_command = 'sh -c ''if [ -f \"\$1.gz\" ]; then gzip -dc \"\$1.gz\" > \"\$2\"; else cp \"\$1\" \"\$2\"; fi'' sh \"$wal_dir/%f\" \"%p\"'"
   if [ -n "$target" ]; then
     echo "recovery_target_time = '$target'"
     echo "recovery_target_action = 'promote'"
