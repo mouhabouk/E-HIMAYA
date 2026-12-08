@@ -34809,6 +34809,82 @@
         "title": "ImportDetail",
         "type": "object"
       },
+      "ImportPreview": {
+        "description": "What loading a file would do (nothing written): POST /snacr/datasets/preview.",
+        "properties": {
+          "by_gouvernorat": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "By Gouvernorat",
+            "type": "object"
+          },
+          "crew_missing": {
+            "title": "Crew Missing",
+            "type": "integer"
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "flags": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Flags",
+            "type": "object"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "integer"
+          },
+          "located": {
+            "title": "Located",
+            "type": "integer"
+          },
+          "read": {
+            "title": "Read",
+            "type": "integer"
+          },
+          "skipped": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Skipped",
+            "type": "object"
+          },
+          "unmatched": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Unmatched",
+            "type": "array"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "file_name",
+          "read",
+          "kept",
+          "skipped",
+          "flags",
+          "located",
+          "crew_missing",
+          "unmatched",
+          "by_gouvernorat",
+          "years"
+        ],
+        "title": "ImportPreview",
+        "type": "object"
+      },
       "ImportProfileIn": {
         "additionalProperties": false,
         "description": "A mapping kept by name (R4b). The fields are checked against the register's by the API.",
@@ -52663,6 +52739,61 @@
           "open"
         ],
         "title": "PreviewRow",
+        "type": "object"
+      },
+      "PreviewYear": {
+        "properties": {
+          "existing": {
+            "title": "Existing",
+            "type": "integer"
+          },
+          "loaded": {
+            "title": "Loaded",
+            "type": "integer"
+          },
+          "loaded_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "office",
+                  "simulated",
+                  "live"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loaded Source"
+          },
+          "new": {
+            "title": "New",
+            "type": "integer"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "without_number": {
+            "title": "Without Number",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "rows",
+          "new",
+          "existing",
+          "without_number",
+          "loaded",
+          "loaded_source"
+        ],
+        "title": "PreviewYear",
         "type": "object"
       },
       "PriceChangeOut": {
@@ -132600,7 +132731,7 @@
             "description": "Not Found"
           },
           "422": {
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           },
           "503": {
             "description": "Service Unavailable"
@@ -188892,7 +189023,7 @@
     },
     "/api/v1/staff/snacr/datasets": {
       "post": {
-        "description": "The Office's export (xlsx or CSV) is the request body. Only the times, the place, the nature, the intervention\nnumber, the unit and INTERV_OUI_NON are read; the address, the free texts, the crew and the vehicles never are.\n\n``year``: that year only, replacing the year already loaded. Without it, every year the file covers is loaded\n(a regional file of 2022–2025). ``merge``: only the gouvernorats of the file are replaced in each year, the others\nstay (the files of the 24 regional directorates loaded one after the other).",
+        "description": "The Office's export (xlsx or CSV) is the request body. The times, the place, the nature, the intervention\nnumber, the unit, INTERV_OUI_NON and the counts of vehicles and agents are read; the address only to find the\nimada, never stored; the free texts and the packed vehicles never are.\n\n``year``: that year only. Without it, every year the file covers is loaded (a regional file of 2022–2025).\n``mode`` (``merge`` is the older spelling of «merge»): «year» replaces each year, «merge» only the gouvernorats of\nthe file in each year (the files of the 24 regional directorates loaded one after the other), «upsert» each\nintervention of the same NUM_SEQUENTIEL and keeps the others (the file of each month over the previous ones).",
         "operationId": "import_dataset_api_v1_staff_snacr_datasets_post",
         "parameters": [
           {
@@ -188932,6 +189063,27 @@
               "default": false,
               "title": "Merge",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "year",
+                    "merge",
+                    "upsert"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
             }
           }
         ],
@@ -189014,6 +189166,57 @@
           }
         ],
         "summary": "Live Dataset",
+        "tags": [
+          "staff",
+          "snacr"
+        ]
+      }
+    },
+    "/api/v1/staff/snacr/datasets/preview": {
+      "post": {
+        "description": "What loading the file would do, nothing written (Yamen, 2026-12-08: preview, then load): the rows of each year,\nthe new ones and those that replace an intervention of the same NUM_SEQUENTIEL, and what the cleaning found.",
+        "operationId": "preview_dataset_api_v1_staff_snacr_datasets_preview_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "file_name",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "File Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Dataset",
         "tags": [
           "staff",
           "snacr"

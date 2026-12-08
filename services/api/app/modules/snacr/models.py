@@ -60,6 +60,11 @@ class Intervention(Base):
     seq_num: Mapped[int | None] = mapped_column(BigInteger)
     unit_raw: Mapped[str | None] = mapped_column(Text)
     intervened: Mapped[bool | None] = mapped_column(Boolean)
+    # The interventions register (migration 0178, Yamen 2026-12-08): the counts of vehicles (NBR_EQUIP) and the imada
+    # found in the address (never stored); the return (DATE_R) is ``returned_at`` and the agents (NBR_AGENT)
+    # ``crew_count``. ``seq_num`` is unique: one row per intervention.
+    vehicle_count: Mapped[int | None] = mapped_column(SmallInteger)
+    sector_code: Mapped[str | None] = mapped_column(Text, ForeignKey("geo.sector.code"))
 
 
 class Alias(Base):

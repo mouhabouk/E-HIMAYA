@@ -344,4 +344,36 @@ describe("SnacrPage", () => {
     expect(screen.getByRole("link", { name: "NFPA 1710" })).toHaveAttribute("href", "https://www.nfpa.org");
     expect(screen.getByRole("rowheader", { name: "الحرائق" })).toBeInTheDocument();
   });
+
+  it("previews the register file, then loads it by intervention number", async () => {
+    const file = new File(["x"], "ariana-sim.xlsx");
+    const api = fakeApi({
+      snacr: vi.fn(() => Promise.resolve(OVERVIEW)),
+      snacrAnalysis: vi.fn(() => Promise.resolve(ANALYSIS)),
+      snacrUnmatched: vi.fn(() => Promise.resolve([])),
+      previewSnacr: vi.fn(() =>
+        Promise.resolve({
+          file_name: "ariana-sim.xlsx", read: 12, kept: 10, skipped: { times_invalid: 2 },
+          flags: { times_repaired: 3, arrival_missing: 1 }, located: 7, crew_missing: 1, unmatched: [],
+          years: [{ year: 2043, rows: 10, new: 8, existing: 2, without_number: 0, loaded: 5, loaded_source: "office" }],
+        }),
+      ),
+      importSnacr: vi.fn(() =>
+        Promise.resolve({ dataset: OVERVIEW.datasets[0], datasets: [{ ...OVERVIEW.datasets[0], quality: { added: 8, updated: 2 } }] }),
+      ),
+    });
+    renderApp(<SnacrPage />, { api, auth: fakeAuth(claims(["ops_manager"])), lang: "ar", path: "/snacr" });
+    fireEvent.click(await screen.findByRole("tab", { name: "الأرشيف" }));
+    const load = await screen.findByRole("button", { name: "تحميل ملف السنة" });
+    fireEvent.change(screen.getByLabelText("الملف"), { target: { files: [file] } });
+    expect(load).toBeDisabled(); // the preview comes first
+    fireEvent.click(screen.getByRole("button", { name: "معاينة" }));
+    const table = await screen.findByRole("table", { name: /معاينة الملف ariana-sim.xlsx/ });
+    expect(within(table).getByRole("rowheader", { name: "2043" })).toBeInTheDocument();
+    expect(screen.getByText(/أُصلحت أوقات 3 سطرا/)).toBeInTheDocument();
+    expect(screen.getByText(/أوقات متناقضة لا تُصلح \(2\)/)).toBeInTheDocument();
+    fireEvent.click(load);
+    await waitFor(() => expect(api.importSnacr).toHaveBeenCalledWith(null, file, "upsert"));
+    expect(await screen.findByText("حُمّل: 8 جديدة و2 محيّنة.")).toBeInTheDocument();
+  });
 });

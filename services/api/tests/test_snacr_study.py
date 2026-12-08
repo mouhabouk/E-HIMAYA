@@ -82,7 +82,8 @@ async def test_study_tables_archive_and_exports(client: httpx.AsyncClient, staff
         _row(1, "2041-02-01T10:00", 4, "سكرة", "الإسعاف في غير حوادث المرور", "سكرة"),
         _row(2, "2041-02-01T18:01", 6, "سكرة", "النجدة والإسعاف على الطرقات", "سكرة"),
         _row(3, "2041-02-02T18:00", 3, "سكرة", "الإسعاف في غير حوادث المرور", "سكرة", yes="لا"),
-        _row(4, "2041-02-03T05:59", -1, "سكرة", "مجابهة الحرائق", "سكرة"),
+        # An arrival before the departure is no longer loaded (Yamen, 2026-12-08): a long travel instead.
+        _row(4, "2041-02-03T05:59", 70, "سكرة", "مجابهة الحرائق", "سكرة"),
         _row(5, "2041-02-03T06:00", 90, "سكرة", "مجابهة الحرائق", "سكرة"),
         _row(6, "2041-05-01T12:00", 10, "قلعة الأندلس", "الإنقاذ", "الغزالة"),
         _row(7, "2042-05-01T12:00", 8, "قلعة الأندلس", "الإنقاذ", "قلعة الأندلس"),
@@ -122,10 +123,10 @@ async def test_study_tables_archive_and_exports(client: httpx.AsyncClient, staff
     assert soukra["area_km2"] == 50.92 and soukra["population"] == 159862
     assert _cell(t["SB"], "سكرة")["counts"]["2041"] == {"J": 1, "S": 0}
     assert _cell(t["LCI"], "سكرة")["counts"]["2041"] == {"J": 1, "S": 1}
-    # Travel: the negative one and the one over 60 minutes are left out of the mean, and counted.
+    # Travel: the ones over 60 minutes are left out of the mean, and counted.
     assert _cell(t["LCI"], "سكرة")["travel"] == {"J": None, "S": None}
     assert _cell(t["SAP"], "سكرة")["travel"]["J"] == 4
-    assert first["quality"]["travel_negative"] == 1 and first["quality"]["travel_over"] == 1
+    assert first["quality"]["travel_negative"] == 0 and first["quality"]["travel_over"] == 2
     assert first["quality"]["white"] == 1 and first["quality"]["rows"] == 10
     # Kalaat El Andalous under El Ghazala in 2041, under its own unit in 2042 ("*" for the other year).
     early = _cell(t["SEC_GLOB"], "قلعة الأندلس", "الغزالة")

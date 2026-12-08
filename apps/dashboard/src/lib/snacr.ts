@@ -354,18 +354,45 @@ export const snacrKeys = {
   damages: ["snacr", "damages"] as const,
 };
 
+export type SnacrImportMode = "upsert" | "merge" | "year";
+
+/** POST /snacr/datasets/preview: what loading a file would do (Yamen, 2026-12-08). */
+export interface SnacrPreview {
+  file_name: string;
+  read: number;
+  kept: number;
+  skipped: Record<string, number>;
+  flags: Record<string, number>;
+  located: number;
+  crew_missing: number;
+  unmatched: { gouvernorat_code: number; raw: string; rows: number }[];
+  years: {
+    year: number;
+    rows: number;
+    new: number;
+    existing: number;
+    without_number: number;
+    loaded: number;
+    loaded_source: "office" | "simulated" | "live" | null;
+  }[];
+}
+
 export function snacrApi(api: ApiClient) {
   return {
     snacr: (signal?: AbortSignal) => api.request<SnacrOverview>(S, { signal }),
     snacrAnalysis: (years: readonly number[], gouvernorat: number | null, signal?: AbortSignal) =>
       api.request<SnacrAnalysis>(`${S}/analysis`, { query: { years, gouvernorat }, signal }),
-    /** ``year`` null: every year the file covers; ``merge``: only the file's gouvernorats are replaced. */
-    importSnacr: (year: number | null, file: File, merge = false) =>
+    /** ``year`` null: every year the file covers. ``mode``: «upsert» by NUM_SEQUENTIEL (the others stay), «merge»
+     * the file's gouvernorats in each year, «year» the whole year. */
+    importSnacr: (year: number | null, file: File, mode: SnacrImportMode = "upsert") =>
       api.request<{ dataset: SnacrDataset; datasets: SnacrDataset[] }>(`${S}/datasets`, {
         method: "POST",
-        query: { year: year ?? undefined, file_name: file.name, merge: merge || undefined },
+        query: { year: year ?? undefined, file_name: file.name, mode },
         rawBody: file,
       }),
+    /** What loading the file would do, nothing written. */
+    previewSnacr: (file: File) =>
+      api.request<SnacrPreview>(`${S}/datasets/preview`, { method: "POST", query: { file_name: file.name }, rawBody: file }),
     /** A damage table of the Office (degat_forestieres or degat_Agriculteur), recognised by its headings. */
     importSnacrDamages: (file: File) =>
       api.request<DamageImport>(`${S}/damages`, { method: "POST", query: { file_name: file.name }, rawBody: file }),

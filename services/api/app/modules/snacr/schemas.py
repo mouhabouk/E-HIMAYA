@@ -238,6 +238,31 @@ class ImportOut(BaseModel):
     datasets: list[DatasetOut] = []
 
 
+class PreviewYear(BaseModel):
+    year: int
+    rows: int
+    new: int
+    existing: int
+    without_number: int
+    loaded: int
+    loaded_source: Literal["office", "simulated", "live"] | None
+
+
+class ImportPreview(BaseModel):
+    """What loading a file would do (nothing written): POST /snacr/datasets/preview."""
+
+    file_name: str
+    read: int
+    kept: int
+    skipped: dict[str, int]
+    flags: dict[str, int]
+    located: int
+    crew_missing: int
+    unmatched: list[dict[str, Any]]
+    by_gouvernorat: dict[str, dict[str, Any]]
+    years: list[PreviewYear]
+
+
 # ---------------------------------------------------------------- studies (the Office's six tables)
 
 

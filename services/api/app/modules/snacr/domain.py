@@ -1,8 +1,10 @@
 """SNACR rules (docs/phase-s/design-s.md): reading the Office's archive, cleaning it, and grading délégations.
 
 The archive comes as the Office exports it today (one sheet a year, columns ``DATE_D`` … ``DESC_FINALE``). Only the
-times, the place and the nature are kept; the address, the free texts, the crew and the vehicles are never read, so no
-name, telephone or identity number can reach the database.
+times, the place, the nature and the counts of agents and vehicles are kept; the free texts (REMARQUE, DESC_FINALE) and
+the packed VEHICULES column are never read, so no name, telephone or identity number can reach the database. The
+address (ADRESSE) is read only to find the imada (عمادة) of the intervention and is never stored (Yamen, 2026-12-08:
+the interventions register imported from Excel or CSV, one row per NUM_SEQUENTIEL).
 """
 
 import csv
@@ -11,7 +13,8 @@ import re
 import zipfile
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, time, timedelta
+from itertools import product
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
@@ -40,6 +43,7 @@ HAZARDS: tuple[Hazard, ...] = (
     "epidemic",
 )
 FLAGS = (
+    "times_repaired",
     "arrival_missing",
     "arrival_negative",
     "arrival_outlier",
@@ -62,6 +66,23 @@ COLUMNS = {
     "seq": "NUM_SEQUENTIEL",
     "unit": "NOM_BRIGADE",
     "intervened": "INTERV_OUI_NON",
+    # The interventions register (2026-12-08): the return to the unit, the counts of vehicles and agents, and the
+    # address, read to place the intervention in its imada and then dropped.
+    "returned": "DATE_R",
+    "vehicles": "NBR_EQUIP",
+    "crew": "NBR_AGENT",
+    "address": "ADRESSE",
+    # A CSV export may give the day alone in DATE_x and the time in HEURE_x.
+    "called_h": "HEURE_D",
+    "departed_h": "HEURE_S",
+    "arrived_h": "HEURE_AR_SP",
+    "ended_h": "HEURE_F",
+    "returned_h": "HEURE_R",
+    # Read only to repair a wrong time (Yamen, 2026-12-08), never stored: the minutes from the call to the end, from
+    # the departure to the arrival, and the packed vehicles «vehicle,crew,departure,arrival,return | …».
+    "duration": "DUREE_INTERVENTION",
+    "travel": "TEMPS_MIS_EN_ROUTE",
+    "vehicles_packed": "VEHICULES",
 }
 REQUIRED = ("called", "gouvernorat", "delegation", "nature")
 
@@ -153,7 +174,34 @@ def clean_subtype(raw: Any) -> str | None:
 
 # ---------------------------------------------------------------- reading the file
 
-_DATE_FORMATS = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%d-%m-%Y %H:%M", "%d/%m/%Y %H:%M", "%d/%m/%Y %H:%M:%S")
+_DATE_FORMATS = (
+    "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%d %H:%M",
+    "%d-%m-%Y %H:%M",
+    "%d-%m-%Y %H:%M:%S",
+    "%d/%m/%Y %H:%M",
+    "%d/%m/%Y %H:%M:%S",
+    "%Y-%m-%d",
+    "%d-%m-%Y",
+    "%d/%m/%Y",
+)
+_HOUR = re.compile(r"^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$")
+
+
+def moment_of(record: dict[str, Any], key: str) -> datetime | None:
+    """The time ``key`` of a row: DATE_x, completed by HEURE_x when DATE_x holds the day alone (midnight)."""
+    day = moment(record.get(key))
+    if day is None or (day.hour, day.minute, day.second) != (0, 0, 0):
+        return day
+    hour = record.get(f"{key}_h")
+    if isinstance(hour, time):
+        return day.replace(hour=hour.hour, minute=hour.minute, second=hour.second)
+    match = _HOUR.match(str(hour or ""))
+    if match is None or int(match[1]) > 23 or int(match[2]) > 59:
+        # The day alone, written without a time and with no HEURE_x: the time is unknown (the call keeps its day).
+        raw = record.get(key)
+        return None if key != "called" and isinstance(raw, str) and ":" not in raw else day
+    return day.replace(hour=int(match[1]), minute=int(match[2]), second=int(match[3] or 0))
 
 
 def moment(value: Any) -> datetime | None:
@@ -207,8 +255,8 @@ def _records(rows: Iterator[tuple[Any, ...] | list[Any]]) -> Iterator[dict[str, 
         yield {key: (values[i] if i < len(values) else None) for key, i in where.items()}
 
 
-def read(file_name: str, data: bytes) -> Iterator[dict[str, Any]]:
-    """The rows of the archive file (the first sheet of an xlsx, or a CSV with the same headings)."""
+def rows_of(file_name: str, data: bytes) -> Iterator[tuple[Any, ...] | list[Any]]:
+    """Every row of the file as it is, the headings first (the first sheet of an xlsx, or a CSV)."""
     if len(data) > MAX_BYTES:
         raise FileError("file_too_large")
     if detect_format(file_name, data) == "xlsx":
@@ -219,16 +267,35 @@ def read(file_name: str, data: bytes) -> Iterator[dict[str, Any]]:
         except (zipfile.BadZipFile, KeyError, ValueError, OSError) as exc:
             raise FileError("file_unreadable") from exc
         try:
-            sheet = workbook[workbook.sheetnames[0]]
-            yield from _records(sheet.iter_rows(values_only=True))
+            yield from workbook[workbook.sheetnames[0]].iter_rows(values_only=True)
         finally:
             workbook.close()
     else:
+        yield from csv.reader(io.StringIO(csv_text(data)), delimiter=csv_delimiter(data))
+
+
+def read(file_name: str, data: bytes) -> Iterator[dict[str, Any]]:
+    """The rows of the archive file (the first sheet of an xlsx, or a CSV with the same headings)."""
+    yield from _records(rows_of(file_name, data))
+
+
+def csv_text(data: bytes) -> str:
+    """The text of a CSV: UTF-8 (with or without BOM), else Windows Arabic (cp1256), as Excel saves «CSV» on an Arabic
+    Windows."""
+    for encoding in ("utf-8-sig", "cp1256"):
         try:
-            text = data.decode("utf-8-sig")
-        except UnicodeDecodeError as exc:
-            raise FileError("file_unreadable") from exc
-        yield from _records(iter(csv.reader(io.StringIO(text))))
+            return data.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    raise FileError("file_unreadable")
+
+
+def csv_delimiter(data: bytes) -> str:
+    """«;» when the heading line holds more of them than commas (Excel with French settings), else «,»; a tab for a
+    tab-separated export."""
+    head = data.split(b"\n", 1)[0]
+    counts = {d: head.count(d.encode()) for d in (",", ";", "\t")}
+    return max(counts, key=lambda d: counts[d]) if any(counts.values()) else ","
 
 
 # ---------------------------------------------------------------- cleaning
@@ -243,6 +310,21 @@ class Places:
     loose: dict[int, dict[str, int]]
     aliases: dict[int, dict[str, int]]
     national: dict[str, list[tuple[int, int]]] = field(default_factory=dict)
+    # The imadas of each délégation and of each gouvernorat, longest name first: (comparable name, INS code).
+    sectors: dict[int, list[tuple[str, str]]] = field(default_factory=dict)
+    gouvernorat_sectors: dict[int, list[tuple[str, str]]] = field(default_factory=dict)
+
+    def sector(self, gouvernorat: int, delegation: int | None, address: Any) -> str | None:
+        """The imada the address names: one of its délégation first, else the only one of its gouvernorat."""
+        text = f" {place_words(address)} "
+        if text.strip() == "":
+            return None
+        if delegation is not None:
+            for name, code in self.sectors.get(delegation, []):
+                if f" {name} " in text:
+                    return code
+        found = {code for name, code in self.gouvernorat_sectors.get(gouvernorat, []) if f" {name} " in text}
+        return found.pop() if len(found) == 1 else None
 
     def gouvernorat(self, raw: Any) -> int | None:
         return self.gouvernorats.get(normalize(raw))
@@ -263,14 +345,34 @@ class Places:
         return None, "delegation_unmatched"
 
 
+_DIGITS = re.compile(r"(?<=[^\d\s])(?=\d)|(?<=\d)(?=[^\d\s])")
+_LEADING_ZEROS = re.compile(r"(?<!\d)0+(?=\d)")
+
+
+def place_words(name: Any) -> str:
+    """The comparable form used to find an imada in an address: ``normalize`` with the numbers apart and without their
+    leading zeros, so "حي النصر 01" names "النصر 1" and "النصر2" names "النصر 2"."""
+    s = _DIGITS.sub(" ", normalize(str(name or "")))
+    return _SPACES.sub(" ", _LEADING_ZEROS.sub("", s)).strip()
+
+
 def places_from(
     gouvernorats: Iterable[tuple[int, str]],
     delegations: Iterable[tuple[int, int, str]],
     aliases: Iterable[tuple[int, str, int]],
+    sectors: Iterable[tuple[int, int, str, str]] = (),
 ) -> Places:
     """``gouvernorats``: (code, name_ar); ``delegations``: (gouvernorat, id, name_ar); ``aliases``: (gouvernorat,
-    raw, délégation)."""
+    raw, délégation); ``sectors``: (gouvernorat, délégation, INS code, name_ar) of the imadas."""
     out = Places({normalize(n): c for c, n in gouvernorats}, {}, {}, {})
+    for g, d, code, name in sectors:
+        words = place_words(name)
+        if len(words) >= 3:
+            out.sectors.setdefault(d, []).append((words, code))
+            out.gouvernorat_sectors.setdefault(g, []).append((words, code))
+    for table in (out.sectors, out.gouvernorat_sectors):
+        for names in table.values():
+            names.sort(key=lambda nc: -len(nc[0]))
     for g, d, name in delegations:
         out.exact.setdefault(g, {})[normalize(name)] = d
         out.loose.setdefault(g, {})[compact(name)] = d
@@ -297,6 +399,10 @@ class Row:
     seq_num: int | None = None
     unit_raw: str | None = None
     intervened: bool | None = None
+    returned_at: datetime | None = None
+    vehicle_count: int | None = None
+    crew_count: int | None = None
+    sector_code: str | None = None
 
 
 @dataclass(slots=True)
@@ -310,6 +416,10 @@ class Quality:
     by_gouvernorat: dict[int, dict[str, int]] = field(default_factory=dict)
     unmatched: dict[tuple[int, str], int] = field(default_factory=dict)
     years: dict[int, int] = field(default_factory=dict)
+    # The interventions register (2026-12-08): rows placed in their imada, rows without an agent count.
+    located: int = 0
+    crew_missing: int = 0
+    repaired: dict[str, int] = field(default_factory=dict)
 
     def skip(self, why: str) -> None:
         self.skipped[why] = self.skipped.get(why, 0) + 1
@@ -320,6 +430,10 @@ class Quality:
             "kept": self.kept,
             "skipped": self.skipped,
             "flags": self.flags,
+            "located": self.located,
+            "crew_missing": self.crew_missing,
+            "repaired": self.repaired,
+            "years": {str(y): n for y, n in sorted(self.years.items())},
             "by_gouvernorat": {
                 str(g): {**v, "arrival_complete_pct": round(100 * v["arrival_ok"] / v["rows"], 1) if v["rows"] else 0}
                 for g, v in sorted(self.by_gouvernorat.items())
@@ -331,9 +445,119 @@ class Quality:
         }
 
 
+# ---------------------------------------------------------------- repairing the times (Yamen, 2026-12-08)
+
+# «إذا وجدت سطرًا به معطيات خاطئة قم بإصلاحه بمعطيات من الملف بحيث يكون سطر التدخل صحيحًا والتواريخ صحيحة ... فإن
+# لم تتمكن من الإصلاح احذفه ولا تنقله» — the rule of every file. The times of a line must follow each other (call ≤
+# departure ≤ arrival ≤ end ≤ return) within these gaps; a wrong one is replaced by what the same line says elsewhere
+# (the vehicles, the durations, the same time a day earlier or later), and a line that stays wrong is not loaded.
+STAGES = ("called", "departed", "arrived", "ended", "returned")
+GAP_MAX = {
+    "departed": timedelta(hours=12),
+    "arrived": timedelta(hours=6),
+    "ended": timedelta(days=31),
+    "returned": timedelta(days=2),
+}
+SPAN_MAX = timedelta(days=31)
+_DAY = timedelta(days=1)
+
+
+@dataclass(slots=True)
+class Vehicle:
+    crew: int | None
+    departed: datetime | None
+    arrived: datetime | None
+    returned: datetime | None
+
+
+def _vehicle_time(text: str) -> datetime | None:
+    return moment(text) if ":" in text else None  # the day alone is no time
+
+
+def vehicles_of(packed: Any) -> list[Vehicle]:
+    """The vehicles of the packed VEHICULES column («vehicle,crew,departure,arrival,return | …»), numbers dropped."""
+    out = []
+    for part in str(packed or "").split("|"):
+        fields = [f.strip() for f in part.split(",")]
+        if len(fields) < 5:
+            continue
+        out.append(Vehicle(_count(fields[1]), *(_vehicle_time(f) for f in fields[2:5])))
+    return out
+
+
+def _chain_ok(times: tuple[datetime | None, ...]) -> bool:
+    return times_problem(times) is None
+
+
+def times_problem(times: tuple[datetime | None, ...]) -> tuple[str, str] | None:
+    """The first stage out of place and why: («arrived», «before») when the arrival comes before the time before it,
+    («arrived», «gap») when it comes too long after it."""
+    called = times[0]
+    if called is None:
+        return ("called", "missing")
+    previous = called
+    for stage, at in zip(STAGES[1:], times[1:], strict=True):
+        if at is None:
+            continue
+        if at < previous:
+            return (stage, "before")
+        if at - previous > GAP_MAX[stage] or at - called > SPAN_MAX:
+            return (stage, "gap")
+        previous = at
+    return None
+
+
+def _minutes(value: Any) -> timedelta | None:
+    n = _integer(value)
+    return timedelta(minutes=n) if n is not None and 0 <= n <= 60 * 24 * 31 else None
+
+
+def repair_times(
+    record: dict[str, Any], times: tuple[datetime | None, ...]
+) -> tuple[tuple[datetime | None, ...], list[str]] | None:
+    """The times of the line (``STAGES``) made consistent, with the stages changed; None when no reading of the line
+    makes them consistent. A missing time stays missing, unless the vehicles or the durations give it."""
+    if _chain_ok(times):
+        return times, []
+    called, departed, arrived, ended, returned = times
+    assert called is not None
+    cars = vehicles_of(record.get("vehicles_packed"))
+    sound = [(c.departed, c.arrived) for c in cars if c.departed and c.arrived and c.departed <= c.arrived]
+    travel, duration = _minutes(record.get("travel")), _minutes(record.get("duration"))
+    options: list[list[datetime | None]] = []
+    for stage, at in zip(STAGES[1:], (departed, arrived, ended, returned), strict=True):
+        found: list[datetime | None] = [at]
+        if at is not None:
+            found += [at - _DAY, at + _DAY]
+        if stage == "departed":
+            found += [min(d for d, _ in sound)] if sound else []
+            found += [c.departed for c in cars if c.departed]
+        elif stage == "arrived":
+            found += [min(a for _, a in sound)] if sound else []
+            found += [departed + travel] if departed and travel is not None else []
+        elif stage == "ended":
+            found += [called + duration] if duration is not None else []
+        else:
+            found += [max(c.returned for c in cars if c.returned)] if any(c.returned for c in cars) else []
+            found += [ended] if ended else []
+        options.append(list(dict.fromkeys(found)))  # the recorded time first, each candidate once
+    best: tuple[int, tuple[datetime | None, ...]] | None = None
+    for picked in product(*options):
+        cost = sum(i > 0 for i in (opt.index(v) for opt, v in zip(options, picked, strict=True)))
+        if best is not None and cost >= best[0]:
+            continue
+        chain = (called, *picked)
+        if _chain_ok(chain):
+            best = (cost, chain)
+    if best is None:
+        return None
+    fixed = best[1]
+    return fixed, [st for st, a, b in zip(STAGES, times, fixed, strict=True) if a != b]
+
+
 def clean(record: dict[str, Any], places: Places, quality: Quality) -> Row | None:
     quality.read += 1
-    called = moment(record.get("called"))
+    called = moment_of(record, "called")
     if called is None:
         quality.skip("called_missing")
         return None
@@ -354,7 +578,15 @@ def clean(record: dict[str, Any], places: Places, quality: Quality) -> Row | Non
         if flag == "delegation_unmatched":
             key = (gouvernorat, raw)
             quality.unmatched[key] = quality.unmatched.get(key, 0) + 1
-    departed, arrived, ended = (moment(record.get(k)) for k in ("departed", "arrived", "ended"))
+    repaired = repair_times(record, tuple(moment_of(record, k) for k in STAGES))
+    if repaired is None:
+        quality.skip("times_invalid")
+        return None
+    (_, departed, arrived, ended, returned), changed = repaired
+    if changed:
+        flags.append("times_repaired")
+        for stage in changed:
+            quality.repaired[stage] = quality.repaired.get(stage, 0) + 1
     arrival: float | None = None
     if arrived is None:
         flags.append("arrival_missing")
@@ -372,6 +604,17 @@ def clean(record: dict[str, Any], places: Places, quality: Quality) -> Row | Non
     g["unmatched"] += int("delegation_unmatched" in flags)
     quality.years[called.year] = quality.years.get(called.year, 0) + 1
     quality.kept += 1
+    sector = places.sector(gouvernorat, delegation, record.get("address"))
+    crew = _count(record.get("crew"))
+    vehicles = _count(record.get("vehicles"))
+    cars = vehicles_of(record.get("vehicles_packed"))
+    if crew is None and cars and all(c.crew for c in cars):
+        crew = _count(sum(c.crew or 0 for c in cars))  # NBR_AGENT missing: the crews of the vehicles
+        quality.repaired["crew"] = quality.repaired.get("crew", 0) + 1
+    if vehicles is None and cars:
+        vehicles = len(cars)
+    quality.located += int(sector is not None)
+    quality.crew_missing += int(crew is None)
     return Row(
         family=family,
         nature=nature,
@@ -388,14 +631,30 @@ def clean(record: dict[str, Any], places: Places, quality: Quality) -> Row | Non
         seq_num=_integer(record.get("seq")),
         unit_raw=_SPACES.sub(" ", str(record.get("unit") or "")).strip() or None,
         intervened=intervened_of(record.get("intervened")),
+        returned_at=returned,
+        vehicle_count=vehicles,
+        crew_count=crew,
+        sector_code=sector,
     )
 
 
+def _count(value: Any) -> int | None:
+    """A count of vehicles or agents: absent, unreadable, zero or above 500 is unknown (None)."""
+    n = _integer(value)
+    return n if n is not None and 0 < n <= 500 else None
+
+
 def _integer(value: Any) -> int | None:
-    try:
-        return int(str(value).strip()) if value not in (None, "") else None
-    except ValueError:
+    if value in (None, ""):
         return None
+    try:
+        return int(str(value).strip())
+    except ValueError:
+        try:
+            number = float(str(value).strip().replace(",", "."))
+        except ValueError:
+            return None
+        return int(number) if number.is_integer() else None
 
 
 _NO = {"لا", "non", "no", "0", "false", "n"}

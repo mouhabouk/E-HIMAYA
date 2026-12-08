@@ -5,14 +5,14 @@ import json
 import uuid
 from collections.abc import Iterable
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import HTTPException, status
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import as_system
-from app.modules.geo.models import Delegation, Gouvernorat
+from app.modules.geo.models import Delegation, Gouvernorat, Sector
 from app.modules.settings import service as settings_service
 from app.modules.settings.thresholds import SPECS
 from app.modules.snacr import damage, domain
@@ -27,31 +27,47 @@ async def places(session: AsyncSession) -> domain.Places:
     gouvernorats = (await session.execute(select(Gouvernorat.code, Gouvernorat.name_ar))).all()
     delegations = (await session.execute(select(Delegation.gouvernorat_code, Delegation.id, Delegation.name_ar))).all()
     aliases = (await session.execute(select(Alias.gouvernorat_code, Alias.raw, Alias.delegation_id))).all()
+    sectors = (
+        await session.execute(select(Sector.gouvernorat_code, Sector.delegation_id, Sector.code, Sector.name_ar))
+    ).all()
     return domain.places_from(
-        [(c, n) for c, n in gouvernorats], [(g, d, n) for g, d, n in delegations], [(g, r, d) for g, r, d in aliases]
+        [(c, n) for c, n in gouvernorats],
+        [(g, d, n) for g, d, n in delegations],
+        [(g, r, d) for g, r, d in aliases],
+        [(g, d, c, n) for g, d, c, n in sectors],
     )
 
 
 _INSERT = text(
     """
 INSERT INTO snacr.intervention (dataset_id, year, family, nature, subtype, gouvernorat_code, delegation_id,
-    delegation_raw, called_at, departed_at, arrived_at, ended_at, arrival_min, flags, seq_num, unit_raw, intervened)
+    delegation_raw, called_at, departed_at, arrived_at, ended_at, arrival_min, flags, seq_num, unit_raw, intervened,
+    returned_at, vehicle_count, crew_count, sector_code)
 SELECT CAST(:dataset AS uuid), CAST(:year AS smallint), u.family, u.nature, u.subtype, u.gouvernorat_code,
     u.delegation_id, u.delegation_raw, u.called_at, u.departed_at, u.arrived_at, u.ended_at, u.arrival_min,
     CASE WHEN u.flags = '' THEN '{}'::text[] ELSE string_to_array(u.flags, ',') END, u.seq_num, u.unit_raw,
-    u.intervened
+    u.intervened, u.returned_at, u.vehicle_count, u.crew_count, u.sector_code
 FROM unnest(CAST(:family AS text[]), CAST(:nature AS text[]), CAST(:subtype AS text[]),
     CAST(:gouvernorat AS smallint[]), CAST(:delegation AS integer[]), CAST(:raw AS text[]),
     CAST(:called AS timestamptz[]), CAST(:departed AS timestamptz[]), CAST(:arrived AS timestamptz[]),
     CAST(:ended AS timestamptz[]), CAST(:arrival AS double precision[]), CAST(:flags AS text[]),
-    CAST(:seq AS bigint[]), CAST(:unit AS text[]), CAST(:intervened AS boolean[]))
+    CAST(:seq AS bigint[]), CAST(:unit AS text[]), CAST(:intervened AS boolean[]), CAST(:returned AS timestamptz[]),
+    CAST(:vehicles AS smallint[]), CAST(:crew AS smallint[]), CAST(:sector AS text[]))
     AS u(family, nature, subtype, gouvernorat_code, delegation_id, delegation_raw, called_at, departed_at,
-         arrived_at, ended_at, arrival_min, flags, seq_num, unit_raw, intervened)
+         arrived_at, ended_at, arrival_min, flags, seq_num, unit_raw, intervened, returned_at, vehicle_count,
+         crew_count, sector_code)
 """
 )
 
 
 async def _insert(session: AsyncSession, dataset: uuid.UUID, year: int, rows: list[domain.Row]) -> None:
+    # One intervention is one row (NUM_SEQUENTIEL, Yamen 2026-12-08): the row already loaded under the same number, in
+    # any year, gives way to the new one, so a file loaded again (each month) never doubles a row.
+    seqs = [r.seq_num for r in rows if r.seq_num is not None]
+    if seqs:
+        await session.execute(
+            text("DELETE FROM snacr.intervention WHERE seq_num = ANY(CAST(:seqs AS bigint[]))"), {"seqs": seqs}
+        )
     await session.execute(
         _INSERT,
         {
@@ -72,8 +88,76 @@ async def _insert(session: AsyncSession, dataset: uuid.UUID, year: int, rows: li
             "seq": [r.seq_num for r in rows],
             "unit": [r.unit_raw for r in rows],
             "intervened": [r.intervened for r in rows],
+            "returned": [r.returned_at for r in rows],
+            "vehicles": [r.vehicle_count for r in rows],
+            "crew": [r.crew_count for r in rows],
+            "sector": [r.sector_code for r in rows],
         },
     )
+
+
+Mode = Literal["year", "merge", "upsert"]
+
+
+def _clean_year(
+    records: Iterable[dict[str, Any]], known: domain.Places, year: int | None, need_seq: bool
+) -> tuple[list[domain.Row], domain.Quality]:
+    """The cleaned rows of ``year`` (every year when None), one per NUM_SEQUENTIEL (the last line of a number wins)."""
+    quality = domain.Quality()
+    rows: dict[Any, domain.Row] = {}
+    for record in records:
+        if quality.read >= domain.MAX_ROWS:
+            raise domain.FileError("file_too_many_rows")
+        row = domain.clean(record, known, quality)
+        if row is None:
+            continue
+        why = None
+        if year is not None and row.called_at.astimezone(domain.TUNIS).year != year:
+            why = "other_year"
+        elif need_seq and row.seq_num is None:
+            why = "seq_missing"
+        if why:
+            quality.kept -= 1
+            quality.skip(why)
+            continue
+        if row.seq_num is not None and row.seq_num in rows:
+            quality.kept -= 1
+            quality.skip("seq_repeated")
+            del rows[row.seq_num]  # the later line of the number replaces the earlier one
+        rows[row.seq_num if row.seq_num is not None else object()] = row
+    return list(rows.values()), quality
+
+
+_YEAR_QUALITY = text(
+    """
+SELECT gouvernorat_code, count(*) AS rows,
+    count(*) FILTER (WHERE arrival_min BETWEEN 0 AND :ceiling) AS arrival_ok,
+    count(*) FILTER (WHERE 'delegation_unmatched' = ANY(flags)) AS unmatched
+FROM snacr.intervention WHERE dataset_id = :d GROUP BY gouvernorat_code ORDER BY gouvernorat_code
+"""
+)
+
+
+async def _by_gouvernorat(session: AsyncSession, dataset: uuid.UUID) -> dict[str, dict[str, Any]]:
+    found = await session.execute(_YEAR_QUALITY, {"d": dataset, "ceiling": domain.ARRIVAL_CEILING_MIN})
+    return {
+        str(g): {
+            "rows": n,
+            "arrival_ok": ok,
+            "unmatched": u,
+            "arrival_complete_pct": round(100 * ok / n, 1) if n else 0,
+        }
+        for g, n, ok, u in found.all()
+    }
+
+
+async def _known_seqs(session: AsyncSession, seqs: list[int]) -> int:
+    if not seqs:
+        return 0
+    found = await session.scalar(
+        text("SELECT count(*) FROM snacr.intervention WHERE seq_num = ANY(CAST(:s AS bigint[]))"), {"s": seqs}
+    )
+    return int(found or 0)
 
 
 async def load(
@@ -85,31 +169,29 @@ async def load(
     actor: str,
     actor_name: str | None,
     merge: bool = False,
+    mode: Mode | None = None,
 ) -> Dataset:
-    """Replace the dataset of ``year`` with the cleaned ``records``; rows of another year are left out.
+    """Load the cleaned ``records`` of ``year`` into its dataset; rows of another year are left out.
 
-    ``merge`` (a regional file, 2026-11-01): only the gouvernorats found in the file are replaced in the year already
-    loaded; the others stay. Without it the whole year is replaced, as with the Office's national export."""
+    ``mode`` (``merge`` is the older spelling of «merge»):
+
+    * «year»: the whole year is replaced, as with the Office's national export;
+    * «merge» (a regional file, 2026-11-01): only the gouvernorats found in the file are replaced in the year;
+    * «upsert» (the interventions register, Yamen 2026-12-08): each line replaces the intervention of the same
+      NUM_SEQUENTIEL and the others stay, so the file of each month is loaded over the previous ones without a doubled
+      or a lost row. A line without a number is left out.
+
+    In every mode a number already loaded in another year gives way to the new line."""
+    chosen: Mode = mode or ("merge" if merge else "year")
     known = await places(session)
-    quality = domain.Quality()
-    rows: list[domain.Row] = []
-    for record in records:
-        if quality.read >= domain.MAX_ROWS:
-            raise domain.FileError("file_too_many_rows")
-        row = domain.clean(record, known, quality)
-        if row is None:
-            continue
-        if row.called_at.astimezone(domain.TUNIS).year != year:
-            quality.kept -= 1
-            quality.skip("other_year")
-            continue
-        rows.append(row)
+    rows, quality = _clean_year(records, known, year, chosen == "upsert")
     if quality.kept == 0:
         raise domain.FileError("file_empty")
-    existing = await session.scalar(select(Dataset).where(Dataset.year == year)) if merge else None
+    existing = await session.scalar(select(Dataset).where(Dataset.year == year)) if chosen != "year" else None
     if existing is not None and existing.source != source:
         existing = None  # a [SIM] or live year is replaced whole, never mixed with the Office's rows
     out = quality.out()
+    seqs = [r.seq_num for r in rows if r.seq_num is not None]
     if existing is None:
         await session.execute(delete(Dataset).where(Dataset.year == year))
         dataset = Dataset(
@@ -125,32 +207,69 @@ async def load(
         )
         session.add(dataset)
         await session.flush()
+        updated = await _known_seqs(session, seqs)
     else:
         dataset = existing
-        codes = sorted({r.gouvernorat_code for r in rows})
-        await session.execute(
-            text("DELETE FROM snacr.intervention WHERE dataset_id = :d AND gouvernorat_code = ANY(:codes)"),
-            {"d": dataset.id, "codes": codes},
-        )
+        if chosen == "merge":
+            codes = sorted({r.gouvernorat_code for r in rows})
+            await session.execute(
+                text("DELETE FROM snacr.intervention WHERE dataset_id = :d AND gouvernorat_code = ANY(:codes)"),
+                {"d": dataset.id, "codes": codes},
+            )
+        updated = await _known_seqs(session, seqs)
         before = dict(dataset.quality or {})
-        merged = dict(before.get("by_gouvernorat") or {})
-        merged.update(out["by_gouvernorat"])
-        out = {**out, "by_gouvernorat": merged, "files": [*(before.get("files") or []), file_name]}
+        out = {**out, "files": [*(before.get("files") or []), file_name]}
         dataset.file_name = file_name
         dataset.imported_by, dataset.imported_by_name = actor, actor_name
     for start in range(0, len(rows), BATCH):
         await _insert(session, dataset.id, year, rows[start : start + BATCH])
     dataset.rows = int(await session.scalar(select(func.count()).where(Intervention.dataset_id == dataset.id)) or 0)
-    dataset.quality = out
+    # What the year holds after the load, not what this file brought (a regional or monthly file adds to the year).
+    dataset.quality = {
+        **out,
+        "mode": chosen,
+        "added": len(rows) - updated,
+        "updated": updated,
+        "by_gouvernorat": await _by_gouvernorat(session, dataset.id),
+    }
     await session.flush()
     return dataset
+
+
+async def preview(session: AsyncSession, records: list[dict[str, Any]]) -> dict[str, Any]:
+    """What loading the file would do, without writing anything: the rows of each year, how many are new and how many
+    replace an intervention already loaded (by NUM_SEQUENTIEL), and what the cleaning found (names to tie, missing
+    arrival times and agent counts, rows placed in their imada)."""
+    known = await places(session)
+    rows, quality = _clean_year(records, known, None, False)
+    out = quality.out()
+    by_year: dict[int, list[domain.Row]] = {}
+    for r in rows:
+        by_year.setdefault(r.called_at.astimezone(domain.TUNIS).year, []).append(r)
+    years = []
+    for y, part in sorted(by_year.items()):
+        seqs = [r.seq_num for r in part if r.seq_num is not None]
+        existing = await _known_seqs(session, seqs)
+        loaded = await session.scalar(select(Dataset).where(Dataset.year == y))
+        years.append(
+            {
+                "year": y,
+                "rows": len(part),
+                "new": len(part) - existing,
+                "existing": existing,
+                "without_number": len(part) - len(seqs),
+                "loaded": loaded.rows if loaded is not None else 0,
+                "loaded_source": loaded.source if loaded is not None else None,
+            }
+        )
+    return {**out, "years": years}
 
 
 def years_in(records: list[dict[str, Any]]) -> list[int]:
     """The years a file covers, from the time of each call (a regional file often holds several years)."""
     found: set[int] = set()
     for r in records:
-        called = domain.moment(r.get("called"))
+        called = domain.moment_of(r, "called")
         if called is not None:
             found.add(called.astimezone(domain.TUNIS).year)
     return sorted(found)

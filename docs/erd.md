@@ -5454,6 +5454,8 @@ erDiagram
         bigint seq_num
         text unit_raw
         boolean intervened
+        smallint vehicle_count
+        text sector_code FK
     }
     snacr__plan {
         uuid id PK
@@ -5505,6 +5507,7 @@ erDiagram
     geo__gouvernorat ||--o{ snacr__plan : "gouvernorat_code"
     geo__gouvernorat ||--o{ snacr__special_risk : "gouvernorat_code"
     geo__gouvernorat ||--o{ snacr__study : "gouvernorat_code"
+    geo__sector ||--o{ snacr__intervention : "sector_code"
     snacr__dataset ||--o{ snacr__intervention : "dataset_id"
 ```
 
