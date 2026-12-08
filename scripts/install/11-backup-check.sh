@@ -23,6 +23,11 @@ case "${1:-check}" in
     [ -n "$(env_value BACKUP_REMOTE)" ] && ok "نسخة ثانية خارج الخادم: مضبوطة" || warn "BACKUP_REMOTE فارغ: لا نسخة خارج الخادم"
     step "سجل النسخ (آخر 24 ساعة)"
     "${COMPOSE_PROD[@]}" logs --since 24h --tail 40 backup || die "الحاوية backup غير موجودة (هل الإنتاج يعمل بـ compose.prod.yml؟)"
+    if "${COMPOSE_PROD[@]}" logs --since 10m backup 2>/dev/null | grep -q 'Permission denied'; then
+      warn "الحاوية backup لا تكتب في /metrics أو /archive (ملك root): الدليل §13.1 «دعم تقني»"
+      echo "  ${COMPOSE_PROD[*]} run --rm --no-deps --user root --entrypoint sh backup -c 'chown -R postgres:postgres /metrics /archive'"
+      echo "  ${COMPOSE_PROD[*]} restart backup && ${COMPOSE_PROD[*]} exec -T backup sh /backup/backup.sh once"
+    fi
     warn "تحقق أيضًا ألا تنبيه WalArchiveLag أو BaseBackupMissing في Prometheus"
     ;;
   drill)

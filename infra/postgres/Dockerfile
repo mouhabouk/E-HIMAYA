@@ -25,3 +25,9 @@ COPY ehimaya-archive-wal /usr/local/bin/ehimaya-archive-wal
 COPY initdb/ /docker-entrypoint-initdb.d/
 # Client authentication with the backup's replication connection (used by compose.prod.yml).
 COPY pg_hba.conf /etc/postgresql/ehimaya_hba.conf
+# The WAL archive and the backup metrics (compose.prod.yml volumes pgarchive and backupmetrics): a new volume takes the
+# owner of the image directory it is mounted on, so the postgres user of the backup service can write there (without
+# these, Docker creates both as root and the backup daemon stops on Permission denied). /metrics stays readable by the
+# backup-metrics exporter (nobody).
+RUN install -d -o postgres -g postgres -m 0700 /archive \
+ && install -d -o postgres -g postgres -m 0755 /metrics

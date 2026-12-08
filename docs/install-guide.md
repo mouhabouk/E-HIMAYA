@@ -1140,6 +1140,8 @@ docker compose --env-file .env -f infra/compose.yml -f infra/compose.prod.yml up
 | إعادة 09 تتوقف عند «3/7» بـ ``sed: -e expression #1, char NN: unknown option to `s'`` | قيمة `TUSD_CORS_ORIGIN_REGEX` تحتوي `\|`، وكان `set_env` يعوّض السطر بـ sed بالفاصل نفسه (التشغيل الأول يضيف السطر فلا يظهر الخلل) | `set_env` الحالي (00-common.sh) يكتب القيمة كما هي. على نسخة قديمة: `cp .env .env.bak` ثم `sed -i '/^TUSD_CORS_ORIGIN_REGEX=/d' .env` ثم 09 من جديد |
 | `command not found` لأمر Windows (`Resolve-DnsName` أو `Test-NetConnection` أو `Import-Certificate`) | الأمر كُتب داخل جلسة الخادم (Linux) | نافذة PowerShell جديدة على الحاسوب (السطر يبدأ بـ `PS C:\`)، ويُلصق الأمر وحده دون رسالة الخطأ السابقة |
 | `nslookup dashboard.<المنطقة>` من الحاسوب: `Non-existent domain`، والخادم المسؤول هو الموجّه لا خادم AD | DHCP يوزّع الموجّه كخادم DNS، والموجّه لا يعرف المنطقة | دائما: DHCP يوزّع عنوان خادم AD، أو الموجّه يحيل المنطقة إليه (يشمل الهواتف على Wi-Fi). مؤقتا لحاسوب واحد، من PowerShell بصفة المسؤول: `Add-Content C:\Windows\System32\drivers\etc\hosts "<IP الخادم> api.<المنطقة> dashboard.<المنطقة> portal.<المنطقة> auth.<المنطقة> media.<المنطقة>"` ثم `ping -n 1 dashboard.<المنطقة>` يُظهر عنوان الخادم |
+| عبر VPN (حاسوب أو هاتف): `DNS_PROBE_FINISHED_NXDOMAIN` مع أن `nslookup <الاسم> <AD_IP>` من الخادم يعطي العنوان الصحيح | مجمّع عناوين الـ VPN يوزّع خادم AD لكن بعد الموجّه (`Get-DnsClientServerAddress -InterfaceAlias <واجهة VPN>`)، والموجّه يجيب `NXDOMAIN` فلا يُسأل الثاني | مسؤول الجدار الناري يجعل خادم AD أول خادم DNS في مجمّع عناوين الـ VPN (ترتيب فقط)، بعد التحقق أن AD يحيل أسماء الإنترنت (`Resolve-DnsName google.com -Server <AD_IP>`)، ثم إعادة اتصال الـ VPN. الهاتف لا يقبل سطر `hosts` |
+| بعد حذف موجّه AD للاعتماد على Root Hints وحدها: `Resolve-DnsName google.com -Server 127.0.0.1` يعطي `Défaillance du serveur DNS` / `RCODE_SERVER_FAILURE` | الجدار الناري يمنع AD من سؤال خوادم الجذر مباشرة (المنفذ 53 نحو الإنترنت)، فلا يعرف أي جهاز يعتمد عليه أسماء الإنترنت | سجّل الموجّه قبل أي تغيير (`Get-DnsServerForwarder`) وأرجعه فورا: `Set-DnsServerForwarder -IPAddress <الجدار الناري> -UseRootHint $true` ثم `Clear-DnsServerCache -Force`. خوادم عامة (`1.1.1.1`) فقط إن نجح `Resolve-DnsName google.com -Server 1.1.1.1` من AD |
 | تحذير الشهادة في المتصفح مع `CADDY_TLS=internal` | الحاسوب لا يثق بجذر Caddy | من PowerShell بصفة المسؤول: `scp <مستخدم>@<IP الخادم>:/tmp/caddy-root.crt $env:USERPROFILE\Downloads\` ثم `Import-Certificate -FilePath $env:USERPROFILE\Downloads\caddy-root.crt -CertStoreLocation Cert:\LocalMachine\Root`، ثم إغلاق المتصفح كليا (Firefox له مخزنه الخاص) |
 | صفحة Keycloak «Paramètre invalide : redirect_uri» عند فتح اللوحة | الخطوة 6/7 من 09 لم تُنفَّذ (توقف السكربت قبلها)، فعميل اللوحة لا يعرف إلا روابط التطوير | 09 من جديد حتى «6/7» و `✔ ehimaya-dashboard → https://...`، ثم إعادة تحميل الصفحة |
 | بعد الدخول، كل بطاقة: «يجب تأكيد الدخول بالرمز المؤقت (المصادقة الثنائية)» | الرمز الأول صدر أثناء تفعيل TOTP (دون `otp`)، واللوحة تعيد الدخول آليا مرة واحدة في التبويب | إغلاق التبويب، ثم نافذة خاصة جديدة: كلمة المرور ثم رمز التطبيق |
@@ -1329,6 +1331,19 @@ BACKUP_REMOTE=               # موقع ثان عبر rclone (remote:path)، م�
 - يوميا (دقيقتان): لا تنبيه `WalArchiveLag` أو `BaseBackupMissing`، وسجل `backup` يذكر نسخة الليلة.
 - كل ثلاثة أشهر (30 دقيقة): `sh infra/backup/drill.sh` على جهاز به PostgreSQL 16 و PostGIS و pgvector، ويجب أن ينتهي
   بـ `DRILL PASSED`، ثم استعادة نسخة حقيقية على خادم تجريبي حسب الدليل.
+
+#### دعم تقني (القسم 13.1)
+
+- **`11-backup-check.sh check` يُظهر `cannot create /metrics/.ehimaya_backup.prom.N: Permission denied` بعد كل سطر `daemon:`**
+  (كل دقيقة): الحاوية `backup` تتوقف وتعيد التشغيل قبل أي نسخة. المجلدان `/metrics` و `/archive` في المجلدين
+  (volumes) `backupmetrics` و `pgarchive` ملك root، والحاوية تعمل بالمستعمل postgres (خادم ركّب قبل 2026-12-08؛ الصورة
+  الحالية تنشئهما بالمالك الصحيح). الحل مرة واحدة، ثم نسخة يدوية تنتهي بـ `base backup ... done`:
+
+  ```bash
+  $DC run --rm --no-deps --user root --entrypoint sh backup -c 'chown -R postgres:postgres /metrics /archive && ls -ld /metrics /archive'
+  $DC restart backup
+  $DC exec -T backup sh /backup/backup.sh once
+  ```
 
 ### 13.3 الترقية
 
@@ -2015,6 +2030,7 @@ ipconfig /flushdns                                       # بعد كل تصحي�
 |---|---|---|
 | `NXDOMAIN` أو `Non-existent domain` | الخادم المسؤول يقول إن الاسم غير موجود | السجل A غائب في منطقة `site.himaya`، أو السؤال ذهب إلى خادم عام (`8.8.8.8`) لا يعرف المنطقة: احذف الخوادم العامة من netplan (القسم 11.1، الخطوة 4) |
 | ينجح مع `<AD_IP>` ويفشل دونه (سطر `Server:` يُظهر الموجّه لا خادم AD) | الجهاز لا يسأل خادم AD: DHCP يوزّع عنوان الموجّه | الخادم: netplan (القسم 11.1). الحاسوب: أن يوزّع DHCP عنوان خادم AD، أو أن يمرّر الموجّه المنطقة إليه؛ مؤقتا سطر في ملف `hosts` (PowerShell كمسؤول، القسم 11.1، الخطوة 5) ثم `ping -n 1 dashboard.site.himaya` |
+| عبر VPN فقط: ينجح مع `<AD_IP>` ويفشل دونه، وواجهة الـ VPN تُظهر الموجّه قبل خادم AD | `NXDOMAIN` من الخادم الأول جواب نهائي، فلا يُسأل خادم AD الثاني | خادم AD أولا في مجمّع عناوين الـ VPN (الجدار الناري)، والتأكد أن AD يحيل أسماء الإنترنت؛ ثم إعادة الاتصال (القسم 11.1) |
 | `SERVFAIL` أو `timed out` لأسماء خارجية (`github.com`) | خادم AD بلا مخرج إلى الإنترنت ولا موجّه | `Set-DnsServerForwarder` على خادم AD (القسم 11.1، الخطوة 2) |
 | يجيب بعنوان قديم | ذاكرة مؤقتة | `ipconfig /flushdns` على الحاسوب، `Clear-DnsServerCache -Force` على AD، `sudo resolvectl flush-caches` على الخادم |
 | يجيب بالعنوان الصحيح والمتصفح لا يفتح | الأسماء سليمة، المشكلة بعدها | الحالة 19.4.3 ثم 19.5 |
@@ -2309,6 +2325,7 @@ Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\LocalMach
 | بطاقة «مهلة الخمول» تقول إن Keycloak لم يقبل التغيير | `$DC logs api 2>&1` وابحث عن `keycloak.session_idle_refused` | `reason: http_403` | حساب الخدمة دون `manage-realm`: امنحه كما في القسم 8، ثم احفظ المدة من جديد |
 | | | `token_401` أو `ConnectError` | سر `KEYCLOAK_ADMIN_CLIENT_SECRET` أو `KEYCLOAK_ADMIN_URL` (القسم 6.1)، ثم `$DC up -d api` |
 | لوحة «النسخ الاحتياطي» في Grafana: «آخر نسخة أساسية منذ» يتجاوز 26 ساعة (التنبيه `BaseBackupMissing`) | `$DC logs --tail 30 backup` | `no pg_hba.conf entry for replication connection` | خادم أقدم من 2026-12-07: صورة PostgreSQL دون سطر `replication`. حدّث (13.3) ثم `$DC build postgres && $DC up -d postgres backup`، وجرّب `$DC exec -u postgres backup sh /backup/backup.sh once` |
+| الحاوية `backup` تعيد التشغيل كل دقيقة، ولا نسخة قاعدية أبدا | `$DC logs --tail 10 backup` | `cannot create /metrics/.ehimaya_backup.prom.N: Permission denied` بعد سطر `daemon:` | المجلدان `/metrics` و `/archive` (المجلدان `backupmetrics` و `pgarchive`) ملك root والحاوية تعمل بالمستعمل postgres: خادم ركّب قبل 2026-12-08. `$DC run --rm --no-deps --user root --entrypoint sh backup -c 'chown -R postgres:postgres /metrics /archive'` ثم `$DC restart backup` ونسخة يدوية `$DC exec -T backup sh /backup/backup.sh once` (القسم 13.1). الصورة الحالية تنشئ المجلدين بالمالك الصحيح |
 | | | `could not connect` أو `password authentication failed` | `POSTGRES_PASSWORD` في `.env` يختلف عن كلمة سر `postgres` في القاعدة (القسم 13) |
 | إطار «لوحات المراقبة» في اللوحة فارغ أو «refused to connect» | `curl -sI https://<GRAFANA_HOST>/login` | `200` أو `302` | صفحة دخول Keycloak لا تُعرض في إطار: «الدخول إلى Grafana» فوق الإطار مرة واحدة (11.6.1) |
 | | | `502` | Grafana متوقف: `$DC --profile monitoring up -d grafana` ثم `$DC --profile monitoring logs --tail 30 grafana` |
