@@ -499,7 +499,7 @@ services:
   # In production point SMTP_HOST at the real relay instead.
   mailpit:
     <<: *restart
-    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
     environment:
       MP_MAX_MESSAGES: 5000
     ports:
@@ -562,7 +562,7 @@ services:
 
   # One-shot: the recordings volume belongs to uid 10001 (MediaMTX writes, the API worker reads and deletes).
   recordings-init:
-    image: bluenviron/mediamtx:1.21.4-ffmpeg@sha256:1fa0abbefb6f181bf0da075c65a75505ee43bb9996e4a4b5fd30a4ab7dea01e6
+    image: bluenviron/mediamtx:1.22.1-ffmpeg@sha256:60dfca38d79bdf40b608011396ef4f0ed8435c8d5419d99776dee0d0964d180e
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c", "chown 10001:10001 /recordings && chmod 0770 /recordings"]
@@ -573,7 +573,7 @@ services:
   # recording. Every publish/read is authorized by the API (infra/mediamtx/mediamtx.yml).
   mediamtx:
     <<: *restart
-    image: bluenviron/mediamtx:1.21.4-ffmpeg@sha256:1fa0abbefb6f181bf0da075c65a75505ee43bb9996e4a4b5fd30a4ab7dea01e6
+    image: bluenviron/mediamtx:1.22.1-ffmpeg@sha256:60dfca38d79bdf40b608011396ef4f0ed8435c8d5419d99776dee0d0964d180e
     user: "10001:10001"
     read_only: true
     tmpfs: [/tmp]
@@ -614,7 +614,7 @@ services:
   stream-sim:
     <<: *restart
     profiles: ["sim"]
-    image: bluenviron/mediamtx:1.21.4-ffmpeg@sha256:1fa0abbefb6f181bf0da075c65a75505ee43bb9996e4a4b5fd30a4ab7dea01e6
+    image: bluenviron/mediamtx:1.22.1-ffmpeg@sha256:60dfca38d79bdf40b608011396ef4f0ed8435c8d5419d99776dee0d0964d180e
     entrypoint: ["/bin/sh", "/sim/stream-sim.sh"]
     init: true
     environment:
@@ -640,7 +640,7 @@ services:
   camera-relay:
     <<: *restart
     profiles: ["camera"]
-    image: bluenviron/mediamtx:1.21.4-ffmpeg@sha256:1fa0abbefb6f181bf0da075c65a75505ee43bb9996e4a4b5fd30a4ab7dea01e6
+    image: bluenviron/mediamtx:1.22.1-ffmpeg@sha256:60dfca38d79bdf40b608011396ef4f0ed8435c8d5419d99776dee0d0964d180e
     entrypoint: ["/bin/sh", "/relay/camera-relay.sh"]
     init: true
     environment:
@@ -859,7 +859,7 @@ services:
   ollama:
     <<: *restart
     profiles: ["ai"]
-    image: ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
+    image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
     environment:
       OLLAMA_KEEP_ALIVE: 30m
     volumes:
@@ -970,7 +970,7 @@ services:
   #   2. docker compose --env-file .env -f infra/compose.yml --profile maps up -d   → http://localhost:8091
   maps-tiles:
     profiles: ["maps-prepare"]
-    image: ghcr.io/onthegomap/planetiler:0.11.1@sha256:3f5f8bcac4bee091706ad1cbeb7d8cbd52632f507433e42b9dee7fcbbeca211b
+    image: ghcr.io/onthegomap/planetiler:0.11.2@sha256:8700aa6806247a3272fca820f99559ff3ec8b313bb54192edad9565c9880b3cc
     restart: "no"
     # OpenMapTiles schema with the Arabic, French and English names; the extract and the sea/lake sources are kept
     # in data/sources (the routing engine reads the same extract, profile "routing").
@@ -1021,7 +1021,7 @@ services:
   # Or imagery of the Office's own (orthophotos, Copernicus mosaics) as a GeoTIFF in data/sources/satellite.tif.
   maps-satellite-import:
     profiles: ["maps-prepare"]
-    image: ghcr.io/osgeo/gdal:ubuntu-small-3.13.3@sha256:64250faf833c06d4b21afce4c27190039ba7ab58d70f0eebc87cf77d929c0b40
+    image: ghcr.io/osgeo/gdal:ubuntu-small-3.13.4@sha256:8e046b5a136714258d371e3b6b56a231832654ed05bf101a116d92db1effa1bf
     restart: "no"
     entrypoint: ["/bin/sh", "-ec"]
     command:
