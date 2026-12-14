@@ -23,9 +23,9 @@ dependencies:
   drift: 2.35.4
   firebase_core: 5.2.0
   firebase_messaging: 17.1.0
-  flutter_appauth: 13.0.0
+  flutter_appauth: 13.2.0
   flutter_local_notifications: 23.0.4
-  flutter_map: 8.3.2
+  flutter_map: 8.4.0
   flutter_riverpod: 3.5.0
   flutter_secure_storage: 11.2.0
   # Phase P5a: reads the guides, tips and alerts aloud with the phone's own speech engine
@@ -46,7 +46,7 @@ dependencies:
   path_provider: 2.1.6
   record: 7.2.0
   shared_preferences: 2.5.6
-  sqlite3: 3.9.2
+  sqlite3: 3.9.3
   # Phase B2: the safety-check reminders are scheduled local notifications (already used by
   # flutter_local_notifications; pinned here because the app names the UTC zone). BSD-2-Clause.
   timezone: 0.11.2
