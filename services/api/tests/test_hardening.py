@@ -2,6 +2,8 @@
 (A8), process roles (B1) and the Prometheus endpoint (B2)."""
 
 import asyncio
+import time
+import types
 from collections.abc import Callable
 from typing import Any
 
@@ -178,6 +180,10 @@ async def test_limiter_falls_back_in_process_when_valkey_fails(
     broken = BrokenLimiter()
     ratelimit.set_limiter(broken)
     monkeypatch.setattr(reports_router, "TRACK_LIMIT", 3)
+    # The fallback counts in fixed windows: a wall clock crossing a minute between the 3rd and 4th request would
+    # reset the count (seen in CI on #461). Hold the wall clock mid-window; the Valkey retry pause keeps monotonic.
+    frozen = (time.time() // 60) * 60 + 30
+    monkeypatch.setattr(ratelimit, "time", types.SimpleNamespace(time=lambda: frozen, monotonic=time.monotonic))
     codes = [(await client.get("/api/v1/reports/track/EH-26-61-0000001")).status_code for _ in range(4)]
     assert 429 not in codes[:3] and codes[3] == 429  # still limited: never fails open
     assert broken.calls == 1  # Valkey is not retried on every request during an outage
