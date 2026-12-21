@@ -347,7 +347,7 @@ services:
 
   # Monitoring (profile "monitoring", phase 10 §2.3): internal network only, nothing published.
   prometheus:
-    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     profiles: ["monitoring"]
     restart: unless-stopped
     command:
@@ -393,7 +393,7 @@ services:
       timeout: 5s
       retries: 20
   alloy:
-    image: grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
+    image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
     profiles: ["logs"]
     restart: unless-stopped
     command: ["run", "--storage.path=/var/lib/alloy/data", "--disable-reporting", "/etc/alloy/config.alloy"]
@@ -448,7 +448,7 @@ services:
   # its dashboards are code (infra/grafana). Reached only through Caddy on GRAFANA_HOST; signs in through Keycloak
   # (client ehimaya-grafana, created by keycloak-sync) and asks the API who may see what (the permissions catalogue).
   grafana:
-    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     profiles: ["monitoring"]
     restart: unless-stopped
     environment:
@@ -517,7 +517,7 @@ services:
   # Who may open each folder of dashboards in Grafana itself (infra/grafana/grafana-folders.sh): the technical folder
   # the system and security administrators only, the rooms' and committees' folder every role. Same image, one shot.
   grafana-init:
-    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     profiles: ["monitoring"]
     restart: on-failure:5
     entrypoint: ["/bin/sh", "/opt/ehimaya/grafana-folders.sh"]
