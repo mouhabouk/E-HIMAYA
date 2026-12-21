@@ -75,6 +75,11 @@ updates:
       # Vite/Vitest toolchain still build on the 5.x compiler API (#316 closed, 2026-11-24).
       - dependency-name: typescript
         update-types: [version-update:semver-major]
+      # jsdom 31.1+ changed its Blob internals and Vitest 5.1 can no longer read them (URL.createObjectURL in the
+      # export tests: "Vitest cannot read the bytes of a jsdom Blob"). Held at 31.0.x until a stable Vitest 5.2
+      # supports it (#461, 2026-12-21); drop this rule together with the Vitest bump.
+      - dependency-name: jsdom
+        versions: [">=31.1.0"]
 
   - package-ecosystem: pub
     directory: /apps/mobile
