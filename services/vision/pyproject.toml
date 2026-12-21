@@ -5,7 +5,7 @@ description = "ء-حماية / e-Himaya — computer vision service (fire, smoke
 requires-python = ">=3.12"
 # Every dependency and every model is under a permissive licence (README.md, "Licences"): no Ultralytics/AGPL code.
 dependencies = [
-  "fastapi==0.168.0",
+  "fastapi==0.168.1",
   "uvicorn[standard]==0.57.0",
   "pydantic-settings==2.16.4",
   "python-multipart==0.0.34",
