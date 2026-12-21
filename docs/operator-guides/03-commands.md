@@ -226,6 +226,9 @@ $KC add-roles -r ehimaya-staff --uusername service-account-ehimaya-account-admin
 | `$DC exec api python -m app.modules.knowledge.cli status` | محرك البحث المستعمل | `"backend": "opensearch"` |
 | `$DC exec api python -m app.modules.knowledge.cli backfill` | فهرسة مكتبة الأحداث | عدد الوثائق المفهرسة |
 | `scripts/install/07-data-load.sh layers programmes` | الطبقات والبرامج الموسمية (يعدّ أولا دون كتابة) | العدد ثم التأكيد |
+| `$DC cp ~/interventions/corrected api:/tmp/interventions` | نسخ ملفات التدخلات المصحَّحة إلى حاوية الخلفية (§9 «الاستراتيجيات») | لا رسالة |
+| `$DC exec api python -m app.modules.snacr.cli load /tmp/interventions` | معاينة سجلّ التدخلات دون كتابة | لكل ملف: المنقول والوصول المقدَّر |
+| `$DC exec api python -m app.modules.snacr.cli load /tmp/interventions --apply` | تحميل التدخلات حسب رقم التدخل | `loaded`: المضاف والمحيَّن لكل سنة |
 
 ## المرحلة 8: الأسماء (DNS)
 

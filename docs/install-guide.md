@@ -908,6 +908,22 @@ docker compose --env-file .env -f infra/compose.yml exec api python -m app.modul
 ملف السنة الحقيقي يُحمَّل من قسم «الأرشيف» (القاعة المركزية أو اللجنة الوطنية) ويعوّض السنة التجريبية. الملفات الخام
 للديوان لا توضع في المستودع. الأهداف والكثافات ومدة المراجعة في «الإعدادات ← العتبات». لا خدمة ولا متغير ولا دور جديد.
 
+**سجلّ التدخلات للولايات كلها من سطر الأوامر.** الملفات المصحَّحة («الولاية-مصحح.xlsx»، يكتبها الأمر `clean`) تُنسخ إلى
+حاوية الخلفية، ثم تُعايَن، ثم تُحمَّل، ثم تُحذف النسخة من الحاوية. ابدأ بملف ولاية واحدة وتحقّق منه في الصفحة قبل البقية:
+
+```
+docker compose --env-file .env -f infra/compose.yml cp ~/interventions/corrected api:/tmp/interventions
+docker compose --env-file .env -f infra/compose.yml exec api python -m app.modules.snacr.cli load "/tmp/interventions/أريانة-مصحح.xlsx"
+docker compose --env-file .env -f infra/compose.yml exec api python -m app.modules.snacr.cli load "/tmp/interventions/أريانة-مصحح.xlsx" --apply
+docker compose --env-file .env -f infra/compose.yml exec api python -m app.modules.snacr.cli load /tmp/interventions --apply
+docker compose --env-file .env -f infra/compose.yml exec -u 0 api rm -rf /tmp/interventions
+```
+
+المعاينة (دون `--apply`) لا تكتب شيئا، وتقول لكل ملف: الأسطر المقروءة والمنقولة، والوصول المقدَّر `arrival_estimated`
+(الخروج + 10 دقائق)، والأسماء التي تحتاج ربطا بمعتمدية. التحميل يعوّض التدخل ذا الرقم نفسه (`NUM_SEQUENTIEL`)، فإعادة
+الأمر لا تكرّر شيئا. الوصول المقدَّر يُعدّ في عدد التدخلات ولا يدخل مؤشرات زمن الوصول (قرار Yamen، 2026-12-21)، والملف
+المصحَّح يحفظ هذا الوسم في ورقة «الأسطر المصلحة»: حمّل الملف المصحَّح كما خرج من `clean`، دون حذف تلك الورقة.
+
 ### مساعد القائد ومركز التدريب (المرحلة AI5)
 
 بعد `alembic upgrade head` (من 0076 إلى 0078):

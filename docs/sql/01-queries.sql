@@ -516,14 +516,21 @@ ORDER BY name_ar, rn;
 -- Q40 · تحليل التغطية الزمنية (SNACR): نسبة التدخلات التي وصلت في أقل من 15 و20 و30 دقيقة
 -- الوصف: على أرشيف التدخلات snacr.intervention: لكل ولاية وسنة نسبة التدخلات حسب زمن الوصول (arrival_min)، مع
 --        تمييز السنوات المولَّدة [SIM] عن ملف الديوان. هذه هي المؤشرات التي تبني عليها دراسة SNACR.
+--        الوصول المقدَّر (الخروج + 10 دقائق، الوسم arrival_estimated) يُحسب في عدد التدخلات ولا يدخل نِسب زمن الوصول.
 SELECT i.gouvernorat_code, i.year, ds.source,
        count(*) AS interventions,
-       round(100.0 * count(*) FILTER (WHERE i.arrival_min <= 15) / count(*), 1) AS within_15,
-       round(100.0 * count(*) FILTER (WHERE i.arrival_min <= 20) / count(*), 1) AS within_20,
-       round(100.0 * count(*) FILTER (WHERE i.arrival_min <= 30) / count(*), 1) AS within_30,
-       round((percentile_cont(0.9) WITHIN GROUP (ORDER BY i.arrival_min))::numeric, 1) AS p90_min
+       count(*) FILTER (WHERE m.measured) AS measured,
+       round(100.0 * count(*) FILTER (WHERE m.measured AND i.arrival_min <= 15)
+             / nullif(count(*) FILTER (WHERE m.measured), 0), 1) AS within_15,
+       round(100.0 * count(*) FILTER (WHERE m.measured AND i.arrival_min <= 20)
+             / nullif(count(*) FILTER (WHERE m.measured), 0), 1) AS within_20,
+       round(100.0 * count(*) FILTER (WHERE m.measured AND i.arrival_min <= 30)
+             / nullif(count(*) FILTER (WHERE m.measured), 0), 1) AS within_30,
+       round((percentile_cont(0.9) WITHIN GROUP (ORDER BY i.arrival_min) FILTER (WHERE m.measured))::numeric, 1)
+           AS p90_min
 FROM snacr.intervention i
 JOIN snacr.dataset ds ON ds.id = i.dataset_id
+CROSS JOIN LATERAL (SELECT NOT coalesce('arrival_estimated' = ANY(i.flags), false) AS measured) m
 WHERE i.arrival_min IS NOT NULL
 GROUP BY i.gouvernorat_code, i.year, ds.source
 ORDER BY i.gouvernorat_code, i.year;

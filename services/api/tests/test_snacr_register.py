@@ -16,7 +16,7 @@ from openpyxl import Workbook
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.snacr import cli, domain
+from app.modules.snacr import cli, domain, service
 
 Staff = Callable[..., dict[str, str]]
 URL = "/api/v1/staff/snacr"
@@ -253,3 +253,45 @@ async def test_cli_writes_a_corrected_copy(tmp_path: Path, monkeypatch: pytest.M
     # The corrected copy is clean: nothing more to repair or leave out.
     (again,) = await cli.clean([Path(entry["corrected_file"])], tmp_path / "out2")
     assert again["kept"] == 2 and again["dropped"] == {} and again["repaired"] == {}
+
+
+def _estimated_marks(path: Path) -> dict[Any, Any]:
+    return {r["seq"]: r.get("estimated") for r in domain.read(path.name, path.read_bytes())}
+
+
+async def test_estimated_arrival_counts_the_intervention_not_its_time(
+    tmp_path: Path, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Yamen, 2026-12-21: a line whose arrival became the departure + 10 minutes is loaded and counted, never measured;
+    the corrected copy keeps that mark through its sheet of repaired lines, as loading the original would."""
+    good = _line(21, "2044-05-01T10:00", "رواد", "")
+    estimated = _line(22, "2044-05-01T11:00", "رواد", "")
+    estimated[8] = estimated[6] - timedelta(minutes=3)  # arrived before leaving: nothing in the line corrects it
+    estimated[13] = None
+    (tmp_path / "in").mkdir()
+    original = tmp_path / "in" / "r.xlsx"
+    original.write_bytes(_xlsx([good, estimated]))
+
+    async def keep_engine() -> None:
+        return None
+
+    monkeypatch.setattr(cli, "dispose_engine", keep_engine)
+    (entry,) = await cli.clean([tmp_path / "in"], tmp_path / "out")
+    corrected = Path(entry["corrected_file"])
+    assert _estimated_marks(corrected) == {SEQ + 21: None, SEQ + 22: True}
+    assert _estimated_marks(original) == {SEQ + 21: None, SEQ + 22: None}
+
+    for source in (original, corrected):  # the original and its corrected copy load the same rows and flags
+        await cli.run([source], True, "upsert")
+        found = (
+            await session.execute(
+                text(
+                    f"SELECT i.seq_num, 'arrival_estimated' = ANY(i.flags), {service._VALID} "  # noqa: S608
+                    "FROM snacr.intervention i WHERE i.seq_num = ANY(:s) ORDER BY 1"
+                ),
+                {"s": [SEQ + 21, SEQ + 22]},
+            )
+        ).all()
+        assert [tuple(r) for r in found] == [(SEQ + 21, False, True), (SEQ + 22, True, False)]
+    await session.execute(text("DELETE FROM snacr.dataset WHERE year = ANY(:y)"), {"y": list(YEARS)})
+    await session.commit()

@@ -54,6 +54,7 @@ def summary(found: dict[str, Any]) -> dict[str, Any]:
         "kept": found["kept"],
         "skipped": found["skipped"],
         "arrival_missing": found["flags"].get("arrival_missing", 0),
+        "arrival_estimated": found["flags"].get("arrival_estimated", 0),  # counted, left out of the arrival times
         "crew_missing": found["crew_missing"],
         "located_in_imada": found["located"],
         "names_to_tie": found["unmatched"][:20],
@@ -134,7 +135,7 @@ STAGES_AR = {
     "ended": "النهاية",
     "returned": "الرجوع",
     "crew": "عدد الأعوان",
-    "arrived_estimated": "الوصول (الخروج + 10 دقائق)",
+    "arrived_estimated": domain.ESTIMATE_LABEL,
 }
 
 
@@ -157,7 +158,7 @@ def clean_file(path: Path, out_dir: Path, places: domain.Places) -> dict[str, An
     col = {h.strip().upper(): i for i, h in enumerate(headings)}
     book = Workbook(write_only=True)
     kept_sheet = book.create_sheet("Sheet1")
-    repaired_sheet = book.create_sheet("الأسطر المصلحة")
+    repaired_sheet = book.create_sheet(domain.REPAIRED_SHEET)
     dropped_sheet = book.create_sheet("الأسطر المحذوفة")
     kept_sheet.append(headings)
     repaired_sheet.append(["NUM_SEQUENTIEL", "ما أُصلح", "قبل", "بعد"])

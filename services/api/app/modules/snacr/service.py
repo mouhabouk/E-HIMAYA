@@ -131,7 +131,7 @@ def _clean_year(
 _YEAR_QUALITY = text(
     """
 SELECT gouvernorat_code, count(*) AS rows,
-    count(*) FILTER (WHERE arrival_min BETWEEN 0 AND :ceiling) AS arrival_ok,
+    count(*) FILTER (WHERE arrival_min BETWEEN 0 AND :ceiling AND NOT ('arrival_estimated' = ANY(flags))) AS arrival_ok,
     count(*) FILTER (WHERE 'delegation_unmatched' = ANY(flags)) AS unmatched
 FROM snacr.intervention WHERE dataset_id = :d GROUP BY gouvernorat_code ORDER BY gouvernorat_code
 """
@@ -374,7 +374,10 @@ async def method(session: AsyncSession) -> dict[str, Any]:
 _ZONE = """CASE WHEN coalesce(dl.population_2024, 0) = 0 OR coalesce(dl.area_km2, 0) <= 0 THEN 'rural'
     WHEN dl.population_2024 / dl.area_km2 >= :urban THEN 'urban'
     WHEN dl.population_2024 / dl.area_km2 >= :periurban THEN 'periurban' ELSE 'rural' END"""
-_VALID = f"i.arrival_min BETWEEN 0 AND {domain.ARRIVAL_CEILING_MIN}"
+# An arrival estimated as the departure + 10 minutes (the repair rule of 2026-12-08) is no measured arrival time: the
+# intervention is counted everywhere, its arrival is left out of every arrival-time indicator (Yamen, 2026-12-21).
+MEASURED = "NOT coalesce('arrival_estimated' = ANY(i.flags), false)"
+_VALID = f"i.arrival_min BETWEEN 0 AND {domain.ARRIVAL_CEILING_MIN} AND {MEASURED}"
 _DEPART = "EXTRACT(EPOCH FROM (i.departed_at - i.called_at)) / 60"
 _TARGET = "CAST(CAST(:targets AS jsonb) #>> ARRAY[i.family, z.zone] AS double precision)"
 
@@ -447,10 +450,11 @@ GROUP BY 1, 2 ORDER BY 3 DESC
 # The indicators of the whole mission (phase S2), in minutes, where both of their times are known: what the records
 # of the rooms give beyond the Office's archive (leaving the scene, the hospital, the return, the crew).
 _M = "EXTRACT(EPOCH FROM ({b} - {a})) / 60"
+_ARRIVED = f"CASE WHEN {MEASURED} THEN i.arrived_at END"
 _MISSION_PARTS = {
     "turnout": _M.format(a="i.called_at", b="i.departed_at"),
-    "travel": _M.format(a="i.departed_at", b="i.arrived_at"),
-    "on_scene": _M.format(a="i.arrived_at", b="i.left_at"),
+    "travel": _M.format(a="i.departed_at", b=_ARRIVED),
+    "on_scene": _M.format(a=_ARRIVED, b="i.left_at"),
     "transport": _M.format(a="i.left_at", b="i.hospital_at"),
     "length": _M.format(a="i.called_at", b="i.returned_at"),
 }
