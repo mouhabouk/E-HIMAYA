@@ -275,9 +275,45 @@ def rows_of(file_name: str, data: bytes) -> Iterator[tuple[Any, ...] | list[Any]
         yield from csv.reader(io.StringIO(csv_text(data)), delimiter=csv_delimiter(data))
 
 
+# The corrected copy written by «cli clean» (2026-12-08): its sheet of repaired lines names each line whose arrival
+# became the departure + 10 minutes, a time the first sheet no longer tells apart from a recorded one.
+REPAIRED_SHEET = "الأسطر المصلحة"
+ESTIMATE_LABEL = "الوصول (الخروج + 10 دقائق)"
+
+
+def estimated_numbers(file_name: str, data: bytes) -> set[int]:
+    """The NUM_SEQUENTIEL of the lines a corrected copy lists with an estimated arrival (none for any other file)."""
+    if len(data) > MAX_BYTES or detect_format(file_name, data) != "xlsx":
+        return set()
+    from openpyxl import load_workbook
+
+    try:
+        workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    except (zipfile.BadZipFile, KeyError, ValueError, OSError):
+        return set()
+    try:
+        if REPAIRED_SHEET not in workbook.sheetnames:
+            return set()
+        found: set[int] = set()
+        for values in workbook[REPAIRED_SHEET].iter_rows(min_row=2, values_only=True):
+            if len(values) > 1 and ESTIMATE_LABEL in str(values[1] or ""):
+                number = _integer(values[0])
+                if number is not None:
+                    found.add(number)
+        return found
+    finally:
+        workbook.close()
+
+
 def read(file_name: str, data: bytes) -> Iterator[dict[str, Any]]:
-    """The rows of the archive file (the first sheet of an xlsx, or a CSV with the same headings)."""
-    yield from _records(rows_of(file_name, data))
+    """The rows of the archive file (the first sheet of an xlsx, or a CSV with the same headings). A line of a corrected
+    copy whose arrival was estimated keeps that mark (``estimated``), so loading the copy flags it as loading the
+    original would."""
+    estimated = estimated_numbers(file_name, data)
+    for record in _records(rows_of(file_name, data)):
+        if estimated and _integer(record.get("seq")) in estimated:
+            record["estimated"] = True
+        yield record
 
 
 def csv_text(data: bytes) -> str:
@@ -595,6 +631,9 @@ def clean(record: dict[str, Any], places: Places, quality: Quality) -> Row | Non
         quality.skip("times_invalid")
         return None
     (_, departed, arrived, ended, returned), changed = repaired
+    if record.get("estimated") and arrived is not None and "arrived_estimated" not in changed:
+        # A corrected copy: the arrival already reads departure + 10 minutes, the mark comes from its repaired sheet.
+        changed = [*changed, "arrived_estimated"]
     if changed:
         flags.append("times_repaired")
         if "arrived_estimated" in changed:
@@ -614,7 +653,9 @@ def clean(record: dict[str, Any], places: Places, quality: Quality) -> Row | Non
         quality.flags[f] = quality.flags.get(f, 0) + 1
     g = quality.by_gouvernorat.setdefault(gouvernorat, {"rows": 0, "arrival_ok": 0, "unmatched": 0})
     g["rows"] += 1
-    g["arrival_ok"] += int(arrival is not None and 0 <= arrival <= ARRIVAL_CEILING_MIN)
+    g["arrival_ok"] += int(
+        arrival is not None and 0 <= arrival <= ARRIVAL_CEILING_MIN and "arrival_estimated" not in flags
+    )  # an estimated arrival counts the intervention, never its arrival time (Yamen, 2026-12-21)
     g["unmatched"] += int("delegation_unmatched" in flags)
     quality.years[called.year] = quality.years.get(called.year, 0) + 1
     quality.kept += 1

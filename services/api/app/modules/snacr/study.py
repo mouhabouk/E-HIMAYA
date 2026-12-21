@@ -37,7 +37,8 @@ SELECT i.gouvernorat_code AS g, i.delegation_id AS d,
 FROM snacr.intervention i
 CROSS JOIN LATERAL (
     SELECT i.called_at AT TIME ZONE 'Africa/Tunis' AS l,
-           EXTRACT(EPOCH FROM (i.arrived_at - i.departed_at)) / 60 AS t
+           CASE WHEN NOT coalesce('arrival_estimated' = ANY(i.flags), false)
+                THEN EXTRACT(EPOCH FROM (i.arrived_at - i.departed_at)) / 60 END AS t
 ) x
 WHERE i.year = ANY(CAST(:years AS smallint[]))
   AND (CAST(:g AS smallint) IS NULL OR i.gouvernorat_code = CAST(:g AS smallint))
