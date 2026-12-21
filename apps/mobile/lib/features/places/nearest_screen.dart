@@ -455,6 +455,7 @@ class _NearestMapScreenState extends ConsumerState<NearestMapScreen> {
     final places = ref.watch(placesProvider).value;
     final here = ref.watch(myPositionProvider).value;
     final off = ref.watch(placesOffProvider);
+    final attribution = ref.watch(mapAttributionProvider);
     final layers = (places?.layers ?? const <PlaceLayer>[])
         .where((l) => !off.contains(l.key))
         .toList();
@@ -561,10 +562,11 @@ class _NearestMapScreenState extends ConsumerState<NearestMapScreen> {
                     ),
                 ],
               ),
-              RichAttributionWidget(
-                attributions: [
-                  TextSourceAttribution(ref.watch(mapAttributionProvider)),
-                ],
+              // Replaces the deprecated RichAttributionWidget (flutter_map
+              // 8.4): opens minimised and shows the tile source on tap.
+              ExpandableAttributionLayer(
+                initialExpansionDuration: Duration.zero,
+                expandedBuilder: (_) => Text(attribution),
               ),
               MapControls(home: centre, homeZoom: here == null ? 7 : 12),
             ],

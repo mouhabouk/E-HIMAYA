@@ -81,7 +81,7 @@ def data_of(source: str, timeout_s: float) -> Iterator[Iterator[bytes]]:
             raise LookupError("no KLV data stream")
 
         def chunks() -> Iterator[bytes]:
-            for packet in container.demux(streams):
+            for packet in container.demux(tuple(streams)):
                 if packet.size:
                     yield bytes(packet)
 
