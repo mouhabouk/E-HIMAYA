@@ -2,7 +2,7 @@
 #   docker build --target runtime -t ehimaya/ai .   the service (no model inside; models are mounted on /models)
 #   docker build --target models  -t ehimaya/ai-models .   one-shot job that downloads and converts the models
 # Base images pinned by digest (tag kept for readability); Dependabot proposes the updates.
-FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
 # Dependencies exactly as locked in uv.lock (hashes checked), without the dev group, into /opt/venv.
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS deps
