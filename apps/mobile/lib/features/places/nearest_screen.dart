@@ -455,7 +455,6 @@ class _NearestMapScreenState extends ConsumerState<NearestMapScreen> {
     final places = ref.watch(placesProvider).value;
     final here = ref.watch(myPositionProvider).value;
     final off = ref.watch(placesOffProvider);
-    final attribution = ref.watch(mapAttributionProvider);
     final layers = (places?.layers ?? const <PlaceLayer>[])
         .where((l) => !off.contains(l.key))
         .toList();
@@ -499,6 +498,7 @@ class _NearestMapScreenState extends ConsumerState<NearestMapScreen> {
     List<(PlaceLayer, Place)> shown,
     GeoPoint? here,
   ) {
+    final attribution = ref.watch(mapAttributionProvider);
     final centre = here != null
         ? LatLng(here.lat, here.lon)
         : shown.isNotEmpty
