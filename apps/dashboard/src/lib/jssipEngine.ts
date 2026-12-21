@@ -15,7 +15,7 @@ const KNOWN_HEADERS = ["X-EHimaya-Call-Id", "X-EHimaya-Queue"];
 
 function remoteName(session: RTCSession): string {
   const identity = session.remote_identity;
-  return identity.display_name || identity.uri.user || "";
+  return identity?.display_name || identity?.uri.user || "";
 }
 
 class JsSipCall implements SipCall {
@@ -97,13 +97,13 @@ export async function createJsSipEngine(): Promise<SipEngine> {
     next.on("connecting", () => state("connecting"));
     next.on("registered", () => state("registered"));
     next.on("unregistered", () => state("unregistered"));
-    next.on("registrationFailed", (e: { cause?: string }) => state("failed", e.cause));
+    next.on("registrationFailed", (e) => state("failed", e.cause ?? undefined));
     next.on("newRTCSession", (e: RTCSessionEvent) => {
       if ((e.originator as string) !== "remote" || !("getHeader" in e.request)) return;
       const headers: Record<string, string> = {};
       for (const name of KNOWN_HEADERS) {
         const value = e.request.getHeader(name);
-        if (value) headers[name.toLowerCase()] = value;
+        if (value !== undefined && value !== "") headers[name.toLowerCase()] = String(value);
       }
       events.onIncoming(new JsSipCall(e.session, pcConfig, headers));
     });
