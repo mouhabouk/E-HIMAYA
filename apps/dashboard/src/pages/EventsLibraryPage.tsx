@@ -677,7 +677,7 @@ export function LibraryItemPage() {
               .map(([k, v]) => (
                 <div key={k} className="fields__pair">
                   <dt className="code">{k.replace(/_/g, " ")}</dt>
-                  <dd dir="auto">{String(v as string | number | boolean)}</dd>
+                  <dd dir="auto">{String(v)}</dd>
                 </div>
               ))}
           </dl>
