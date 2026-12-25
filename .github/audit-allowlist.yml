@@ -6,3 +6,8 @@
 #   package: example
 #   reason: the vulnerable function is not used; upstream fix expected in 2.1
 #   expires: 2026-12-31
+
+- id: GHSA-rr9w-vmjp-9cg9
+  package: pillow
+  reason: CVE-2026-137940, SIGFPE crash in ImageMath integer divide/modulo by -1 on a mode-I image; no fixed release yet (13.0.0 is the latest on PyPI, fix_versions empty) and the platform never calls PIL.ImageMath; bump pillow and drop this entry once a patched release ships
+  expires: 2027-01-25
